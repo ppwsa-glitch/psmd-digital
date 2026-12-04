@@ -250,6 +250,7 @@ const V={
   K=(c,lb,v,sub,go,fl,ic)=>`<div class="card kpi" style="--ac:var(${c})" role="link" tabindex="0" data-go="${go}"${fl!==undefined?` data-fs="${fl}"`:""}><div class="kh"><small class="lb">${lb}</small><span class="ic" aria-hidden="true">${ic}</span></div><div class="v">${v}</div><small class="dim">${sub}</small></div>`;
   return `${adm&&mine?`<div class="card alert" role="status"><span class="ai" aria-hidden="true">⚠</span><span><b>មាន ${mine} ទម្រង់កំពុងរង់ចាំការសម្រេចរបស់អ្នក</b><br><small class="dim">សូមពិនិត្យឡើងវិញ និងធ្វើការអនុម័តដើម្បីបន្តការអនុវត្ត Setpoint ថ្មី។</small></span><button class="btn" data-go="6" style="margin-left:auto">ទៅការអនុម័ត ›</button></div>`:""}
   <div class="k4">${K("--river","រោងចក្រ",S.plants.length,esc(S.plants.join(" · ")),"2",undefined,"▦")}${K("--river","Setpoint ដែលកំពុងប្រើ",f2(avg(a)),"មធ្យមគ្រប់រោងចក្រ · កែចុងក្រោយ "+fd(last),"2",undefined,"◔")}${K("--warn","សំណើរង់ចាំការអនុម័ត",wait,adm?"រង់ចាំអ្នក "+mine+" · Forms":"Forms","5","PEND","⏱")}${K("--ok","សំណើដែលបានអនុម័ត",ok.length,"ខែនេះ "+mo+" · បដិសេធ "+rj,"5","Approved","✓")}</div>
+  <div id="dpx"></div>
   <div class="dg2"><div class="card"><div class="hd"><div><h2>ប្រវត្តិ Setpoint តាមពេលវេលា</h2><small class="dim">មធ្យមគ្រប់រោងចក្រ · ពី Forms ដែលបានអនុម័តពិត (១២ ចុងក្រោយ)</small></div><select id="dtm" aria-label="របៀបគណនា">${["Avg","Max","Min"].map(x=>`<option${dtm===x?" selected":""}>${x}</option>`).join("")}</select></div><div id="dch"></div></div>
   <div class="card"><div class="hd"><h2>Setpoint មធ្យមតាមរោងចក្រ</h2><small class="dim">${S.plants.length} Plants</small></div>${S.plants.map((p,i)=>`<div class="li"><span style="width:48px">${esc(p)}</span><div class="bar" style="flex:1"><i style="left:0;width:${Math.min(100,a[i]/6*100)}%;background:var(--river)"></i></div><b>${f2(a[i])}</b></div>`).join("")}</div></div>
   <div class="card"><div class="hd"><div><h2>Forms ថ្មីៗ</h2><small class="dim">ចុចលើជួរដើម្បីមើលព័ត៌មានលម្អិត</small></div><button class="lk" data-go="5" data-fs="">មើលទាំងអស់ ›</button></div>${formsTbl(S.forms.slice(0,6),{click:true})}</div>`},
@@ -450,7 +451,7 @@ async function submitNew(b,emg){const bad=[],nv={};let ch=0;
 function nav(){const ok=m=>!S||S.menus.includes(m[0]);let h1=0,h2=0;$("#nav").innerHTML=M.filter(ok).map(m=>{const i=+m[0],hd=i<7&&!h1?(h1=1,'<div class="sec">MAIN MENU · ម៉ឺនុយមេ</div>'):i>=7&&!h2?(h2=1,'<div class="sec">ADMINISTRATION · ការគ្រប់គ្រងប្រព័ន្ធ</div>'):"";return hd+`<a href="#${m[0]}" title="${m[1]}" ${m[0]===cur?'aria-current="page"':''} class="${m[0]===cur?"on":""}"><i class="c${m[0]}">${IC[m[0]]||m[3]}</i><span class="n"><b>${kn(m[0])}. ${m[1]}</b><small>${m[2]}</small></span>${m[0]==="6"&&pend()?`<span class="bd">${pend()}</span>`:""}</a>`}).join("")}
 function render(){cur=location.hash.slice(1)||"1";const m=cur==="new"&&S&&S.role==="Admin"?["new","បង្កើតទម្រង់ថ្មី","New Setpoint Form","＋","បំពេញតម្លៃ Setpoint ថ្មី ហើយបញ្ជូនសំណើ (Admin)"]:(M.find(x=>x[0]===cur&&(!S||S.menus.includes(x[0])))||M[0]);cur=m[0];nav();$("#ttl").innerHTML=`<div class="crumb">PSMD-Digital › PRD-Set-Point › ${m[1]}</div>${m[0]==="new"?"":m[0]+". "}${m[1]}<small>${m[2]}</small>`;
  if(!S)return;$("#v").innerHTML=`<p class="desc">${m[4]}</p>`+V[cur]();
- {const nf=dAn!==cur;dAn=cur;$("#v").classList.toggle("anim",cur==="1"&&nf);if(cur==="1"){dashTrend(nf);if(nf)dashAnim()}}if(cur==="3")chart();if(cur==="3.1")pdInit();if(cur==="5")flist();if(cur==="new")S.plants.forEach(q=>syncNew(q,1));$("#side").classList.remove("open");$("#ov").classList.remove("open");document.body.classList.remove("lock")}
+ {const nf=dAn!==cur;dAn=cur;$("#v").classList.toggle("anim",cur==="1"&&nf);if(cur==="1"){dashTrend(nf);if(nf)dashAnim();dpInit()}}if(cur==="3")chart();if(cur==="3.1")pdInit();if(cur==="5")flist();if(cur==="new")S.plants.forEach(q=>syncNew(q,1));$("#side").classList.remove("open");$("#ov").classList.remove("open");document.body.classList.remove("lock")}
 /* ===== 3.1 Daily actual pressure (sheet Pressure_Daily, via Hub.gs wPressure) ===== */
 const PD={d:null,pl:"avg",r:"1Y",f:"",t:"",v:"chart",err:"",busy:0,g:null,cur:null},PDC=["#1E88E5","#43A047","#FB8C00","#8E24AA","#E53935","#00ACC1","#8D6E63"];
 const pdT=s=>new Date(s+"T12:00:00").getTime(),pdN=v=>v==null?null:Number(v),pdIso=ms=>new Date(ms).toLocaleDateString("en-CA",{timeZone:"Asia/Phnom_Penh"});
@@ -458,12 +459,48 @@ function pdWin(){const R=PD.d.rows;if(!R.length)return["",""];const first=R[0][0
  if(PD.r==="custom")return[PD.f||first,PD.t||last];
  const n={"1D":0,"1W":6,"30D":29,"1Y":364}[PD.r];if(n===undefined)return[first,last];
  return[pdIso(pdT(last)-n*864e5),last]}
-function pdSeries(R){const P=PD.d.plants,col=(i,k)=>R.map(r=>pdN(r[1+i*2+k]));
- if(PD.pl==="all")return P.map((p,i)=>({n:p,c:PDC[i%PDC.length],act:1,v:col(i,0)}));
- if(PD.pl==="avg"){const m=k=>R.map(r=>{const a=P.map((_,i)=>pdN(r[1+i*2+k])).filter(x=>x!=null);return a.length?avg(a):null});
+function pdSeries(R,pl){pl=pl===undefined?PD.pl:pl;const P=PD.d.plants,col=(i,k)=>R.map(r=>pdN(r[1+i*2+k]));
+ if(pl==="all")return P.map((p,i)=>({n:p,c:PDC[i%PDC.length],act:1,v:col(i,0)}));
+ if(pl==="avg"){const m=k=>R.map(r=>{const a=P.map((_,i)=>pdN(r[1+i*2+k])).filter(x=>x!=null);return a.length?avg(a):null});
   return[{n:"Actual មធ្យម",c:"var(--river)",act:1,v:m(0)},{n:"Set Point មធ្យម",c:"var(--warn)",dash:"6 4",sp:1,v:m(1)}]}
- const i=+PD.pl;return[{n:P[i]+" Actual",c:"var(--river)",act:1,v:col(i,0)},{n:P[i]+" Set Point",c:"var(--warn)",dash:"6 4",sp:1,v:col(i,1)}]}
-async function pdFetch(){PD.busy=1;PD.err="";try{PD.d=await api("wPressure")}catch(e){PD.err=e.message}PD.busy=0;if(cur==="3.1")pdDraw()}
+ const i=+pl;return[{n:P[i]+" Actual",c:"var(--river)",act:1,v:col(i,0)},{n:P[i]+" Set Point",c:"var(--warn)",dash:"6 4",sp:1,v:col(i,1)}]}
+async function pdFetch(){PD.busy=1;PD.err="";try{PD.d=await api("wPressure")}catch(e){PD.err=e.message}PD.busy=0;if(cur==="3.1")pdDraw();if(cur==="1")dpDraw()}
+/* Dashboard: latest Actual vs Set Point per plant, alert when |gap| > DP_ALERT bar */
+const DP_ALERT=0.20,DP={r:"30D",pl:"avg"};
+function dpChart(){const R0=PD.d.rows,last=R0[R0.length-1][0],n={"1D":0,"1W":6,"30D":29,"1Y":364}[DP.r],f=n===undefined?R0[0][0]:pdIso(pdT(last)-n*864e5),R=R0.filter(r=>r[0]>=f&&r[0]<=last),SR=pdSeries(R,DP.pl);
+ const ts=R.map(r=>pdT(r[0])),all=[].concat(...SR.map(x=>x.v.filter(v=>v!=null)));
+ const chips=[["1D","1D"],["1W","1W"],["30D","30D"],["1Y","1Y"],["ALL","ALL"]].map(([k,t])=>`<button type="button" data-dpr="${k}" aria-pressed="${DP.r===k}" class="${DP.r===k?"on":""}">${t}</button>`).join("");
+ const sel=`<select id="dppl" aria-label="រោងចក្រ"><option value="avg"${DP.pl==="avg"?" selected":""}>មធ្យម ៧ រោងចក្រ</option><option value="all"${DP.pl==="all"?" selected":""}>ទាំង ៧ រោងចក្រ</option>${PD.d.plants.map((p,i)=>`<option value="${i}"${DP.pl==String(i)?" selected":""}>${esc(p)}</option>`).join("")}</select>`;
+ const head=`<div class="hd" style="flex-wrap:wrap"><div><h2>សម្ពាធជាក់ស្តែងប្រចាំថ្ងៃ</h2><small class="dim">${R.length} ថ្ងៃ · bar</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="cp-seg" role="group" aria-label="ជួរពេលវេលា">${chips}</div>${sel}</div></div>`;
+ if(!R.length||!all.length)return`<div class="card">${head}<p class="dim center">គ្មានទិន្នន័យក្នុងជួរនេះ</p></div>`;
+ const W=900,H=280,L0=52,Rr=24,T=16,B=34,t0=ts[0],t1=ts[ts.length-1],lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.12||.1,y0=lo-pad,y1=hi+pad,x=ms=>t1===t0?(L0+W-Rr)/2:L0+(ms-t0)/(t1-t0)*(W-L0-Rr),y=v=>H-B-(v-y0)/(y1-y0)*(H-B-T);
+ const path=q=>{let d="",on=0;q.v.forEach((v,i)=>{if(v==null){on=0;return}d+=(on?"L":"M")+x(ts[i]).toFixed(1)+","+y(v).toFixed(1);on=1});return d};
+ const tk=[0,1,2,3].map(i=>y0+(y1-y0)*i/3),xl=(t0===t1?[0]:[0,.5,1]).map(q=>t0+(t1-t0)*q);
+ DP.g={ts,SR,x,W};
+ return`<div class="card">${head}<div class="tr-lg" style="margin-bottom:6px">${SR.map(q=>`<span><i style="background:${q.c}"></i>${esc(q.n)}</span>`).join("")}</div><div class="tr-wrap"><svg id="dpsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Actual pressure chart">
+ ${tk.map(v=>`<line x1="${L0}" x2="${W-Rr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${L0-8}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)">${f2(v)}</text>`).join("")}
+ ${SR.map(q=>`<path d="${path(q)}" fill="none" stroke="${q.c}" stroke-width="${q.sp?2:1.8}" ${q.dash?`stroke-dasharray="${q.dash}"`:""} stroke-linecap="round" stroke-linejoin="round"/>`).join("")}
+ ${ts.length<=45?SR.map(q=>q.v.map((v,i)=>v==null?"":`<circle cx="${x(ts[i]).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="${q.c}"/>`).join("")).join(""):""}
+ <line id="dpxl" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="3 3" opacity="0"/>
+ ${xl.map((m,i)=>`<text x="${x(m).toFixed(1)}" y="${H-10}" text-anchor="${xl.length===1?"middle":i===0?"start":i===2?"end":"middle"}" font-size="11" fill="var(--muted)">${fd(m)}</text>`).join("")}</svg><div class="tr-tip" id="dptip" role="status"></div></div></div>`}
+function dpBind(){const sv=$("#dpsvg"),tip=$("#dptip");if(!sv||!DP.g)return;
+ sv.onpointermove=ev=>{const g=DP.g,r=sv.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*g.W;let bi=0,bd=1e18;g.ts.forEach((tt,i)=>{const d=Math.abs(g.x(tt)-px);if(d<bd){bd=d;bi=i}});const cx=g.x(g.ts[bi]),ln=$("#dpxl");ln.setAttribute("x1",cx);ln.setAttribute("x2",cx);ln.setAttribute("opacity",1);
+  tip.innerHTML=`<b>${fd(g.ts[bi])}</b>`+g.SR.map(q=>q.v[bi]==null?"":`<br><small><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${q.c};margin-right:5px"></i>${esc(q.n)}: <b>${f2(q.v[bi])}</b></small>`).join("");tip.style.opacity=1;const w=r.width;tip.style.left=Math.min(Math.max(cx/g.W*w,80),w-80)+"px";tip.style.top="8px"};
+ sv.onpointerleave=()=>{const ln=$("#dpxl");ln&&ln.setAttribute("opacity",0);tip.style.opacity=0}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-dpr]");if(b){DP.r=b.dataset.dpr;dpDraw()}});
+document.addEventListener("change",e=>{if(e.target.id==="dppl"){DP.pl=e.target.value;dpDraw()}});
+function dpInit(){if(!PD.d&&!PD.busy)pdFetch();else dpDraw()}
+function dpDraw(){const el=$("#dpx");if(!el||cur!=="1"||!PD.d||!PD.d.rows.length)return;
+ const R=PD.d.rows,P=PD.d.plants,day=R[R.length-1][0],rows=[];
+ P.forEach((p,i)=>{for(let j=R.length-1;j>=0;j--){const a=pdN(R[j][1+i*2]);if(a==null)continue;let sp=pdN(R[j][2+i*2]);if(sp==null){const c=S.current[p];sp=c?avg(c.v):null}
+  const g=sp==null?null:a-sp;rows.push({p:p,d:R[j][0],a:a,sp:sp,g:g,al:g!=null&&Math.abs(Math.round(g*100))>Math.round(DP_ALERT*100)});return}});
+ if(!rows.length){el.innerHTML="";return}
+ const av=avg(rows.map(r=>r.a)),al=rows.filter(r=>r.al),stale=Math.round((Date.now()-pdT(day))/864e5),sg=g=>g==null?"–":(g>0?"+":"")+g.toFixed(2),
+  st=(c,t)=>`<span class="pill" style="margin:0;background:${c};color:#fff">${t}</span>`;
+ el.innerHTML=dpChart()+`<div class="card"><div class="hd"><div><h2>សម្ពាធជាក់ស្តែង ធៀបនឹង Set Point</h2><small class="dim">តម្លៃថ្ងៃចុងក្រោយនៃរោងចក្រនីមួយៗ · Alert បើគម្លាត > ${DP_ALERT.toFixed(2)} bar</small></div><button class="lk" data-go="3.1">មើលលម្អិត ›</button></div>
+ <div class="k4" style="margin-bottom:10px"><div class="card kpi" style="--ac:var(--river);margin:0" role="link" tabindex="0" data-go="3.1"><div class="kh"><small class="lb">Actual មធ្យម</small></div><div class="v">${f2(av)} <small>bar</small></div><small class="dim">ទិន្នន័យ ${esc(day)}${stale>2?" · ចាស់ "+stale+" ថ្ងៃ":""}</small></div>
+ <div class="card kpi" style="--ac:var(${al.length?"--bad":"--ok"});margin:0" role="link" tabindex="0" data-go="3.1"><div class="kh"><small class="lb">Alert (> ${DP_ALERT.toFixed(2)} bar)</small></div><div class="v">${al.length}</div><small class="dim">${al.length?esc(al.map(r=>r.p).join(" · ")):"រោងចក្រទាំងអស់ធម្មតា"}</small></div></div>
+ <div class="tw"><table><thead><tr><th>រោងចក្រ</th><th>Set Point</th><th>Actual</th><th>គម្លាត</th><th>ស្ថានភាព</th><th>កាលបរិច្ឆេទ</th></tr></thead><tbody>${rows.map(r=>`<tr class="cl" data-go="3.1" style="cursor:pointer"><td><b>${esc(r.p)}</b></td><td>${r.sp==null?"–":f2(r.sp)}</td><td>${f2(r.a)}</td><td style="${r.al?"color:var(--bad);font-weight:700":""}">${r.g!=null&&r.g>0&&r.al?"▲ ":r.al?"▼ ":""}${sg(r.g)}</td><td>${r.al?st("var(--bad)",r.g>0?"Alert · ខ្ពស់":"Alert · ទាប"):st("var(--ok)","ធម្មតា")}</td><td><small class="dim">${esc(r.d)}</small></td></tr>`).join("")}</tbody></table></div></div>`;dpBind()}
 function pdInit(){if(!PD.d&&!PD.busy)pdFetch();else pdDraw()}
 function pdDraw(){const b=$("#pdb");if(!b)return;
  if(PD.err){b.innerHTML=`<div class="card center"><p>${esc(PD.err==="Unknown action"?"Backend មិនទាន់មាន PressureDaily.gs ឬមិនទាន់ Deploy version ថ្មី":PD.err)}</p><button class="btn" id="pdre">សាកម្តងទៀត</button></div>`;return}
