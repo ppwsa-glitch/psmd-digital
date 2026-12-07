@@ -56,7 +56,7 @@ input[type=search],input[type=text],select{padding:7px 10px;border:1.5px solid v
 @media(prefers-reduced-motion:reduce){aside,.ov,.sw s,.sw s::after,#toast{transition:none!important}}
 
 /* ===== 02 Dashboard KPI + 03 Data table ===== */
-.k4{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}.k4 .kpi{margin:0}
+.k4.k3{grid-template-columns:repeat(3,minmax(0,1fr))}.k4{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}.k4 .kpi{margin:0}
 .kpi{border-left:4px solid var(--ac,var(--river));cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
 .kpi:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(6,55,74,.12)}.kpi:focus-visible{outline:2px solid var(--river);outline-offset:2px}
 .kpi small{display:block;line-height:1.6}.kpi .v{color:var(--ac,var(--ink))}.kpi .lb{font-weight:600;color:var(--ink);font-size:.82rem}
@@ -73,7 +73,7 @@ input[type=search],input[type=text],select{padding:7px 10px;border:1.5px solid v
 .sc{max-height:68vh;overflow:auto}.sc thead th{position:sticky;top:0;z-index:2;background:var(--surface);box-shadow:0 1px 0 var(--line)}
 .rc{padding:10px 14px;font-size:.82rem}.empty{padding:36px 16px;text-align:center;color:var(--muted)}
 .meta{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:10px}.meta span small{display:block;color:var(--muted);font-size:.74rem}
-@media(max-width:860px){.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.k4,.k4.k3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.ft2 .hm{display:none}.ft2 td small.mo{display:block;font-size:.76rem}.kpi .v{font-size:1.6rem}}
 
 /* ===== UI 2.0 skin (CSS only: markup, JS, API and permissions are untouched) ===== */
@@ -249,7 +249,7 @@ const V={
  rj=S.forms.filter(f=>f.status==="Rejected").length,mine=pend(),adm=S.menus.includes("6"),
   K=(c,lb,v,sub,go,fl,ic)=>`<div class="card kpi" style="--ac:var(${c})" role="link" tabindex="0" data-go="${go}"${fl!==undefined?` data-fs="${fl}"`:""}><div class="kh"><small class="lb">${lb}</small><span class="ic" aria-hidden="true">${ic}</span></div><div class="v">${v}</div><small class="dim">${sub}</small></div>`;
   return `${adm&&mine?`<div class="card alert" role="status"><span class="ai" aria-hidden="true">⚠</span><span><b>មាន ${mine} ទម្រង់កំពុងរង់ចាំការសម្រេចរបស់អ្នក</b><br><small class="dim">សូមពិនិត្យឡើងវិញ និងធ្វើការអនុម័តដើម្បីបន្តការអនុវត្ត Setpoint ថ្មី។</small></span><button class="btn" data-go="6" style="margin-left:auto">ទៅការអនុម័ត ›</button></div>`:""}
-  <div class="k4">${K("--river","Setpoint ដែលកំពុងប្រើ",f2(avg(a)),"មធ្យមគ្រប់រោងចក្រ · កែចុងក្រោយ "+fd(last),"2",undefined,"◔")}<div id="dpk" style="display:contents"></div></div>
+  <div class="k4 k3">${K("--river","Setpoint ដែលកំពុងប្រើ",f2(avg(a)),"មធ្យមគ្រប់រោងចក្រ · កែចុងក្រោយ "+fd(last),"2",undefined,"◔")}<div id="dpk" style="display:contents"></div></div><div id="dpb"></div>
   <div id="dpx"></div>
   <div class="dg2"><div class="card"><div class="hd"><div><h2>ប្រវត្តិ Setpoint តាមពេលវេលា</h2><small class="dim">មធ្យមគ្រប់រោងចក្រ · ពី Forms ដែលបានអនុម័តពិត (១២ ចុងក្រោយ)</small></div><select id="dtm" aria-label="របៀបគណនា">${["Avg","Max","Min"].map(x=>`<option${dtm===x?" selected":""}>${x}</option>`).join("")}</select></div><div id="dch"></div></div>
   <div class="card"><div class="hd"><h2>Setpoint មធ្យមតាមរោងចក្រ</h2><small class="dim">${S.plants.length} Plants</small></div>${S.plants.map((p,i)=>`<div class="li"><span style="width:48px">${esc(p)}</span><div class="bar" style="flex:1"><i style="left:0;width:${Math.min(100,a[i]/6*100)}%;background:var(--river)"></i></div><b>${f2(a[i])}</b></div>`).join("")}</div></div>
@@ -495,13 +495,14 @@ function dpDraw(){const el=$("#dpx");if(!el||cur!=="1"||!PD.d||!PD.d.rows.length
  const R=PD.d.rows,P=PD.d.plants,day=R[R.length-1][0],rows=[];
  P.forEach((p,i)=>{for(let j=R.length-1;j>=0;j--){const a=pdN(R[j][1+i*2]);if(a==null)continue;let sp=pdN(R[j][2+i*2]);if(sp==null){const c=S.current[p];sp=c?avg(c.v):null}
   const g=sp==null?null:a-sp;rows.push({p:p,d:R[j][0],a:a,sp:sp,g:g,al:g!=null&&Math.abs(Math.round(g*100))>Math.round(DPA*100)});return}});
- if(!rows.length){el.innerHTML="";const k0=$("#dpk");if(k0)k0.innerHTML="";return}
+ if(!rows.length){el.innerHTML="";["#dpk","#dpb"].forEach(q=>{const k0=$(q);if(k0)k0.innerHTML=""});return}
  const av=avg(rows.map(r=>r.a)),al=rows.filter(r=>r.al),stale=Math.round((Date.now()-pdT(day))/864e5),sg=g=>g==null?"–":(g>0?"+":"")+g.toFixed(2),
   st=(c,t)=>`<span class="pill" style="margin:0;background:${c};color:#fff">${t}</span>`;
  const kp=$("#dpk");
  if(kp)kp.innerHTML=`<div class="card kpi" style="--ac:var(--river)" role="link" tabindex="0" data-go="3.1"><div class="kh"><small class="lb">Actual មធ្យម</small></div><div class="v">${f2(av)} <small>bar</small></div><small class="dim">ទិន្នន័យ ${esc(day)}${stale>2?" · ចាស់ "+stale+" ថ្ងៃ":""}</small></div>
- <div class="card kpi" style="--ac:var(${al.length?"--bad":"--ok"})" role="link" tabindex="0" data-go="3.1"><div class="kh"><small class="lb">Alert (> ${DPA.toFixed(2)} bar)</small></div><div class="v">${al.length}</div><small class="dim">${al.length?esc(al.map(r=>r.p).join(" · ")):"រោងចក្រទាំងអស់ធម្មតា"}</small></div>
- <div class="card kpi" style="--ac:var(--muted);cursor:default"><div class="kh"><small class="lb">កំណត់ Alert ± bar</small></div>${S.role==="Admin"?`<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="number" id="dpal" min="0.01" max="5" step="0.01" value="${DPA.toFixed(2)}" style="width:84px" aria-label="Alert bar"><button type="button" class="btn" id="dpalsv">រក្សាទុក</button></div>`:`<div class="v">± ${DPA.toFixed(2)}</div>`}<button type="button" class="lk" data-go="3.1" style="padding:0">មើលលម្អិត ›</button></div>`;
+ <div class="card kpi" style="--ac:var(${al.length?"--bad":"--ok"})" role="link" tabindex="0" data-go="3.1"><div class="kh"><small class="lb">Alert (> ${DPA.toFixed(2)} bar)</small></div><div class="v">${al.length}</div><small class="dim">${al.length?esc(al.map(r=>r.p).join(" · ")):"រោងចក្រទាំងអស់ធម្មតា"}</small></div>`;
+ const bar=$("#dpb");
+ if(bar)bar.innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 2px 14px"><span class="dim" style="font-size:.85rem">កំណត់ Alert ±</span>${S.role==="Admin"?`<input type="number" id="dpal" min="0.01" max="5" step="0.01" value="${DPA.toFixed(2)}" style="width:84px" aria-label="Alert bar"><span class="dim" style="font-size:.85rem">bar</span><button type="button" class="btn" id="dpalsv">រក្សាទុក</button>`:`<b>${DPA.toFixed(2)}</b> <span class="dim" style="font-size:.85rem">bar</span>`}<button type="button" class="lk" data-go="3.1" style="margin-left:auto">មើលលម្អិត ›</button></div>`;
  el.innerHTML=dpChart()+`<div class="card"><div class="hd"><div><h2>សម្ពាធជាក់ស្តែង ធៀបនឹង Set Point</h2><small class="dim">តម្លៃថ្ងៃចុងក្រោយនៃរោងចក្រនីមួយៗ · Alert បើគម្លាត > ${DPA.toFixed(2)} bar</small></div></div>
  <div class="tw"><table><thead><tr><th>រោងចក្រ</th><th>Set Point</th><th>Actual</th><th>គម្លាត</th><th>ស្ថានភាព</th><th>កាលបរិច្ឆេទ</th></tr></thead><tbody>${rows.map(r=>`<tr class="cl" data-go="3.1" style="cursor:pointer"><td><b>${esc(r.p)}</b></td><td>${r.sp==null?"–":f2(r.sp)}</td><td>${f2(r.a)}</td><td style="${r.al?"color:var(--bad);font-weight:700":""}">${r.g!=null&&r.g>0&&r.al?"▲ ":r.al?"▼ ":""}${sg(r.g)}</td><td>${r.al?st("var(--bad)",r.g>0?"Alert · ខ្ពស់":"Alert · ទាប"):st("var(--ok)","ធម្មតា")}</td><td><small class="dim">${esc(r.d)}</small></td></tr>`).join("")}</tbody></table></div></div>`;dpBind()}
 function pdInit(){if(!PD.d&&!PD.busy)pdFetch();else pdDraw()}
