@@ -466,7 +466,7 @@ function pdSeries(R,pl){pl=pl===undefined?PD.pl:pl;const P=PD.d.plants,col=(i,k)
  const i=+pl;return[{n:P[i]+" Actual",c:"var(--river)",act:1,v:col(i,0)},{n:P[i]+" Set Point",c:"var(--warn)",dash:"6 4",sp:1,v:col(i,1)}]}
 async function pdFetch(){PD.busy=1;PD.err="";try{PD.d=await api("wPressure")}catch(e){PD.err=e.message}PD.busy=0;if(cur==="3.1")pdDraw();if(cur==="1")dpDraw()}
 /* Dashboard: latest Actual vs Set Point per plant, alert when |gap| > DP_ALERT bar */
-const DP_ALERT=0.20,DP={r:"30D",pl:"avg"};
+let DPA=0.20;const DP={r:"30D",pl:"avg"};
 function dpChart(){const R0=PD.d.rows,last=R0[R0.length-1][0],n={"1D":0,"1W":6,"30D":29,"1Y":364}[DP.r],f=n===undefined?R0[0][0]:pdIso(pdT(last)-n*864e5),R=R0.filter(r=>r[0]>=f&&r[0]<=last),SR=pdSeries(R,DP.pl);
  const ts=R.map(r=>pdT(r[0])),all=[].concat(...SR.map(x=>x.v.filter(v=>v!=null)));
  const chips=[["1D","1D"],["1W","1W"],["30D","30D"],["1Y","1Y"],["ALL","ALL"]].map(([k,t])=>`<button type="button" data-dpr="${k}" aria-pressed="${DP.r===k}" class="${DP.r===k?"on":""}">${t}</button>`).join("");
@@ -489,17 +489,18 @@ function dpBind(){const sv=$("#dpsvg"),tip=$("#dptip");if(!sv||!DP.g)return;
  sv.onpointerleave=()=>{const ln=$("#dpxl");ln&&ln.setAttribute("opacity",0);tip.style.opacity=0}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dpr]");if(b){DP.r=b.dataset.dpr;dpDraw()}});
 document.addEventListener("change",e=>{if(e.target.id==="dppl"){DP.pl=e.target.value;dpDraw()}});
+document.addEventListener("click",async e=>{if(!e.target.closest("#dpalsv"))return;const v=Number($("#dpal").value);if(!(v>=0.01&&v<=5))return toast("តម្លៃត្រូវនៅចន្លោះ 0.01 – 5.00 bar",1);try{const r=await api("wPressureAlert",{value:v});PD.d.alert=r.value;toast("បានរក្សាទុក · Alert ± "+r.value.toFixed(2)+" bar");dpDraw()}catch(x){toast(x.message,1)}});
 function dpInit(){if(!PD.d&&!PD.busy)pdFetch();else dpDraw()}
-function dpDraw(){const el=$("#dpx");if(!el||cur!=="1"||!PD.d||!PD.d.rows.length)return;
+function dpDraw(){const el=$("#dpx");if(!el||cur!=="1"||!PD.d||!PD.d.rows.length)return;DPA=PD.d.alert>0?PD.d.alert:0.20;
  const R=PD.d.rows,P=PD.d.plants,day=R[R.length-1][0],rows=[];
  P.forEach((p,i)=>{for(let j=R.length-1;j>=0;j--){const a=pdN(R[j][1+i*2]);if(a==null)continue;let sp=pdN(R[j][2+i*2]);if(sp==null){const c=S.current[p];sp=c?avg(c.v):null}
-  const g=sp==null?null:a-sp;rows.push({p:p,d:R[j][0],a:a,sp:sp,g:g,al:g!=null&&Math.abs(Math.round(g*100))>Math.round(DP_ALERT*100)});return}});
+  const g=sp==null?null:a-sp;rows.push({p:p,d:R[j][0],a:a,sp:sp,g:g,al:g!=null&&Math.abs(Math.round(g*100))>Math.round(DPA*100)});return}});
  if(!rows.length){el.innerHTML="";return}
  const av=avg(rows.map(r=>r.a)),al=rows.filter(r=>r.al),stale=Math.round((Date.now()-pdT(day))/864e5),sg=g=>g==null?"–":(g>0?"+":"")+g.toFixed(2),
   st=(c,t)=>`<span class="pill" style="margin:0;background:${c};color:#fff">${t}</span>`;
- el.innerHTML=dpChart()+`<div class="card"><div class="hd"><div><h2>សម្ពាធជាក់ស្តែង ធៀបនឹង Set Point</h2><small class="dim">តម្លៃថ្ងៃចុងក្រោយនៃរោងចក្រនីមួយៗ · Alert បើគម្លាត > ${DP_ALERT.toFixed(2)} bar</small></div><button class="lk" data-go="3.1">មើលលម្អិត ›</button></div>
+ el.innerHTML=dpChart()+`<div class="card"><div class="hd"><div><h2>សម្ពាធជាក់ស្តែង ធៀបនឹង Set Point</h2><small class="dim">តម្លៃថ្ងៃចុងក្រោយនៃរោងចក្រនីមួយៗ · Alert បើគម្លាត > ${DPA.toFixed(2)} bar</small></div><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${S.role==="Admin"?`<label class="dim" style="font-size:.8rem">កំណត់ Alert ± <input type="number" id="dpal" min="0.01" max="5" step="0.01" value="${DPA.toFixed(2)}" style="width:76px"> bar</label><button type="button" class="btn ghost" id="dpalsv">រក្សាទុក</button>`:""}<button class="lk" data-go="3.1">មើលលម្អិត ›</button></span></div>
  <div class="k4" style="margin-bottom:10px"><div class="card kpi" style="--ac:var(--river);margin:0" role="link" tabindex="0" data-go="3.1"><div class="kh"><small class="lb">Actual មធ្យម</small></div><div class="v">${f2(av)} <small>bar</small></div><small class="dim">ទិន្នន័យ ${esc(day)}${stale>2?" · ចាស់ "+stale+" ថ្ងៃ":""}</small></div>
- <div class="card kpi" style="--ac:var(${al.length?"--bad":"--ok"});margin:0" role="link" tabindex="0" data-go="3.1"><div class="kh"><small class="lb">Alert (> ${DP_ALERT.toFixed(2)} bar)</small></div><div class="v">${al.length}</div><small class="dim">${al.length?esc(al.map(r=>r.p).join(" · ")):"រោងចក្រទាំងអស់ធម្មតា"}</small></div></div>
+ <div class="card kpi" style="--ac:var(${al.length?"--bad":"--ok"});margin:0" role="link" tabindex="0" data-go="3.1"><div class="kh"><small class="lb">Alert (> ${DPA.toFixed(2)} bar)</small></div><div class="v">${al.length}</div><small class="dim">${al.length?esc(al.map(r=>r.p).join(" · ")):"រោងចក្រទាំងអស់ធម្មតា"}</small></div></div>
  <div class="tw"><table><thead><tr><th>រោងចក្រ</th><th>Set Point</th><th>Actual</th><th>គម្លាត</th><th>ស្ថានភាព</th><th>កាលបរិច្ឆេទ</th></tr></thead><tbody>${rows.map(r=>`<tr class="cl" data-go="3.1" style="cursor:pointer"><td><b>${esc(r.p)}</b></td><td>${r.sp==null?"–":f2(r.sp)}</td><td>${f2(r.a)}</td><td style="${r.al?"color:var(--bad);font-weight:700":""}">${r.g!=null&&r.g>0&&r.al?"▲ ":r.al?"▼ ":""}${sg(r.g)}</td><td>${r.al?st("var(--bad)",r.g>0?"Alert · ខ្ពស់":"Alert · ទាប"):st("var(--ok)","ធម្មតា")}</td><td><small class="dim">${esc(r.d)}</small></td></tr>`).join("")}</tbody></table></div></div>`;dpBind()}
 function pdInit(){if(!PD.d&&!PD.busy)pdFetch();else pdDraw()}
 function pdDraw(){const b=$("#pdb");if(!b)return;
