@@ -124,7 +124,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:600px){.category-context{padding:11px 12px;gap:9px}.category-context-icon{width:37px;height:37px}.category-context-copy strong{font-size:12px}.category-context-count{font-size:10px;padding:5px 7px}.tasks-panel .panel-head{align-items:flex-start}}
 
 
-.hub-return{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin:12px 0 16px;border:1px solid rgba(137,103,223,.22);border-radius:13px;background:linear-gradient(110deg,rgba(151,126,235,.16),rgba(255,255,255,.52));color:var(--purple);font-weight:750;font-size:12px;text-decoration:none;transition:transform .18s,background .18s,box-shadow .18s}
+.hub-return{flex:none;display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin:12px 0 16px;border:1px solid rgba(137,103,223,.22);border-radius:13px;background:linear-gradient(110deg,rgba(151,126,235,.16),rgba(255,255,255,.52));color:var(--purple);font-weight:750;font-size:12px;text-decoration:none;transition:transform .18s,background .18s,box-shadow .18s}
+.side-bottom .hub-return{margin:12px 0 2px;padding-top:11px;border-top-color:rgba(137,103,223,.25)}
 .hub-return:hover{transform:translateY(-1px);background:rgba(151,126,235,.22);box-shadow:0 7px 18px rgba(117,85,216,.12)}
 .hub-return .hub-return-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#a58bf2,#7555d8);color:#fff;font-size:15px;flex:none}
 .top-hub-return{display:none}
@@ -483,9 +484,6 @@ function App() {
                 React.createElement("div", null,
                     React.createElement("strong", null, "PRD WORKSPACE"),
                     React.createElement("small", null, "Production System Management"))),
-            React.createElement("a", { className: "hub-return", href: "index.html", title: "ត្រឡប់ទៅ PSMD Digital Hub" },
-                React.createElement("span", { className: "hub-return-icon" }, "⌂"),
-                React.createElement("span", null, "ត្រឡប់ទៅ Hub")),
             React.createElement("div", { className: "side-label" }, "WORKSPACE"),
             React.createElement("nav", { className: "side-nav" },
                 React.createElement("button", { className: `side-link ${activeNav === "dashboard" ? "active" : ""}`, onClick: () => { setActiveNav("dashboard"); setShowPlan2026(false); setFilter("all"); setMine(false); setSideOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); } },
@@ -530,7 +528,10 @@ function App() {
                     React.createElement("div", { className: "avatar" }, (data.me.name || "U").slice(0, 1)),
                     React.createElement("div", null,
                         React.createElement("b", null, data.me.name || "កំពុងផ្ទុក…"),
-                        React.createElement("small", null, data.canEdit ? "Administrator" : "Staff member"))))),
+                        React.createElement("small", null, data.canEdit ? "Administrator" : "Staff member"))),
+                React.createElement("a", { className: "hub-return", href: "index.html", title: "ត្រឡប់ទៅ PSMD Digital Hub" },
+                    React.createElement("span", { className: "hub-return-icon" }, "⌂"),
+                    React.createElement("span", null, "ត្រឡប់ទៅ Hub")))),
         React.createElement("div", { className: "main-area" },
             React.createElement("div", { className: "app-inner" },
                 React.createElement("header", { className: "topbar" },
@@ -541,7 +542,6 @@ function App() {
                             React.createElement("h1", null, "PRD Task Tracker"),
                             React.createElement("p", null, "Production System Management \u00B7 Workspace"))),
                     React.createElement("div", { className: "top-actions" },
-                        React.createElement("a", { className: "top-hub-return", href: "index.html", title: "ត្រឡប់ទៅ Hub" }, "⌂ Hub"),
                         React.createElement("button", { className: "icon-btn", title: "Refresh", onClick: refreshCurrent }, "\u21BB"),
                         React.createElement("button", { className: "icon-btn", title: "Theme", onClick: theme }, dark ? "☀" : "☾"),
                         React.createElement("div", { className: "user-pill" },
