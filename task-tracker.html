@@ -110,6 +110,29 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:380px){.workspace{padding:7px}.brand p{display:none}.top-actions{gap:4px}.icon-btn{width:35px;height:35px}.welcome .primary{font-size:10px;padding:9px 10px}.stat strong{font-size:21px}.analytics-filters{grid-template-columns:1fr}.donut{width:98px;height:98px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* Category-focused workspace pages */
+.category-context{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:13px 15px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(110deg,rgba(151,126,235,.14),rgba(255,255,255,.34))}
+.category-context-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:13px;background:linear-gradient(135deg,#a58bf2,#7555d8);color:#fff;font-size:18px;box-shadow:0 7px 18px rgba(117,85,216,.20)}
+.category-context-copy{min-width:0;flex:1}
+.category-context-copy strong{display:block;font-size:13px}
+.category-context-copy small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.category-context-count{font-size:11px;font-weight:800;color:var(--purple);background:var(--lav);padding:6px 9px;border-radius:9px;white-space:nowrap}
+.workspace .tasks-panel{scroll-margin-top:14px}
+.workspace .tab{transition:background .18s,border-color .18s,transform .18s}
+.workspace .tab:active{transform:scale(.98)}
+@media(max-width:600px){.category-context{padding:11px 12px;gap:9px}.category-context-icon{width:37px;height:37px}.category-context-copy strong{font-size:12px}.category-context-count{font-size:10px;padding:5px 7px}.tasks-panel .panel-head{align-items:flex-start}}
+
+
+.hub-return{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin:12px 0 16px;border:1px solid rgba(137,103,223,.22);border-radius:13px;background:linear-gradient(110deg,rgba(151,126,235,.16),rgba(255,255,255,.52));color:var(--purple);font-weight:750;font-size:12px;text-decoration:none;transition:transform .18s,background .18s,box-shadow .18s}
+.hub-return:hover{transform:translateY(-1px);background:rgba(151,126,235,.22);box-shadow:0 7px 18px rgba(117,85,216,.12)}
+.hub-return .hub-return-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#a58bf2,#7555d8);color:#fff;font-size:15px;flex:none}
+.top-hub-return{display:none}
+@media(max-width:900px){.top-hub-return{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 11px;height:38px;border-radius:12px;border:1px solid rgba(137,103,223,.2);background:rgba(255,255,255,.66);color:var(--purple);font-size:11px;font-weight:750;text-decoration:none;white-space:nowrap}}
+@media(max-width:600px){.top-hub-return{height:35px;padding:0 9px;font-size:10px}.top-actions{flex-wrap:wrap}}
+:root[data-theme=dark] .hub-return{background:linear-gradient(110deg,rgba(137,103,223,.22),rgba(42,34,67,.78));border-color:rgba(190,169,255,.22);color:#d7c9ff}
+:root[data-theme=dark] .top-hub-return{background:rgba(42,34,67,.8);border-color:rgba(190,169,255,.22);color:#d7c9ff}
+
 </style></head>
 <body><div id="root"></div>
 <script>
@@ -460,6 +483,9 @@ function App() {
                 React.createElement("div", null,
                     React.createElement("strong", null, "PRD WORKSPACE"),
                     React.createElement("small", null, "Production System Management"))),
+            React.createElement("a", { className: "hub-return", href: "index.html", title: "ត្រឡប់ទៅ PSMD Digital Hub" },
+                React.createElement("span", { className: "hub-return-icon" }, "⌂"),
+                React.createElement("span", null, "ត្រឡប់ទៅ Hub")),
             React.createElement("div", { className: "side-label" }, "WORKSPACE"),
             React.createElement("nav", { className: "side-nav" },
                 React.createElement("button", { className: `side-link ${activeNav === "dashboard" ? "active" : ""}`, onClick: () => { setActiveNav("dashboard"); setShowPlan2026(false); setFilter("all"); setMine(false); setSideOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); } },
@@ -515,6 +541,7 @@ function App() {
                             React.createElement("h1", null, "PRD Task Tracker"),
                             React.createElement("p", null, "Production System Management \u00B7 Workspace"))),
                     React.createElement("div", { className: "top-actions" },
+                        React.createElement("a", { className: "top-hub-return", href: "index.html", title: "ត្រឡប់ទៅ Hub" }, "⌂ Hub"),
                         React.createElement("button", { className: "icon-btn", title: "Refresh", onClick: refreshCurrent }, "\u21BB"),
                         React.createElement("button", { className: "icon-btn", title: "Theme", onClick: theme }, dark ? "☀" : "☾"),
                         React.createElement("div", { className: "user-pill" },
@@ -530,19 +557,25 @@ function App() {
                             " \uD83D\uDC4B"),
                         React.createElement("p", null, "\u179F\u17BC\u1798\u179F\u17D2\u179C\u17B6\u1782\u1798\u1793\u17CD\u1798\u1780\u1780\u17B6\u1793\u17CB\u1795\u17D2\u1791\u17B6\u17C6\u1784\u1782\u17D2\u179A\u1794\u17CB\u1782\u17D2\u179A\u1784\u1780\u17B6\u179A\u1784\u17B6\u179A\u179A\u1794\u179F\u17CB\u17A2\u17D2\u1793\u1780")),
                     data.canEdit && React.createElement("button", { className: "primary", onClick: () => setModal({ type: "edit", item: null }) }, "\uFF0B \u1780\u17B6\u179A\u1784\u17B6\u179A\u1790\u17D2\u1798\u17B8")),
-                !showPlan2026 && React.createElement(AnalyticsDashboard, { items: allAccessible, staff: data.staff || [], today: data.today, canEdit: data.canEdit, onOpenCategory: k => { setKind(k); setActiveNav(k); setFilter("all"); setShowPlan2026(false); document.getElementById("task-workspace")?.scrollIntoView({ behavior: "smooth" }); }, onOpenStatus: f => { setShowPlan2026(false); setKind("all"); setActiveNav("all"); setFilter(f); document.getElementById("task-workspace")?.scrollIntoView({ behavior: "smooth" }); } }),
+                !showPlan2026 && activeNav === "dashboard" && React.createElement(AnalyticsDashboard, { items: allAccessible, staff: data.staff || [], today: data.today, canEdit: data.canEdit, onOpenCategory: k => { setKind(k); setActiveNav(k); setFilter("all"); setShowPlan2026(false); document.getElementById("task-workspace")?.scrollIntoView({ behavior: "smooth" }); }, onOpenStatus: f => { setShowPlan2026(false); setKind("all"); setActiveNav("all"); setFilter(f); document.getElementById("task-workspace")?.scrollIntoView({ behavior: "smooth" }); } }),
                 React.createElement("section", { id: "task-workspace", className: "glass tasks-panel" },
                     React.createElement("div", { className: "panel-head" },
                         React.createElement("div", null,
-                            React.createElement("h3", null, "\u1780\u17B6\u179A\u1782\u17D2\u179A\u1794\u17CB\u1782\u17D2\u179A\u1784\u1780\u17B6\u179A\u1784\u17B6\u179A"),
-                            React.createElement("p", null, "\u1798\u17BE\u179B \u179F\u17D2\u179C\u17C2\u1784\u179A\u1780 \u1793\u17B7\u1784\u1792\u17D2\u179C\u17BE\u1794\u1785\u17D2\u1785\u17BB\u1794\u17D2\u1794\u1793\u17D2\u1793\u1797\u17B6\u1796\u1780\u17B6\u179A\u1784\u17B6\u179A")),
+                            React.createElement("h3", null, showPlan2026 ? "ផែនការឆ្នាំ ២០២៦" : activeNav === "dashboard" || activeNav === "all" ? "ការងារទាំងអស់" : activeNav === "doing" ? "ការងារកំពុងអនុវត្ត" : activeNav === "late" ? "ការងារយឺត" : activeNav === "done" ? "ការងាររួចរាល់" : activeNav === "status" ? "លទ្ធផលតាមស្ថានភាព" : (KIND[activeNav] || "ការងារតាមប្រភេទ")),
+                            React.createElement("p", null, showPlan2026 ? "មើលផែនការ និងសកម្មភាពតាមផ្នែក" : activeNav === "dashboard" ? "មើលសេចក្តីសង្ខេប និងស្ថិតិការងារទាំងមូល" : "ស្វែងរក តាមដាន និងគ្រប់គ្រងការងារក្នុងផ្នែកនេះ")),
                         React.createElement("span", { className: "badge" },
                             showPlan2026 ? plan2026.length : visible.length,
                             " ",
                             showPlan2026 ? "PLAN ITEMS" : "TASKS")),
+                    activeNav !== "dashboard" && !showPlan2026 && React.createElement("div", { className: "category-context" },
+                        React.createElement("div", { className: "category-context-icon" }, activeNav === "doing" ? "◷" : activeNav === "late" ? "⚑" : activeNav === "done" ? "✓" : activeNav === "all" ? "▤" : activeNav === "status" ? "◉" : activeNav === "dir" ? "♙" : activeNav === "day" ? "☀" : activeNav === "mon" ? "▦" : "◫"),
+                        React.createElement("div", { className: "category-context-copy" },
+                            React.createElement("strong", null, activeNav === "doing" ? "ការងារកំពុងអនុវត្ត" : activeNav === "late" ? "ការងារយឺត" : activeNav === "done" ? "ការងាររួចរាល់" : activeNav === "status" ? "ចម្រោះតាមស្ថានភាព" : activeNav === "all" ? "ការងារទាំងអស់" : (KIND[activeNav] || "ការងារតាមប្រភេទ")),
+                            React.createElement("small", null, "បង្ហាញតែទិន្នន័យក្នុងផ្នែកដែលបានជ្រើសរើស")),
+                        React.createElement("span", { className: "category-context-count" }, visible.length + " TASKS")),
                     React.createElement("div", { className: "tabs" },
-                        React.createElement("button", { className: `tab ${!showPlan2026 && kind === "all" ? "active" : ""}`, onClick: () => { setShowPlan2026(false); setKind("all"); setFilter("all"); setActiveNav("all"); } }, "គ្រប់ប្រភេទ (", data.items.length, ")"),
-                        data.kinds.map(k => React.createElement("button", { key: k, className: `tab ${!showPlan2026 && kind === k ? "active" : ""}`, onClick: () => { setShowPlan2026(false); setKind(k); setFilter("all"); } },
+                        React.createElement("button", { className: `tab ${!showPlan2026 && kind === "all" ? "active" : ""}`, onClick: () => { setShowPlan2026(false); setKind("all"); setFilter("all"); setActiveNav("all"); setSideOpen(false); } }, "គ្រប់ប្រភេទ (", data.items.length, ")"),
+                        data.kinds.map(k => React.createElement("button", { key: k, className: `tab ${!showPlan2026 && kind === k ? "active" : ""}`, onClick: () => { setShowPlan2026(false); setKind(k); setFilter("all"); setActiveNav(k); setSideOpen(false); } },
                             KIND[k],
                             " ",
                             React.createElement("span", { style: { opacity: .75 } },
@@ -559,7 +592,7 @@ function App() {
                         React.createElement("div", { className: "toolbar" },
                             React.createElement("input", { className: "search", value: query, onChange: e => setQuery(e.target.value), placeholder: "\u2315  \u179F\u17D2\u179C\u17C2\u1784\u179A\u1780\u1780\u17B6\u179A\u1784\u17B6\u179A \u17AC\u1788\u17D2\u1798\u17C4\u17C7\u1794\u17BB\u1782\u17D2\u1782\u179B\u17B7\u1780..." }),
                             React.createElement("div", { className: "filters" },
-                                [["all", "ទាំងអស់"], ["todo", "មិនទាន់ធ្វើ"], ["doing", "កំពុងធ្វើ"], ["late", "យឺត"], ["done", "រួចរាល់"]].map(([k, v]) => React.createElement("button", { key: k, className: `filter ${filter === k ? "active" : ""}`, onClick: () => setFilter(k) }, v)),
+                                [["all", "ទាំងអស់"], ["todo", "មិនទាន់ធ្វើ"], ["doing", "កំពុងធ្វើ"], ["late", "យឺត"], ["done", "រួចរាល់"]].map(([k, v]) => React.createElement("button", { key: k, className: `filter ${filter === k ? "active" : ""}`, onClick: () => { setFilter(k); setActiveNav(k === "all" ? (kind === "all" ? "all" : kind) : "status"); } }, v)),
                                 React.createElement("button", { className: `filter ${mine ? "active" : ""}`, onClick: () => setMine(!mine) }, "\u2605 \u1780\u17B6\u179A\u1784\u17B6\u179A\u1781\u17D2\u1789\u17BB\u17C6"))),
                         loading ? React.createElement("div", { className: "loading" }, "\u1780\u17C6\u1796\u17BB\u1784\u1791\u17B6\u1789\u1799\u1780\u1791\u17B7\u1793\u17D2\u1793\u1793\u17D0\u1799\u2026") : visible.length ? React.createElement("div", { className: "task-list" }, visible.map(i => React.createElement("div", { key: i.id, className: `task ${i.s === "done" ? "done" : ""}`, onClick: () => setModal({ type: "detail", item: i }) },
                             React.createElement("div", null,
