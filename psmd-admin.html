@@ -187,13 +187,32 @@ nav a .bd{background:rgba(245,166,35,.16);color:#F5C16B;border:1.5px solid #B889
 .acct .lg{border:0;background:transparent;color:#9DB8C4;padding:8px;border-radius:8px;cursor:pointer;display:grid;place-items:center}
 .acct .lg:hover{background:rgba(255,255,255,.08);color:#fff}
 @media(min-width:861px){.app.mini .brand{flex-direction:column;gap:8px;padding-bottom:10px}.app.mini .brand .cl{display:block;margin:0;transform:rotate(180deg)}.burger{display:none}.app.mini .acct{display:flex;justify-content:center;padding:14px 0}.app.mini .acct .wt,.app.mini .acct .lg{display:none}.app.mini nav a i{width:auto;height:auto}}
+
+/* ===== Mobile polish (phones) ===== */
+@media(max-width:860px){.k4.k3>:first-child{grid-column:1/-1}.card select{max-width:100%}#dppl{width:100%}}
+@media(max-width:640px){
+ .top{gap:6px;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px}
+ .top .crumb,.top h1 small{display:none}
+ .top h1{font-size:.98rem;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+ #nw{font-size:0;min-width:42px;min-height:42px;padding:0;line-height:1}#nw::before{content:"＋";font-size:1.4rem}
+ .top .ib{min-width:42px;min-height:42px;padding:0}
+ .desc{font-size:.82rem;margin:0 0 10px}
+ .cp-seg{display:flex;width:100%}.cp-seg button{flex:1;min-height:40px;font-size:.9rem}
+ .tr-bar{gap:10px}.tr-bar .tr-d{flex:1 1 42%;min-width:0}.tr-bar .tr-d input{width:100%;min-height:42px}.tr-bar .tr-sp{display:none}.tr-bar select,.tr-bar .btn{width:100%;min-height:42px}.tr-bar .dim{display:none}
+ .card .hd{flex-wrap:wrap}.card .hd select{width:100%;min-height:42px}
+ input,select,textarea{font-size:16px}
+ .btn,.lk,.chip{min-height:40px}.lk{padding:8px 10px}
+ .ft2 td small.mo{white-space:normal;overflow-wrap:anywhere}.ft2 th,.ft2 td{padding-left:8px;padding-right:8px}.ft2 td:nth-child(2){white-space:nowrap;font-size:.8rem}.ft2 td:nth-child(5){font-size:.72rem}.ft2 td:nth-child(5) *{font-size:inherit;white-space:normal}.ft2 th:nth-child(3),.ft2 td:nth-child(3){display:none}
+ .tw table{min-width:0}.tw:not(.sc) table{font-size:.85rem}
+ section{padding:12px 10px 60px}
+}
 </style></head>
 <body><div class="app">
 <aside id="side"><div class="brand"><div class="logo">PS</div><div><b>PSMD-Digital</b><small>PRD-Set-Point System</small></div><span class="pill">ADMIN</span><button class="cl" id="cl" type="button" aria-label="បិទ/បើក Sidebar" title="បិទ/បើក Sidebar">«</button></div>
 <nav id="nav"></nav>
 <div class="acct"><a class="av" id="av" href="index.html" title="‹ ត្រឡប់ទៅ Hub">--</a><div class="wt"><b id="who">Admin Account</b><small id="whr"></small></div><button class="lg" id="lo" type="button" title="Logout" aria-label="Logout"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M16 8l4 4-4 4"/><path d="M20 12H9"/></svg></button></div></aside>
 <div class="ov" id="ov"></div>
-<div class="main"><div class="top"><button class="ib burger" id="bg" aria-label="Menu">☰</button><h1 id="ttl"></h1><input type="search" id="gs" class="gs" placeholder="ស្វែងរក Forms…" aria-label="ស្វែងរក Forms"><button class="btn" id="nw" style="display:none">＋ បង្កើតថ្មី</button><button class="ib" id="rf" title="Refresh">↻</button><button class="ib" id="th" title="Theme">◐</button></div><section id="v"><div class="center">កំពុងផ្ទុក...</div></section></div></div>
+<div class="main"><div class="top"><button class="ib burger" id="bg" aria-label="Menu">☰</button><h1 id="ttl"></h1><input type="search" id="gs" class="gs" placeholder="ស្វែងរក Forms…" aria-label="ស្វែងរក Forms"><button class="btn" id="nw" aria-label="បង្កើតថ្មី" style="display:none">＋ បង្កើតថ្មី</button><button class="ib" id="rf" title="Refresh">↻</button><button class="ib" id="th" title="Theme">◐</button></div><section id="v"><div class="center">កំពុងផ្ទុក...</div></section></div></div>
 <div id="toast" role="status"></div>
 <script>
 const API_URL="https://script.google.com/macros/s/AKfycbzPONW4laTD2yW_574x9-tiOEObbiF1OlDhsBgHq44_2aDxNZ-_EVC8yE5AIz7ef5o/exec";
