@@ -54,6 +54,36 @@
 }
 @media(max-width:600px){.workspace{padding:9px}.topbar{gap:8px}.brand{gap:8px}.brand h1{font-size:14px}.brand p{font-size:9px}.main-area .app-inner{padding-top:2px}}
 
+
+/* Phase 1 Executive Analytics — additive styles; existing glass theme is retained */
+.analytics-wrap{display:grid;gap:16px;margin:0 0 17px}
+.analytics-filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;padding:14px 16px}
+.analytics-filter{display:grid;gap:5px;min-width:150px;flex:1}
+.analytics-filter label{font-size:10px;color:var(--muted);font-weight:700}
+.analytics-filter select{width:100%;border:1px solid var(--line);background:var(--glass2);border-radius:10px;padding:9px 11px;outline:none;font-size:12px}
+.analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.analytics-panel{padding:18px;min-width:0}
+.analytics-panel .panel-head{margin-bottom:12px}
+.analytics-panel h3{font-size:14px;margin:0}
+.analytics-panel .sub{font-size:10px;color:var(--muted);margin-top:3px}
+.analytics-list{display:grid;gap:12px}
+.analytics-row{display:grid;grid-template-columns:minmax(90px, .85fr) minmax(80px,2fr) 42px;gap:10px;align-items:center;font-size:11px}
+.analytics-row .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.analytics-track{height:9px;border-radius:20px;background:var(--lav);overflow:hidden;display:flex}
+.analytics-track i{display:block;height:100%;min-width:0}
+.analytics-row b{text-align:right;font-size:11px;font-variant-numeric:tabular-nums}
+.analytics-empty{padding:22px 10px;text-align:center;color:var(--muted);font-size:11px}
+.analytics-note{font-size:10px;color:var(--muted);line-height:1.5;margin-top:10px}
+.analytics-actions{display:flex;gap:7px;flex-wrap:wrap}
+.analytics-action{border:1px solid var(--line);background:var(--glass2);padding:6px 10px;border-radius:9px;font-size:10px;color:var(--muted)}
+.analytics-action:hover{background:var(--lav);color:var(--purple)}
+.analytics-table{width:100%;border-collapse:collapse;font-size:11px}
+.analytics-table th,.analytics-table td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+.analytics-table th{color:var(--muted);font-weight:600}
+.analytics-table td:last-child,.analytics-table th:last-child{text-align:right}
+.analytics-kpi-rate{font-size:10px;color:var(--muted);margin-top:3px}
+@media(max-width:900px){.analytics-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.analytics-filters{padding:12px}.analytics-filter{min-width:calc(50% - 8px)}.analytics-row{grid-template-columns:minmax(75px,.9fr) minmax(60px,1.5fr) 34px;gap:7px}.analytics-panel{padding:14px}}
 </style></head>
 <body><div id="root"></div>
 <script>
@@ -139,6 +169,96 @@ function Donut({ items }) { const counts = [items.filter(i => i.s === "done").le
             React.createElement("i", { className: "dot", style: { background: ["#26b38a", "#9476ed", "#d9d3e9"][i] } }),
             x),
         React.createElement("b", null, counts[i]))))); }
+function AnalyticsBars({ title, subtitle, rows, colors = ["#26b38a", "#9476ed", "#d9d3e9"], note = "", onRowClick }) {
+    const max = Math.max(1, ...rows.map(x => Number(x.value) || 0));
+    return React.createElement("section", { className: "glass analytics-panel" },
+        React.createElement("div", { className: "panel-head" }, React.createElement("div", null,
+            React.createElement("h3", null, title), React.createElement("p", { className: "sub" }, subtitle || "")),
+        React.createElement("span", { className: "badge" }, rows.reduce((n, x) => n + (Number(x.value) || 0), 0))),
+        rows.length ? React.createElement("div", { className: "analytics-list" }, rows.map((x, i) => React.createElement("div", { className: "analytics-row", key: x.label, onClick: () => onRowClick && onRowClick(x), style: onRowClick ? { cursor: "pointer" } : undefined, title: onRowClick ? "ចុចដើម្បីមើល Task" : undefined },
+            React.createElement("span", { className: "name", title: x.label }, x.label),
+            React.createElement("span", { className: "analytics-track" }, React.createElement("i", { style: { width: `${Math.max(0, (Number(x.value) || 0) / max * 100)}%`, background: x.color || colors[i % colors.length] } })),
+            React.createElement("b", null, x.value)))) : React.createElement("div", { className: "analytics-empty" }, "មិនមានទិន្នន័យ"),
+        note ? React.createElement("div", { className: "analytics-note" }, note) : null);
+}
+function AnalyticsDashboard({ items, staff, today, canEdit, onOpenCategory, onOpenStatus }) {
+    const [category, setCategory] = useState("all"), [location, setLocation] = useState("all"), [priority, setPriority] = useState("all");
+    const staffById = useMemo(() => Object.fromEntries((staff || []).map(x => [String(x.id), x])), [staff]);
+    const locations = useMemo(() => [...new Set((staff || []).map(x => String(x.loc || "").trim()).filter(Boolean))].sort(), [staff]);
+    const filtered = useMemo(() => (items || []).filter(i => {
+        if (category !== "all" && i.k !== category) return false;
+        if (priority !== "all" && i.r !== priority) return false;
+        if (location !== "all") {
+            const ids = (i.as || []).map(String);
+            if (!ids.some(id => staffById[id] && String(staffById[id].loc || "").trim() === location)) return false;
+        }
+        return true;
+    }), [items, category, priority, location, staffById]);
+    const counts = useMemo(() => ({
+        total: filtered.length,
+        done: filtered.filter(i => i.s === "done").length,
+        doing: filtered.filter(i => i.s === "doing").length,
+        todo: filtered.filter(i => i.s === "todo").length,
+        late: filtered.filter(i => i.s !== "done" && i.d && i.d < today).length
+    }), [filtered, today]);
+    const categoryRows = useMemo(() => ["dir", "day", "mon", "plan"].map(k => ({ label: KIND[k], value: filtered.filter(i => i.k === k).length, kind: k })).filter(x => x.value), [filtered]);
+    const priorityRows = useMemo(() => ["High", "Medium", "Low"].map(k => ({ label: k, value: filtered.filter(i => i.r === k).length })).filter(x => x.value), [filtered]);
+    const dueRows = useMemo(() => {
+        const t = today || localISO(new Date());
+        const addDays = n => { const d = new Date(t + "T00:00:00"); d.setDate(d.getDate() + n); return localISO(d); };
+        const open = filtered.filter(i => i.s !== "done");
+        return [
+            { label: "ហួសកាលកំណត់", value: open.filter(i => i.d && i.d < t).length, color: "#e56b78" },
+            { label: "ក្នុង ៧ ថ្ងៃ", value: open.filter(i => i.d && i.d >= t && i.d <= addDays(7)).length, color: "#e7a43b" },
+            { label: "៨–៣០ ថ្ងៃ", value: open.filter(i => i.d && i.d > addDays(7) && i.d <= addDays(30)).length, color: "#9476ed" },
+            { label: "គ្មាន Due Date", value: open.filter(i => !i.d).length, color: "#a7a1b9" }
+        ].filter(x => x.value);
+    }, [filtered, today]);
+    const factoryRows = useMemo(() => {
+        if (!canEdit || !staff || !staff.length) return [];
+        const map = {};
+        filtered.forEach(i => {
+            const seen = new Set();
+            (i.as || []).forEach(id => {
+                const loc = String((staffById[String(id)] || {}).loc || "").trim();
+                if (loc && !seen.has(loc)) { seen.add(loc); map[loc] = (map[loc] || 0) + 1; }
+            });
+        });
+        return Object.keys(map).map(label => ({ label, value: map[label] })).sort((a,b) => b.value-a.value).slice(0, 10);
+    }, [filtered, staff, staffById, canEdit]);
+    const workload = useMemo(() => {
+        if (!canEdit || !staff || !staff.length) return [];
+        return staff.map(s => {
+            const assigned = filtered.filter(i => (i.as || []).map(String).includes(String(s.id)));
+            const completed = assigned.filter(i => ((i.by || {})[String(s.id)] || {}).s === "done" || (i.s === "done" && !(i.by || {})[String(s.id)])).length;
+            const doing = assigned.filter(i => ((i.by || {})[String(s.id)] || {}).s === "doing").length;
+            return { id: s.id, name: s.name || s.id, loc: s.loc || "", total: assigned.length, completed, doing };
+        }).filter(x => x.total).sort((a,b) => b.total-a.total).slice(0, 8);
+    }, [filtered, staff, canEdit]);
+    const statCards = [
+        ["ការងារសរុប", counts.total, "▦", "គ្រប់ប្រភេទក្នុង Scope"],
+        ["រួចរាល់", counts.done, "✓", `${counts.total ? (counts.done / counts.total * 100).toFixed(1) : "0.0"}% Completion`],
+        ["កំពុងធ្វើ", counts.doing, "◷", "In Progress"],
+        ["ការងារយឺត", counts.late, "⚑", "Past Due Date"]
+    ];
+    return React.createElement("div", { className: "analytics-wrap" },
+        React.createElement("div", { className: "glass analytics-filters" },
+            React.createElement("div", { className: "analytics-filter" }, React.createElement("label", null, "TASK CATEGORY"), React.createElement("select", { value: category, onChange: e => setCategory(e.target.value) }, React.createElement("option", { value: "all" }, "គ្រប់ប្រភេទ"), Object.keys(KIND).map(k => React.createElement("option", { key: k, value: k }, KIND[k])))),
+            canEdit && locations.length ? React.createElement("div", { className: "analytics-filter" }, React.createElement("label", null, "FACTORY / LOCATION"), React.createElement("select", { value: location, onChange: e => setLocation(e.target.value) }, React.createElement("option", { value: "all" }, "គ្រប់ទីតាំង"), locations.map(x => React.createElement("option", { key: x, value: x }, x)))) : null,
+            React.createElement("div", { className: "analytics-filter" }, React.createElement("label", null, "PRIORITY"), React.createElement("select", { value: priority, onChange: e => setPriority(e.target.value) }, React.createElement("option", { value: "all" }, "គ្រប់អាទិភាព"), ["High", "Medium", "Low"].map(x => React.createElement("option", { key: x, value: x }, x)))),
+            React.createElement("div", { className: "analytics-actions" }, React.createElement("button", { className: "analytics-action", onClick: () => { setCategory("all"); setLocation("all"); setPriority("all"); } }, "Reset filters"))),
+        React.createElement("div", { className: "stats" }, statCards.map(([label,val,ico,sub]) => React.createElement("button", { className: "glass stat", key: label, onClick: () => onOpenStatus(label === "រួចរាល់" ? "done" : label === "កំពុងធ្វើ" ? "doing" : label === "ការងារយឺត" ? "late" : "all"), style: { textAlign: "left", border: "1px solid var(--edge)" } },
+            React.createElement("div", { className: "stat-top" }, React.createElement("span", null, label), React.createElement("i", { className: "stat-icon" }, ico)), React.createElement("strong", null, val), React.createElement("div", { className: "stat-foot" }, sub)))),
+        React.createElement("div", { className: "analytics-grid" },
+            React.createElement("section", { className: "glass analytics-panel" }, React.createElement("div", { className: "panel-head" }, React.createElement("div", null, React.createElement("h3", null, "Task Status Overview"), React.createElement("p", { className: "sub" }, "ការបែងចែកស្ថានភាពតាម Filter")), React.createElement("span", { className: "badge" }, counts.total)), React.createElement(Donut, { items: filtered }), React.createElement("div", { className: "analytics-actions" }, [ ["todo","To Do"], ["doing","In Progress"], ["done","Completed"] ].map(([k,l]) => React.createElement("button", { className: "analytics-action", key: k, onClick: () => onOpenStatus(k) }, l)))),
+            React.createElement(AnalyticsBars, { title: "Task Category Distribution", subtitle: "ចំនួនការងារតាមប្រភេទ", rows: categoryRows, onRowClick: x => onOpenCategory(x.kind) }),
+            React.createElement(AnalyticsBars, { title: "Priority Distribution", subtitle: "High / Medium / Low", rows: priorityRows }),
+            React.createElement(AnalyticsBars, { title: "Due Date & Overdue Analysis", subtitle: "សម្រាប់ការងារដែលមិនទាន់បញ្ចប់", rows: dueRows, note: "Overdue គណនាពី Due Date មុនថ្ងៃបច្ចុប្បន្ន និង Status មិនមែន Completed។" }),
+            canEdit && factoryRows.length ? React.createElement(AnalyticsBars, { title: "Task Distribution by Factory / Location", subtitle: "ចំនួន Task ដែលមានអ្នកទទួលខុសត្រូវនៅទីតាំងនីមួយៗ", rows: factoryRows, note: "Task ដែលមានអ្នកទទួលខុសត្រូវនៅច្រើនទីតាំង អាចត្រូវរាប់ក្នុងទីតាំងនីមួយៗ។ ដូច្នេះផលបូកមិនចាំបាច់ស្មើ Total Tasks ទេ។" }) : null,
+            canEdit ? React.createElement("section", { className: "glass analytics-panel" }, React.createElement("div", { className: "panel-head" }, React.createElement("div", null, React.createElement("h3", null, "Staff Workload"), React.createElement("p", { className: "sub" }, "បុគ្គលិកដែលមាន Task ច្រើនជាងគេ · Top 8"))), workload.length ? React.createElement("table", { className: "analytics-table" }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Staff"), React.createElement("th", null, "Location"), React.createElement("th", null, "Assigned"), React.createElement("th", null, "Done"))), React.createElement("tbody", null, workload.map(x => React.createElement("tr", { key: x.id }, React.createElement("td", null, x.name), React.createElement("td", null, x.loc || "—"), React.createElement("td", null, x.total), React.createElement("td", null, x.completed))))) : React.createElement("div", { className: "analytics-empty" }, "មិនមានការងារដែលបាន Assign")) : null
+        ),
+        !canEdit ? React.createElement("div", { className: "analytics-note" }, "បង្ហាញតែ Task ដែលអ្នកមានសិទ្ធិមើល ឬទទួលខុសត្រូវ។") : React.createElement("div", { className: "analytics-note" }, "Management view: គណនាតាម Task ដែល Backend អនុញ្ញាតឱ្យអ្នកប្រើប្រាស់មើល។ ទីតាំងត្រូវបានផ្គូផ្គងតាម Staff Master។"));
+}
 function Plan2026View({ data, loading, error, onRetry }) {
     const [query, setQuery] = useState(""), [area, setArea] = useState("all"), [section, setSection] = useState("all");
     const areas = useMemo(() => [...new Set((data || []).map(x => x.area).filter(Boolean))], [data]);
@@ -260,8 +380,8 @@ function App() {
         location.replace("index.html");
         return;
     } load(); }, []);
-    const all = useMemo(() => data.items.filter(i => i.k === kind), [data.items, kind]);
-    const stats = { total: all.length, doing: all.filter(i => i.s === "doing").length, late: all.filter(i => isLate(i, data.today)).length, done: all.filter(i => i.s === "done").length };
+    const allAccessible = useMemo(() => data.items || [], [data.items]);
+    const all = useMemo(() => kind === "all" ? data.items : data.items.filter(i => i.k === kind), [data.items, kind]);
     const visible = useMemo(() => all.filter(i => (filter === "all" || (filter === "late" ? isLate(i, data.today) : i.s === filter)) && (!mine || i.mine) && (!query || [i.t, i.w, ...(i.asn || []).map(a => a.name)].join(" ").toLowerCase().includes(query.toLowerCase()))).sort((a, b) => (a.s === "done") - (b.s === "done") || (a.d || "9999").localeCompare(b.d || "9999")), [all, filter, mine, query, data.today]);
     function upsert(it) { setData(s => ({ ...s, items: s.items.some(x => x.id === it.id) ? s.items.map(x => x.id === it.id ? it : x) : [it, ...s.items] })); }
     async function saveTask(item) { setBusy(true); try {
@@ -319,7 +439,7 @@ function App() {
                 React.createElement("button", { className: `side-link ${activeNav === "dashboard" ? "active" : ""}`, onClick: () => { setActiveNav("dashboard"); setShowPlan2026(false); setFilter("all"); setMine(false); setSideOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); } },
                     React.createElement("span", { className: "side-ico" }, "\u25A6"),
                     "\u1795\u17D2\u1791\u17B6\u17C6\u1784\u1782\u17D2\u179A\u1794\u17CB\u1782\u17D2\u179A\u1784"),
-                React.createElement("button", { className: `side-link ${activeNav === "all" ? "active" : ""}`, onClick: () => { var _a; setActiveNav("all"); setShowPlan2026(false); setFilter("all"); setMine(false); setSideOpen(false); (_a = document.getElementById("task-workspace")) === null || _a === void 0 ? void 0 : _a.scrollIntoView({ behavior: "smooth" }); } },
+                React.createElement("button", { className: `side-link ${activeNav === "all" ? "active" : ""}`, onClick: () => { var _a; setActiveNav("all"); setShowPlan2026(false); setKind("all"); setFilter("all"); setMine(false); setSideOpen(false); (_a = document.getElementById("task-workspace")) === null || _a === void 0 ? void 0 : _a.scrollIntoView({ behavior: "smooth" }); } },
                     React.createElement("span", { className: "side-ico" }, "\u2637"),
                     "\u1780\u17B6\u179A\u1784\u17B6\u179A\u1791\u17B6\u17C6\u1784\u17A2\u179F\u17CB ",
                     React.createElement("span", { className: "side-count" }, data.items.length)),
@@ -384,28 +504,7 @@ function App() {
                             " \uD83D\uDC4B"),
                         React.createElement("p", null, "\u179F\u17BC\u1798\u179F\u17D2\u179C\u17B6\u1782\u1798\u1793\u17CD\u1798\u1780\u1780\u17B6\u1793\u17CB\u1795\u17D2\u1791\u17B6\u17C6\u1784\u1782\u17D2\u179A\u1794\u17CB\u1782\u17D2\u179A\u1784\u1780\u17B6\u179A\u1784\u17B6\u179A\u179A\u1794\u179F\u17CB\u17A2\u17D2\u1793\u1780")),
                     data.canEdit && React.createElement("button", { className: "primary", onClick: () => setModal({ type: "edit", item: null }) }, "\uFF0B \u1780\u17B6\u179A\u1784\u17B6\u179A\u1790\u17D2\u1798\u17B8")),
-                !showPlan2026 && React.createElement(React.Fragment, null,
-                    React.createElement("div", { className: "stats" }, [["ការងារសរុប", stats.total, "▦", "All assigned tasks"], ["កំពុងធ្វើ", stats.doing, "◷", "In progress"], ["ការងារយឺត", stats.late, "⚑", "Past due date"], ["រួចរាល់", stats.done, "✓", "Completed tasks"]].map(([label, val, ico, sub], i) => React.createElement("div", { className: "glass stat", key: label },
-                        React.createElement("div", { className: "stat-top" },
-                            React.createElement("span", null, label),
-                            React.createElement("i", { className: "stat-icon" }, ico)),
-                        React.createElement("strong", null, val),
-                        React.createElement("div", { className: "stat-foot" }, sub)))),
-                    React.createElement("div", { className: "content-grid" },
-                        React.createElement("section", { className: "glass panel" },
-                            React.createElement("div", { className: "panel-head" },
-                                React.createElement("div", null,
-                                    React.createElement("h3", null, "Task Activity"),
-                                    React.createElement("p", null, "\u1780\u17B6\u179A\u179C\u17B7\u1797\u17B6\u1782\u1790\u17D2\u1784\u17C3\u1780\u17C6\u178E\u178F\u17CB\u1780\u17D2\u1793\u17BB\u1784\u179A\u1799\u17C8\u1796\u17C1\u179B \u17E7 \u1790\u17D2\u1784\u17C3")),
-                                React.createElement("span", { className: "badge" }, "LAST 7 DAYS")),
-                            React.createElement(LineChart, { items: all })),
-                        React.createElement("section", { className: "glass panel" },
-                            React.createElement("div", { className: "panel-head" },
-                                React.createElement("div", null,
-                                    React.createElement("h3", null, "Task Overview"),
-                                    React.createElement("p", null, "\u179F\u17D2\u1790\u17B6\u1793\u1797\u17B6\u1796\u1780\u17B6\u179A\u1784\u17B6\u179A\u179F\u179A\u17BB\u1794")),
-                                React.createElement("span", { className: "badge" }, "LIVE")),
-                            React.createElement(Donut, { items: all })))),
+                !showPlan2026 && React.createElement(AnalyticsDashboard, { items: allAccessible, staff: data.staff || [], today: data.today, canEdit: data.canEdit, onOpenCategory: k => { setKind(k); setActiveNav(k); setFilter("all"); setShowPlan2026(false); document.getElementById("task-workspace")?.scrollIntoView({ behavior: "smooth" }); }, onOpenStatus: f => { setShowPlan2026(false); setKind("all"); setActiveNav("all"); setFilter(f); document.getElementById("task-workspace")?.scrollIntoView({ behavior: "smooth" }); } }),
                 React.createElement("section", { id: "task-workspace", className: "glass tasks-panel" },
                     React.createElement("div", { className: "panel-head" },
                         React.createElement("div", null,
@@ -416,6 +515,7 @@ function App() {
                             " ",
                             showPlan2026 ? "PLAN ITEMS" : "TASKS")),
                     React.createElement("div", { className: "tabs" },
+                        React.createElement("button", { className: `tab ${!showPlan2026 && kind === "all" ? "active" : ""}`, onClick: () => { setShowPlan2026(false); setKind("all"); setFilter("all"); setActiveNav("all"); } }, "គ្រប់ប្រភេទ (", data.items.length, ")"),
                         data.kinds.map(k => React.createElement("button", { key: k, className: `tab ${!showPlan2026 && kind === k ? "active" : ""}`, onClick: () => { setShowPlan2026(false); setKind(k); setFilter("all"); } },
                             KIND[k],
                             " ",
