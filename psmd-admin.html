@@ -649,5 +649,5 @@ document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;c
 $("#rf").onclick=()=>load();$("#nw").onclick=()=>{location.hash="#new"};$("#lo").onclick=logout;
 $("#th").onclick=()=>{const d=document.documentElement,n=d.dataset.theme==="dark"?"light":"dark";d.dataset.theme=n;try{localStorage.setItem("psmd_theme",n)}catch(e){}};
 addEventListener("hashchange",render);
-if(!SESSION)location.replace("index.html");else{nav();load()}
+if(!SESSION)location.replace("index.html");else{nav();load();pdFetch()}
 </script></body></html>
