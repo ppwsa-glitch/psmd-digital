@@ -189,7 +189,11 @@ nav a .bd{background:rgba(245,166,35,.16);color:#F5C16B;border:1.5px solid #B889
 .acct .lg{border:0;background:transparent;color:#9DB8C4;padding:8px;border-radius:8px;cursor:pointer;display:grid;place-items:center}
 .acct .lg:hover{background:rgba(255,255,255,.08);color:#fff}
 @media(min-width:861px){.app.mini .brand{flex-direction:column;gap:8px;padding-bottom:10px}.app.mini .brand .cl{display:block;margin:0;transform:rotate(180deg)}.burger{display:none}.app.mini .acct{display:flex;justify-content:center;padding:14px 0}.app.mini .acct .wt,.app.mini .acct .lg{display:none}.app.mini nav a i{width:auto;height:auto}}
-
+/* Brand logo = PPWSA emblem (replaces the "PS" text) */
+.brand .logo{width:44px;height:44px;padding:2px;border-radius:50%;background:#fff;overflow:hidden;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.18),0 4px 12px rgba(0,0,0,.35)}
+.brand .logo img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}
+@media(min-width:861px){.app.mini .brand .logo{width:40px;height:40px}}
+ 
 /* ===== Mobile polish (phones) ===== */
 @media(max-width:860px){.k4.k3>:first-child{grid-column:1/-1}.card select{max-width:100%}#dppl{width:100%}}
 @media(max-width:640px){
@@ -211,7 +215,7 @@ nav a .bd{background:rgba(245,166,35,.16);color:#F5C16B;border:1.5px solid #B889
 }
 </style></head>
 <body><div class="app">
-<aside id="side"><div class="brand"><div class="logo">PS</div><div><b>PSMD-Digital</b><small>PRD-Set-Point System</small></div><span class="pill">ADMIN</span><button class="cl" id="cl" type="button" aria-label="បិទ/បើក Sidebar" title="បិទ/បើក Sidebar">«</button></div>
+<aside id="side"><div class="brand"><div class="logo"><img src="icons/logo-emblem.png" width="44" height="44" alt="PPWSA"></div><b>PSMD-Digital</b><small>PRD-Set-Point System</small></div><span class="pill">ADMIN</span><button class="cl" id="cl" type="button" aria-label="បិទ/បើក Sidebar" title="បិទ/បើក Sidebar">«</button></div>
 <nav id="nav"></nav>
 <div class="acct"><a class="av" id="av" href="index.html" title="‹ ត្រឡប់ទៅ Hub">--</a><div class="wt"><b id="who">Admin Account</b><small id="whr"></small></div><button class="lg" id="lo" type="button" title="Logout" aria-label="Logout"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M16 8l4 4-4 4"/><path d="M20 12H9"/></svg></button></div></aside>
 <div class="ov" id="ov"></div>
