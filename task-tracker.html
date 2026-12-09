@@ -395,13 +395,13 @@ function AnalyticsDashboard({ items, staff, today, canEdit, onOpenCategory, onOp
         if (!canEdit || !staff || !staff.length) return { rows: [], shared: 0, unassigned: 0, unresolved: 0 };
         const officeCode = value => {
             const v = String(value || "").trim().toUpperCase();
-            const m = v.match(/^(PRD|MNE|LAB)\\b/);
+            const m = v.match(/^(PRD|MNE|LAB)\b/);
             return m ? m[1] : "";
         };
         const isSpecialistTeam = position => {
             const p = String(position || "").trim();
-            return /^team\\s+(?![1-4]\\b)[a-z]/i.test(p) ||
-                /^(chemical|laboratory|lab)\\s+team\\b/i.test(p);
+            return /^team\s+(?![1-4]\b)[a-z]/i.test(p) ||
+                /^(chemical|laboratory|lab)\s+team\b/i.test(p);
         };
         const specialistStaff = staff.map(person => {
             const office = officeCode(person.off);
