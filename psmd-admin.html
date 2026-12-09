@@ -156,9 +156,11 @@ nav a b,nav a small{white-space:normal;overflow-wrap:anywhere}nav a .n{line-heig
 @keyframes dfade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes dgrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes dring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--warn) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
-#v.anim .alert,#v.anim .k4 .kpi,#v.anim .dg2>.card,#v.anim>.card:not(.alert){animation:dfade .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*80ms)}
-#v.anim tbody tr{animation:dfade .5s ease-out both;animation-delay:calc(650ms + var(--r,0)*70ms)}
-#v.anim .dg2 .li .bar i{transform-origin:left center;animation:dgrow .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(350ms + var(--r,0)*90ms)}
+#v.anim>:not(.k4):not(.dg2):not(#dpx),#v.anim .k4 .card,#v.anim .dg2>.card,#v.anim #dpx>.card{animation:dfade .55s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*70ms)}
+#v.anim tbody tr:nth-child(-n+14){animation:dfade .45s ease-out backwards;animation-delay:calc(350ms + var(--r,0)*45ms)}
+#v.anim .li:nth-child(-n+16){animation:dfade .4s ease-out backwards;animation-delay:calc(250ms + var(--r,0)*35ms)}
+#v.anim .bar i{transform-origin:left center;animation:dgrow .9s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(350ms + var(--r,0)*90ms)}
+#v.anim .bar i[style*="right:"]{transform-origin:right center}
 .alert .ai{animation:dring 2s ease-out infinite}
 @media(prefers-reduced-motion:reduce){#v.anim *{animation:none!important}.alert .ai{animation:none}}
 /* ===== Sidebar 3.0 (matches the reference design) ===== */
@@ -353,12 +355,34 @@ document.addEventListener("click",e=>{const g=e.target.closest("[data-trg]"),v=e
  if(e.target.closest("#trpng")){const s=$("#trsvg");if(!s){toast("PNG ត្រូវការទិដ្ឋភាពក្រាហ្វ",1);return}const cs=getComputedStyle(document.documentElement),vr=k=>cs.getPropertyValue(k).trim()||"#888";let x=new XMLSerializer().serializeToString(s).replace(/var\((--[\w-]+)\)/g,(m,k)=>vr(k));x=x.replace(/<svg /,'<svg width="900" height="340" font-family="sans-serif" ').replace(/(<defs>)/,'<rect width="100%" height="100%" fill="'+vr("--surface")+'"/>$1');
   const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=1800;c.height=680;const k=c.getContext("2d");k.drawImage(im,0,0,1800,680);c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="SetPoint_Trend_"+trISO(Date.now())+".png";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)})};im.onerror=()=>toast("បង្កើត PNG មិនបាន",1);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(x)}});
 document.addEventListener("change",e=>{if(e.target.id==="trf"||e.target.id==="trt"){const a=$("#trf").value,b=$("#trt").value;trR="custom";trF=a;trT=b;if(a&&b&&a>b){toast("កាលបរិច្ឆេទចាប់ផ្តើមត្រូវមុនកាលបរិច្ឆេទបញ្ចប់",1);return}render()}});
-function dashAnim(){const v=$("#v"),rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
- [...v.querySelectorAll(".alert,.k4 .kpi,.dg2>.card,#v>.card:not(.alert)")].forEach((e,i)=>e.style.setProperty("--i",i));
- [...v.querySelectorAll("tbody tr")].forEach((e,i)=>e.style.setProperty("--r",i));
- [...v.querySelectorAll(".dg2 .li .bar i")].forEach((e,i)=>e.style.setProperty("--r",i));
- if(rm)return;v.querySelectorAll(".k4 .kpi .v").forEach((e,i)=>{const s=e.textContent.trim();if(!/^\d+(\.\d+)?$/.test(s))return;const n=parseFloat(s),dc=(s.split(".")[1]||"").length,t0=performance.now()+150+i*80,D=1000;e.textContent=(0).toFixed(dc);
-  const st=now=>{const k=Math.min(1,Math.max(0,(now-t0)/D)),ez=1-Math.pow(1-k,3);e.textContent=(n*ez).toFixed(dc);if(k<1&&document.body.contains(e))requestAnimationFrame(st);else e.textContent=s};requestAnimationFrame(st)})}
+/* Animation សម្រាប់គ្រប់ម៉ឺនុយ: stagger + count-up + បន្ទាត់ក្រាហ្វ */
+function stag(r){
+ if(r.id==="v")[...r.children].forEach((e,i)=>e.style.setProperty("--i",Math.min(i,8)));
+ r.querySelectorAll(".k4 .card").forEach((e,i)=>e.style.setProperty("--i",Math.min(i+1,8)));
+ r.querySelectorAll(".dg2>.card").forEach((e,i)=>e.style.setProperty("--i",Math.min(i+2,8)));
+ r.querySelectorAll("tbody").forEach(tb=>[...tb.rows].slice(0,14).forEach((e,i)=>e.style.setProperty("--r",i)));
+ r.querySelectorAll(".li").forEach((e,i)=>e.style.setProperty("--r",Math.min(i,14)));
+ r.querySelectorAll(".bar i").forEach((e,i)=>e.style.setProperty("--r",Math.min(i,10)));}
+function countUp(root){if(!root||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ root.querySelectorAll(".kpi .v,.tr-k .v").forEach((e,i)=>{
+  const t=[...e.childNodes].find(n=>n.nodeType===3&&/\d/.test(n.nodeValue));if(!t)return;
+  const m=/^(\s*)(\d+(?:\.\d+)?)([\s\S]*)$/.exec(t.nodeValue);if(!m)return;
+  const orig=t.nodeValue,n=parseFloat(m[2]),dc=(m[2].split(".")[1]||"").length,t0=performance.now()+150+i*80;
+  t.nodeValue=m[1]+(0).toFixed(dc)+m[3];
+  const st=now=>{const k=Math.min(1,Math.max(0,(now-t0)/1000)),ez=1-Math.pow(1-k,3);
+   if(!document.body.contains(e))return;
+   if(k<1){t.nodeValue=m[1]+(n*ez).toFixed(dc)+m[3];requestAnimationFrame(st)}else t.nodeValue=orig};
+  requestAnimationFrame(st)})}
+/* ធាតុដែលចូលមកក្រោយ (ទិន្នន័យពី API) ក៏ stagger ដែរ */
+new MutationObserver(ms=>{if(!$("#v").classList.contains("anim"))return;ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)stag(n)}))}).observe($("#v"),{childList:true,subtree:true});
+/* បន្ទាត់ Actual គូរបន្តិចម្តងៗ · Set Point (ដាច់ៗ) ចេញក្រោយ · ចំណុចលោត · ចំណុចចុងក្រោយមានរលក */
+function plotLines(SR,ts,x,y,path,an){
+ const L=SR.map((s,k)=>s.sp
+  ?`<path ${an?`class="tr-ar" style="--o:1;animation-delay:${900+k*60}ms"`:""} d="${path(s)}" fill="none" stroke="${s.c}" stroke-width="2" stroke-dasharray="${s.dash||"6 4"}" stroke-linecap="round" stroke-linejoin="round"/>`
+  :`<path ${an?`class="tr-ln" pathLength="1" style="animation-delay:${k*120}ms"`:""} d="${path(s)}" fill="none" stroke="${s.c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+ const P=ts.length<=45?SR.map(s=>s.v.map((v,i)=>v==null?"":`<circle ${an?`class="tr-pt" style="animation-delay:${300+Math.round(i*1300/ts.length)}ms"`:""} cx="${x(ts[i]).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="${s.c}"/>`).join("")).join(""):"";
+ let U="";if(an){const s=SR.find(z=>z.act);if(s)for(let i=s.v.length-1;i>=0;i--)if(s.v[i]!=null){U=`<circle class="tr-pu" cx="${x(ts[i]).toFixed(1)}" cy="${y(s.v[i]).toFixed(1)}" r="5" fill="${s.c}" style="animation-delay:2.2s"/>`;break}}
+ return L+P+U}
 function dashTrend(an){const el=$("#dch");if(!el)return;const L=appr().slice(-12);
  const pts=L.map(f=>{let a=[];S.plants.forEach(p=>{const v=f.vals[p];if(v&&v.n)a=a.concat(dtm==="Avg"?[avg(v.n)]:v.n)});return a.length?[f.date,dtm==="Max"?Math.max(...a):dtm==="Min"?Math.min(...a):avg(a)]:null}).filter(Boolean);
  if(pts.length<2){el.innerHTML='<p class="dim">ត្រូវការ Forms ដែលបានអនុម័តយ៉ាងតិច ២</p>';return}
@@ -471,7 +495,7 @@ async function submitNew(b,emg){const bad=[],nv={};let ch=0;
 function nav(){const ok=m=>!S||S.menus.includes(m[0]);let h1=0,h2=0;$("#nav").innerHTML=M.filter(ok).map(m=>{const i=+m[0],hd=i<7&&!h1?(h1=1,'<div class="sec">MAIN MENU · ម៉ឺនុយមេ</div>'):i>=7&&!h2?(h2=1,'<div class="sec">ADMINISTRATION · ការគ្រប់គ្រងប្រព័ន្ធ</div>'):"";return hd+`<a href="#${m[0]}" title="${m[1]}" ${m[0]===cur?'aria-current="page"':''} class="${m[0]===cur?"on":""}"><i class="c${m[0]}">${IC[m[0]]||m[3]}</i><span class="n"><b>${kn(m[0])}. ${m[1]}</b><small>${m[2]}</small></span>${m[0]==="6"&&pend()?`<span class="bd">${pend()}</span>`:""}</a>`}).join("")}
 function render(){cur=location.hash.slice(1)||"1";const m=cur==="new"&&S&&S.role==="Admin"?["new","បង្កើតទម្រង់ថ្មី","New Setpoint Form","＋","បំពេញតម្លៃ Setpoint ថ្មី ហើយបញ្ជូនសំណើ (Admin)"]:(M.find(x=>x[0]===cur&&(!S||S.menus.includes(x[0])))||M[0]);cur=m[0];nav();$("#ttl").innerHTML=`<div class="crumb">PSMD-Digital › PRD-Set-Point › ${m[1]}</div>${m[0]==="new"?"":m[0]+". "}${m[1]}<small>${m[2]}</small>`;
  if(!S)return;$("#v").innerHTML=`<p class="desc">${m[4]}</p>`+V[cur]();
- {const nf=dAn!==cur;dAn=cur;$("#v").classList.toggle("anim",cur==="1"&&nf);if(cur==="1"){dashTrend(nf);if(nf)dashAnim();dpInit()}}if(cur==="3")chart();if(cur==="3.1")pdInit();if(cur==="5")flist();if(cur==="new")S.plants.forEach(q=>syncNew(q,1));$("#side").classList.remove("open");$("#ov").classList.remove("open");document.body.classList.remove("lock")}
+ {const nf=dAn!==cur;dAn=cur;if(nf){PD.ak="";DP.ak=""}$("#v").classList.toggle("anim",nf);if(nf){stag($("#v"));countUp($("#v"))}if(cur==="1"){dashTrend(nf);dpInit()}}if(cur==="3")chart();if(cur==="3.1")pdInit();if(cur==="5")flist();if(cur==="new")S.plants.forEach(q=>syncNew(q,1));$("#side").classList.remove("open");$("#ov").classList.remove("open");document.body.classList.remove("lock")}
 /* ===== 3.1 Daily actual pressure (sheet Pressure_Daily, via Hub.gs wPressure) ===== */
 const PD={d:null,pl:"avg",r:"1Y",f:"",t:"",v:"chart",err:"",busy:0,g:null,cur:null},PDC=["#1E88E5","#43A047","#FB8C00","#8E24AA","#E53935","#00ACC1","#8D6E63"];
 const pdT=s=>new Date(s+"T12:00:00").getTime(),pdN=v=>v==null?null:Number(v),pdIso=ms=>new Date(ms).toLocaleDateString("en-CA",{timeZone:"Asia/Phnom_Penh"});
