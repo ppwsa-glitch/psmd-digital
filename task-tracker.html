@@ -166,6 +166,36 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  .exec-insight{align-items:flex-start}
 }
 
+
+/* ===== V8 Factory Performance Comparison — Staff Master driven ===== */
+.factory-panel{padding:20px;margin:0 0 16px;min-width:0}
+.factory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.factory-card{border:1px solid var(--line);background:var(--glass2);border-radius:15px;padding:13px;text-align:left;min-width:0;transition:.18s}
+.factory-card:hover{border-color:#9c80e8;transform:translateY(-1px)}
+.factory-card.active{border-color:var(--purple);box-shadow:0 0 0 2px #8c70dc22;background:var(--lav)}
+.factory-card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.factory-card-name{font-size:12px;font-weight:750;overflow-wrap:anywhere}
+.factory-rank{font-size:9px;color:var(--muted);white-space:nowrap}
+.factory-rate{font-size:24px;font-weight:800;letter-spacing:-.7px;margin:9px 0 2px}
+.factory-progress{height:6px;border-radius:9px;background:var(--lav);overflow:hidden;margin:7px 0}
+.factory-progress i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#a58bff,#6f4ed0)}
+.factory-card-meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:9px}
+.factory-detail{margin-top:15px;border-top:1px solid var(--line);padding-top:14px}
+.factory-detail-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.factory-detail-head strong{font-size:13px}
+.factory-detail-head small{color:var(--muted);font-size:10px}
+.factory-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.factory-kpi{border:1px solid var(--line);background:var(--glass2);border-radius:12px;padding:10px;min-width:0}
+.factory-kpi span{display:block;color:var(--muted);font-size:9px}
+.factory-kpi b{display:block;font-size:18px;margin-top:3px}
+.factory-task-list{display:grid;gap:7px}
+.factory-task{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 11px;border:1px solid var(--line);background:var(--glass2);border-radius:11px}
+.factory-task-title{font-size:11px;font-weight:700;overflow-wrap:anywhere}
+.factory-task-meta{font-size:9px;color:var(--muted);margin-top:3px}
+.factory-task-status{font-size:9px;white-space:nowrap}
+.factory-method{margin-top:12px;padding:10px 12px;border-radius:11px;background:rgba(118,83,214,.07);border:1px solid rgba(118,83,214,.12);font-size:10px;color:var(--muted);line-height:1.6}
+@media(max-width:900px){.factory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.factory-panel{padding:14px}.factory-grid{grid-template-columns:1fr}.factory-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.factory-detail-head{align-items:flex-start;flex-direction:column}.factory-task{align-items:flex-start}.factory-task-status{white-space:normal;text-align:right}}
 </style></head>
 <body><div id="root"></div>
 <script>
@@ -296,18 +326,32 @@ function AnalyticsDashboard({ items, staff, today, canEdit, onOpenCategory, onOp
             { label: "គ្មាន Due Date", value: open.filter(i => !i.d).length, color: "#a7a1b9" }
         ].filter(x => x.value);
     }, [filtered, today]);
-    const factoryRows = useMemo(() => {
-        if (!canEdit || !staff || !staff.length) return [];
-        const map = {};
-        filtered.forEach(i => {
-            const seen = new Set();
-            (i.as || []).forEach(id => {
-                const loc = String((staffById[String(id)] || {}).loc || "").trim();
-                if (loc && !seen.has(loc)) { seen.add(loc); map[loc] = (map[loc] || 0) + 1; }
-            });
+    const [selectedFactory, setSelectedFactory] = useState("");
+    const factoryAnalysis = useMemo(() => {
+        if (!canEdit || !staff || !staff.length) return { rows: [], shared: 0, unassigned: 0, unresolved: 0 };
+        const rows = locations.map(name => ({ name, total: 0, done: 0, doing: 0, todo: 0, late: 0, tasks: [] }));
+        const byLocation = Object.fromEntries(rows.map(x => [x.name, x]));
+        let shared = 0, unassigned = 0, unresolved = 0;
+        filtered.forEach(task => {
+            const ids = [...new Set((task.as || []).map(String).filter(Boolean))];
+            if (!ids.length) { unassigned++; return; }
+            const locs = [...new Set(ids.map(id => String((staffById[id] || {}).loc || "").trim()).filter(Boolean))];
+            const missing = ids.some(id => !staffById[id] || !String(staffById[id].loc || "").trim());
+            if (missing) { unresolved++; return; }
+            if (locs.length !== 1) { shared++; return; }
+            const row = byLocation[locs[0]];
+            if (!row) { unresolved++; return; }
+            row.total++; row.tasks.push(task);
+            if (task.s === "done") row.done++;
+            else if (task.s === "doing") row.doing++;
+            else row.todo++;
+            if (task.s !== "done" && task.d && task.d < (today || localISO(new Date()))) row.late++;
         });
-        return Object.keys(map).map(label => ({ label, value: map[label] })).sort((a,b) => b.value-a.value).slice(0, 10);
-    }, [filtered, staff, staffById, canEdit]);
+        rows.forEach(x => { x.rate = x.total ? x.done / x.total * 100 : 0; });
+        rows.sort((a,b) => b.rate-a.rate || b.total-a.total || a.name.localeCompare(b.name));
+        return { rows, shared, unassigned, unresolved };
+    }, [filtered, staff, staffById, canEdit, locations, today]);
+    const selectedFactoryData = factoryAnalysis.rows.find(x => x.name === selectedFactory) || null;
     const workload = useMemo(() => {
         if (!canEdit || !staff || !staff.length) return [];
         return staff.map(s => {
@@ -358,10 +402,24 @@ function AnalyticsDashboard({ items, staff, today, canEdit, onOpenCategory, onOp
             React.createElement(AnalyticsBars, { title: "Task Category Distribution", subtitle: "ចំនួនការងារតាមប្រភេទ", rows: categoryRows, onRowClick: x => onOpenCategory(x.kind) }),
             React.createElement(AnalyticsBars, { title: "Priority Distribution", subtitle: "High / Medium / Low", rows: priorityRows }),
             React.createElement(AnalyticsBars, { title: "Due Date & Overdue Analysis", subtitle: "សម្រាប់ការងារដែលមិនទាន់បញ្ចប់", rows: dueRows, note: "Overdue គណនាពី Due Date មុនថ្ងៃបច្ចុប្បន្ន និង Status មិនមែន Completed។" }),
-            canEdit && factoryRows.length ? React.createElement(AnalyticsBars, { title: "Task Distribution by Factory / Location", subtitle: "ចំនួន Task ដែលមានអ្នកទទួលខុសត្រូវនៅទីតាំងនីមួយៗ", rows: factoryRows, note: "Task ដែលមានអ្នកទទួលខុសត្រូវនៅច្រើនទីតាំង អាចត្រូវរាប់ក្នុងទីតាំងនីមួយៗ។ ដូច្នេះផលបូកមិនចាំបាច់ស្មើ Total Tasks ទេ។" }) : null,
+            canEdit ? React.createElement("section", { className: "glass factory-panel" },
+                React.createElement("div", { className: "panel-head" }, React.createElement("div", null,
+                    React.createElement("h3", null, "Factory Performance Comparison"),
+                    React.createElement("p", { className: "sub" }, "ប្រៀបធៀប Completion Rate តាមឈ្មោះទីតាំងពិតពី Staff Master · ចុចទីតាំងដើម្បីមើលព័ត៌មានលម្អិត")),
+                    React.createElement("span", { className: "badge" }, factoryAnalysis.rows.length, " Locations")),
+                factoryAnalysis.rows.length ? React.createElement("div", { className: "factory-grid" }, factoryAnalysis.rows.map((f, index) => React.createElement("button", { type: "button", className: `factory-card${selectedFactory === f.name ? " active" : ""}`, key: f.name, onClick: () => setSelectedFactory(selectedFactory === f.name ? "" : f.name) },
+                    React.createElement("div", { className: "factory-card-top" }, React.createElement("span", { className: "factory-card-name" }, f.name), React.createElement("span", { className: "factory-rank" }, "RANK #", index + 1)),
+                    React.createElement("div", { className: "factory-rate" }, f.total ? `${f.rate.toFixed(1)}%` : "—"),
+                    React.createElement("div", { className: "factory-progress" }, React.createElement("i", { style: { width: `${f.rate}%` } })),
+                    React.createElement("div", { className: "factory-card-meta" }, React.createElement("span", null, f.done, "/", f.total, " Completed"), React.createElement("span", null, f.doing, " In Progress"), React.createElement("span", null, f.late, " Overdue"))))) : React.createElement("div", { className: "analytics-empty" }, "មិនមាន Location ក្នុង Staff Master ឬមិនមានទិន្នន័យ Staff សម្រាប់ Admin។"),
+                selectedFactoryData ? React.createElement("div", { className: "factory-detail" },
+                    React.createElement("div", { className: "factory-detail-head" }, React.createElement("strong", null, "⌖ ", selectedFactoryData.name), React.createElement("small", null, "Factory detail · Tasks attributed to this location only")),
+                    React.createElement("div", { className: "factory-kpis" }, [["Total Tasks", selectedFactoryData.total], ["Completed", selectedFactoryData.done], ["In Progress", selectedFactoryData.doing], ["Overdue", selectedFactoryData.late]].map(([label, value]) => React.createElement("div", { className: "factory-kpi", key: label }, React.createElement("span", null, label), React.createElement("b", null, value)))),
+                    selectedFactoryData.tasks.length ? React.createElement("div", { className: "factory-task-list" }, selectedFactoryData.tasks.map(task => React.createElement("div", { className: "factory-task", key: task.id }, React.createElement("div", null, React.createElement("div", { className: "factory-task-title" }, task.t || "Untitled Task"), React.createElement("div", { className: "factory-task-meta" }, "Assigned: ", (task.asn || []).map(x => x.name || x.id).join(", ") || "—", " · Due: ", dateFmt(task.d))), React.createElement("span", { className: `factory-task-status badge ${task.s || "todo"}` }, task.s === "done" ? "Completed" : task.s === "doing" ? "In Progress" : "To Do")))) : React.createElement("div", { className: "analytics-empty" }, "មិនមាន Task សម្រាប់ទីតាំងនេះក្នុង Filter បច្ចុប្បន្ន។")) : null,
+                React.createElement("div", { className: "factory-method" }, "វិធីគណនា៖ Task ត្រូវបានរាប់ក្នុង Factory មួយ ប៉ុណ្ណោះ នៅពេលអ្នកទទួលខុសត្រូវទាំងអស់ស្ថិតនៅ Location តែមួយក្នុង Staff Master។ Task ដែលមានអ្នកទទួលខុសត្រូវច្រើនទីតាំង មិនត្រូវបានបញ្ចូលក្នុង Ranking របស់ Factory ណាមួយ ដើម្បីជៀសវាងការរាប់ស្ទួន។ Shared: ", factoryAnalysis.shared, " · Unassigned: ", factoryAnalysis.unassigned, " · Missing/Unmapped Location: ", factoryAnalysis.unresolved, ".")) : null,
             canEdit ? React.createElement("section", { className: "glass analytics-panel" }, React.createElement("div", { className: "panel-head" }, React.createElement("div", null, React.createElement("h3", null, "Staff Workload"), React.createElement("p", { className: "sub" }, "បុគ្គលិកដែលមាន Task ច្រើនជាងគេ · Top 8"))), workload.length ? React.createElement("table", { className: "analytics-table" }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Staff"), React.createElement("th", null, "Location"), React.createElement("th", null, "Assigned"), React.createElement("th", null, "Done"))), React.createElement("tbody", null, workload.map(x => React.createElement("tr", { key: x.id }, React.createElement("td", null, x.name), React.createElement("td", null, x.loc || "—"), React.createElement("td", null, x.total), React.createElement("td", null, x.completed))))) : React.createElement("div", { className: "analytics-empty" }, "មិនមានការងារដែលបាន Assign")) : null
         ),
-        !canEdit ? React.createElement("div", { className: "analytics-note" }, "បង្ហាញតែ Task ដែលអ្នកមានសិទ្ធិមើល ឬទទួលខុសត្រូវ។") : React.createElement("div", { className: "analytics-note" }, "Management view: គណនាតាម Task ដែល Backend អនុញ្ញាតឱ្យអ្នកប្រើប្រាស់មើល។ ទីតាំងត្រូវបានផ្គូផ្គងតាម Staff Master។"));
+        !canEdit ? React.createElement("div", { className: "analytics-note" }, "Factory Performance Comparison បង្ហាញសម្រាប់ Admin ប៉ុណ្ណោះ ព្រោះ Staff Master ពេញលេញត្រូវបាន Backend ផ្ញើជូន Admin។") : React.createElement("div", { className: "analytics-note" }, "Management view: ឈ្មោះទីតាំង និងបុគ្គលិកយោងតាម Staff Master បច្ចុប្បន្ន។ ការប្រៀបធៀបប្រើតែ Task ដែលអាចកំណត់ទៅ Location តែមួយបានច្បាស់។"));
 }
 function Plan2026View({ data, loading, error, onRetry }) {
     const [query, setQuery] = useState(""), [area, setArea] = useState("all"), [section, setSection] = useState("all");
