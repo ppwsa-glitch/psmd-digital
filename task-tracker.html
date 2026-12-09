@@ -334,6 +334,7 @@ function AnalyticsDashboard({ items, staff, today, canEdit, onOpenCategory, onOp
         ].filter(x => x.value);
     }, [filtered, today]);
     const [selectedFactory, setSelectedFactory] = useState("");
+    const [selectedDepartment, setSelectedDepartment] = useState("");
     const factoryAnalysis = useMemo(() => {
         if (!canEdit || !staff || !staff.length) return { rows: [], shared: 0, unassigned: 0, unresolved: 0 };
         const rows = locations.map(name => ({ name, total: 0, done: 0, doing: 0, todo: 0, late: 0, tasks: [] }));
@@ -388,6 +389,7 @@ function AnalyticsDashboard({ items, staff, today, canEdit, onOpenCategory, onOp
         return { rows, shared, unassigned, unresolved };
     }, [factoryFiltered, staff, staffById, canEdit, today]);
     const selectedFactoryData = factoryAnalysis.rows.find(x => x.name === selectedFactory) || null;
+    const selectedDepartmentData = departmentAnalysis.rows.find(x => x.name === selectedDepartment) || null;
     const workload = useMemo(() => {
         if (!canEdit || !staff || !staff.length) return [];
         return staff.map(s => {
@@ -442,14 +444,18 @@ function AnalyticsDashboard({ items, staff, today, canEdit, onOpenCategory, onOp
             canEdit ? React.createElement("section", { className: "glass factory-panel" },
                 React.createElement("div", { className: "panel-head" }, React.createElement("div", null,
                     React.createElement("h3", null, "Department Performance Comparison"),
-                    React.createElement("p", { className: "sub" }, "ប្រៀបធៀបលទ្ធផលតាមផ្នែក/ការិយាល័យ ដោយយោងតាម Staff Master · Field: off")),
+                    React.createElement("p", { className: "sub" }, "ប្រៀបធៀបលទ្ធផលតាមផ្នែក/ការិយាល័យ · Staff Master: office (API field: off)")),
                     React.createElement("span", { className: "badge" }, departmentAnalysis.rows.length, " Departments")),
-                departmentAnalysis.rows.length ? React.createElement("div", { className: "factory-grid" }, departmentAnalysis.rows.map((d, index) => React.createElement("div", { className: "factory-card", key: d.name },
+                departmentAnalysis.rows.length ? React.createElement("div", { className: "factory-grid" }, departmentAnalysis.rows.map((d, index) => React.createElement("button", { type: "button", className: `factory-card${selectedDepartment === d.name ? " active" : ""}`, key: d.name, onClick: () => setSelectedDepartment(selectedDepartment === d.name ? "" : d.name) },
                     React.createElement("div", { className: "factory-card-top" }, React.createElement("span", { className: "factory-card-name" }, d.name), React.createElement("span", { className: "factory-rank" }, d.total ? "RANK #" + departmentAnalysis.rows.slice(0, index + 1).filter(x => x.total > 0).length : "NO DATA")),
                     React.createElement("div", { className: "factory-rate" }, d.total ? d.rate.toFixed(1) + "%" : "—"),
                     React.createElement("div", { className: "factory-progress" }, React.createElement("i", { style: { width: d.rate + "%" } })),
                     React.createElement("div", { className: "factory-card-meta" }, React.createElement("span", null, d.done, "/", d.total, " Completed"), React.createElement("span", null, d.doing, " In Progress"), React.createElement("span", null, d.late, " Overdue"))))) : React.createElement("div", { className: "analytics-empty" }, "មិនមានតម្លៃ Department/Office (off) ក្នុង Staff Master។"),
-                React.createElement("div", { className: "factory-method" }, "វិធីគណនា៖ Task រាប់ក្នុង Department តែមួយ នៅពេល Assignees ទាំងអស់មាន Department ដូចគ្នា។ Task ដែលមាន Assignees ពីច្រើន Department ត្រូវរាប់ជា Shared ដើម្បីជៀសវាងការរាប់ស្ទួន។ Shared: ", departmentAnalysis.shared, " · Unassigned: ", departmentAnalysis.unassigned, " · Missing Department: ", departmentAnalysis.unresolved, ".")) : null,
+                selectedDepartmentData ? React.createElement("div", { className: "factory-detail" },
+                    React.createElement("div", { className: "factory-detail-head" }, React.createElement("strong", null, "Department · ", selectedDepartmentData.name), React.createElement("small", null, "Office detail · Based on Category / Priority filters")),
+                    React.createElement("div", { className: "factory-kpis" }, [["Total Tasks", selectedDepartmentData.total], ["Completed", selectedDepartmentData.done], ["In Progress", selectedDepartmentData.doing], ["To Do", selectedDepartmentData.todo], ["Overdue", selectedDepartmentData.late]].map(([label, value]) => React.createElement("div", { className: "factory-kpi", key: label }, React.createElement("span", null, label), React.createElement("b", null, value)))),
+                    selectedDepartmentData.tasks.length ? React.createElement("div", { className: "factory-task-list" }, selectedDepartmentData.tasks.map(task => React.createElement("div", { className: "factory-task", key: task.id }, React.createElement("div", null, React.createElement("div", { className: "factory-task-title" }, task.t || "Untitled Task"), React.createElement("div", { className: "factory-task-meta" }, "Assigned: ", (task.asn || []).map(x => x.name || x.id).join(", ") || "—", " · Due: ", dateFmt(task.d))), React.createElement("span", { className: `factory-task-status badge ${task.s || "todo"}` }, task.s === "done" ? "Completed" : task.s === "doing" ? "In Progress" : "To Do")))) : React.createElement("div", { className: "analytics-empty" }, "មិនមាន Task សម្រាប់ផ្នែកនេះ។")) : null,
+                React.createElement("div", { className: "factory-method" }, "វិធីគណនា៖ Task រាប់ក្នុង Department តែមួយ នៅពេល Assignees ទាំងអស់មាន Office ដូចគ្នា។ Task ដែលមាន Assignees ពីច្រើន Department ត្រូវរាប់ជា Shared ដើម្បីជៀសវាងការរាប់ស្ទួន។ Shared: ", departmentAnalysis.shared, " · Unassigned: ", departmentAnalysis.unassigned, " · Missing Department: ", departmentAnalysis.unresolved, ". ការប្រៀបធៀបនេះមិនរាប់ស្ទួន Task ឆ្លងផ្នែកទេ។")) : null,
             canEdit ? React.createElement("section", { className: "glass analytics-panel" },
                 React.createElement("div", { className: "panel-head" }, React.createElement("div", null,
                     React.createElement("h3", null, "Team Performance · Mapping Required"),
