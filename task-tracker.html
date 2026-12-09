@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f1ff">
 <script>try{var m=localStorage.getItem("psmd_theme")||"auto";document.documentElement.dataset.theme=(m==="auto"?matchMedia("(prefers-color-scheme: dark)").matches:m==="dark")?"dark":"light"}catch(e){}</script>
-<title>PRD Task Tracker — Lavender Glass Premium V10</title>
+<title>PRD Task Tracker — Lavender Glass Premium V11</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="vendor/react.production.min.js"></script><script src="vendor/react-dom.production.min.js"></script>
@@ -360,6 +360,33 @@ function AnalyticsDashboard({ items, staff, today, canEdit, onOpenCategory, onOp
         rows.sort((a,b) => (b.total > 0) - (a.total > 0) || b.rate-a.rate || b.total-a.total || a.name.localeCompare(b.name));
         return { rows, shared, unassigned, unresolved };
     }, [factoryFiltered, staff, staffById, canEdit, locations, today]);
+    // V11: Department performance uses the existing Staff Master "off" field.
+    // A task is counted once only when every assignee maps to the same department.
+    const departmentAnalysis = useMemo(() => {
+        if (!canEdit || !staff || !staff.length) return { rows: [], shared: 0, unassigned: 0, unresolved: 0 };
+        const departments = [...new Set((staff || []).map(x => String(x.off || "").trim()).filter(Boolean))].sort();
+        const rows = departments.map(name => ({ name, total: 0, done: 0, doing: 0, todo: 0, late: 0, tasks: [] }));
+        const byDepartment = Object.fromEntries(rows.map(x => [x.name, x]));
+        let shared = 0, unassigned = 0, unresolved = 0;
+        factoryFiltered.forEach(task => {
+            const ids = [...new Set((task.as || []).map(String).filter(Boolean))];
+            if (!ids.length) { unassigned++; return; }
+            const missing = ids.some(id => !staffById[id] || !String(staffById[id].off || "").trim());
+            if (missing) { unresolved++; return; }
+            const names = [...new Set(ids.map(id => String(staffById[id].off || "").trim()))];
+            if (names.length !== 1) { shared++; return; }
+            const row = byDepartment[names[0]];
+            if (!row) { unresolved++; return; }
+            row.total++; row.tasks.push(task);
+            if (task.s === "done") row.done++;
+            else if (task.s === "doing") row.doing++;
+            else row.todo++;
+            if (task.s !== "done" && task.d && task.d < (today || localISO(new Date()))) row.late++;
+        });
+        rows.forEach(x => { x.rate = x.total ? x.done / x.total * 100 : 0; });
+        rows.sort((a,b) => (b.total > 0) - (a.total > 0) || b.rate-a.rate || b.total-a.total || a.name.localeCompare(b.name));
+        return { rows, shared, unassigned, unresolved };
+    }, [factoryFiltered, staff, staffById, canEdit, today]);
     const selectedFactoryData = factoryAnalysis.rows.find(x => x.name === selectedFactory) || null;
     const workload = useMemo(() => {
         if (!canEdit || !staff || !staff.length) return [];
@@ -414,6 +441,23 @@ function AnalyticsDashboard({ items, staff, today, canEdit, onOpenCategory, onOp
             React.createElement(AnalyticsBars, { title: "Due Date & Overdue Analysis", subtitle: "សម្រាប់ការងារដែលមិនទាន់បញ្ចប់", rows: dueRows, note: "Overdue គណនាពី Due Date មុនថ្ងៃបច្ចុប្បន្ន និង Status មិនមែន Completed។" }),
             canEdit ? React.createElement("section", { className: "glass factory-panel" },
                 React.createElement("div", { className: "panel-head" }, React.createElement("div", null,
+                    React.createElement("h3", null, "Department Performance Comparison"),
+                    React.createElement("p", { className: "sub" }, "ប្រៀបធៀបលទ្ធផលតាមផ្នែក/ការិយាល័យ ដោយយោងតាម Staff Master · Field: off")),
+                    React.createElement("span", { className: "badge" }, departmentAnalysis.rows.length, " Departments")),
+                departmentAnalysis.rows.length ? React.createElement("div", { className: "factory-grid" }, departmentAnalysis.rows.map((d, index) => React.createElement("div", { className: "factory-card", key: d.name },
+                    React.createElement("div", { className: "factory-card-top" }, React.createElement("span", { className: "factory-card-name" }, d.name), React.createElement("span", { className: "factory-rank" }, d.total ? "RANK #" + departmentAnalysis.rows.slice(0, index + 1).filter(x => x.total > 0).length : "NO DATA")),
+                    React.createElement("div", { className: "factory-rate" }, d.total ? d.rate.toFixed(1) + "%" : "—"),
+                    React.createElement("div", { className: "factory-progress" }, React.createElement("i", { style: { width: d.rate + "%" } })),
+                    React.createElement("div", { className: "factory-card-meta" }, React.createElement("span", null, d.done, "/", d.total, " Completed"), React.createElement("span", null, d.doing, " In Progress"), React.createElement("span", null, d.late, " Overdue"))))) : React.createElement("div", { className: "analytics-empty" }, "មិនមានតម្លៃ Department/Office (off) ក្នុង Staff Master។"),
+                React.createElement("div", { className: "factory-method" }, "វិធីគណនា៖ Task រាប់ក្នុង Department តែមួយ នៅពេល Assignees ទាំងអស់មាន Department ដូចគ្នា។ Task ដែលមាន Assignees ពីច្រើន Department ត្រូវរាប់ជា Shared ដើម្បីជៀសវាងការរាប់ស្ទួន។ Shared: ", departmentAnalysis.shared, " · Unassigned: ", departmentAnalysis.unassigned, " · Missing Department: ", departmentAnalysis.unresolved, ".")) : null,
+            canEdit ? React.createElement("section", { className: "glass analytics-panel" },
+                React.createElement("div", { className: "panel-head" }, React.createElement("div", null,
+                    React.createElement("h3", null, "Team Performance · Mapping Required"),
+                    React.createElement("p", { className: "sub" }, "ក្រុមការងារ និងក្រុមជំនាញ")),
+                    React.createElement("span", { className: "badge" }, "NOT MAPPED")),
+                React.createElement("div", { className: "analytics-note" }, "API បច្ចុប្បន្នមិនទាន់ផ្ញើ Team/Team ID មក Frontend ទេ។ ដើម្បីបង្ហាញ Team Performance ដោយត្រឹមត្រូវ ត្រូវមាន Mapping ក្រុមការងារដែលអាចផ្ទៀងផ្ទាត់បាន។ V11 មិនសន្មត់ក្រុមពី Position ឬ Role ទេ ហើយមិនកែ Backend/Database ក្នុងជំហាននេះ។")) : null,
+            canEdit ? React.createElement("section", { className: "glass factory-panel" },
+                React.createElement("div", { className: "panel-head" }, React.createElement("div", null,
                     React.createElement("h3", null, "Factory Performance Comparison"),
                     React.createElement("p", { className: "sub" }, "ប្រៀបធៀប Completion Rate តាមឈ្មោះទីតាំងពិតពី Staff Master · ចុចទីតាំងដើម្បីមើលព័ត៌មានលម្អិត")),
                     React.createElement("span", { className: "badge" }, factoryAnalysis.rows.length, " Locations")),
@@ -429,7 +473,7 @@ function AnalyticsDashboard({ items, staff, today, canEdit, onOpenCategory, onOp
                 React.createElement("div", { className: "factory-method" }, "វិធីគណនា៖ Task ត្រូវបានរាប់ក្នុង Location មួយប៉ុណ្ណោះ នៅពេលអ្នកទទួលខុសត្រូវទាំងអស់ស្ថិតនៅ Location តែមួយក្នុង Staff Master។ Task ដែលមានអ្នកទទួលខុសត្រូវច្រើនទីតាំង មិនត្រូវបានបញ្ចូលក្នុង Ranking ណាមួយ ដើម្បីជៀសវាងការរាប់ស្ទួន។ ការប្រៀបធៀបនេះអនុវត្ត Category និង Priority Filter ប៉ុន្តែមិនអនុវត្ត Location Filter ដើម្បីរក្សាទីតាំងទាំងអស់ឱ្យអាចប្រៀបធៀបគ្នាបាន។ ឈ្មោះទីតាំងទាញយកដោយស្វ័យប្រវត្តិពី Staff Master ហើយអាចរួមមានទីតាំងការិយាល័យ ប្រសិនបើមានក្នុងទិន្នន័យ។ Shared: ", factoryAnalysis.shared, " · Unassigned: ", factoryAnalysis.unassigned, " · Missing/Unmapped Location: ", factoryAnalysis.unresolved, ".")) : null,
             canEdit ? React.createElement("section", { className: "glass analytics-panel" }, React.createElement("div", { className: "panel-head" }, React.createElement("div", null, React.createElement("h3", null, "Staff Workload"), React.createElement("p", { className: "sub" }, "បុគ្គលិកដែលមាន Task ច្រើនជាងគេ · Top 8"))), workload.length ? React.createElement("table", { className: "analytics-table" }, React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Staff"), React.createElement("th", null, "Location"), React.createElement("th", null, "Assigned"), React.createElement("th", null, "Done"))), React.createElement("tbody", null, workload.map(x => React.createElement("tr", { key: x.id }, React.createElement("td", null, x.name), React.createElement("td", null, x.loc || "—"), React.createElement("td", null, x.total), React.createElement("td", null, x.completed))))) : React.createElement("div", { className: "analytics-empty" }, "មិនមានការងារដែលបាន Assign")) : null
         ),
-        !canEdit ? React.createElement("div", { className: "analytics-note" }, "Factory Performance Comparison បង្ហាញសម្រាប់ Admin ប៉ុណ្ណោះ ព្រោះ Staff Master ពេញលេញត្រូវបាន Backend ផ្ញើជូន Admin។") : React.createElement("div", { className: "analytics-note" }, "Management view: ឈ្មោះទីតាំងយោងតាម Staff Master។ Factory Comparison គោរព Category និង Priority Filter ប៉ុន្តែមិនគោរព Location Filter ដើម្បីបង្ហាញគ្រប់ទីតាំងក្នុងការប្រៀបធៀបតែមួយ។"));
+        !canEdit ? React.createElement("div", { className: "analytics-note" }, "Factory & Department Performance បង្ហាញសម្រាប់ Admin ប៉ុណ្ណោះ ព្រោះ Staff Master ពេញលេញត្រូវបាន Backend ផ្ញើជូន Admin។") : React.createElement("div", { className: "analytics-note" }, "Management view: Factory និង Department Comparison គោរព Category និង Priority Filter ប៉ុន្តែមិនគោរព Location Filter ដើម្បីអាចប្រៀបធៀបទាំងអស់។ Department ប្រើ Staff Master field off។ Team Performance រង់ចាំ Team Mapping ដែលបានផ្ទៀងផ្ទាត់។"));
 }
 function Plan2026View({ data, loading, error, onRetry }) {
     const [query, setQuery] = useState(""), [area, setArea] = useState("all"), [section, setSection] = useState("all");
