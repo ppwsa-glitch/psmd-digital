@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f1ff">
 <script>try{var m=localStorage.getItem("psmd_theme")||"auto";document.documentElement.dataset.theme=(m==="auto"?matchMedia("(prefers-color-scheme: dark)").matches:m==="dark")?"dark":"light"}catch(e){}</script>
-<title>PRD Task Tracker — Lavender Glass Premium V9</title>
+<title>PRD Task Tracker — Lavender Glass Premium V10</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="vendor/react.production.min.js"></script><script src="vendor/react-dom.production.min.js"></script>
@@ -370,11 +370,12 @@ function AnalyticsDashboard({ items, staff, today, canEdit, onOpenCategory, onOp
             return { id: s.id, name: s.name || s.id, loc: s.loc || "", total: assigned.length, completed, doing };
         }).filter(x => x.total).sort((a,b) => b.total-a.total).slice(0, 8);
     }, [filtered, staff, canEdit]);
+    // V10: keep overdue in Executive Overview only; use To Do in operational KPI cards.
     const statCards = [
-        ["ការងារសរុប", counts.total, "▦", "គ្រប់ប្រភេទក្នុង Scope"],
-        ["រួចរាល់", counts.done, "✓", `${counts.total ? (counts.done / counts.total * 100).toFixed(1) : "0.0"}% Completion`],
-        ["កំពុងធ្វើ", counts.doing, "◷", "In Progress"],
-        ["ការងារយឺត", counts.late, "⚑", "Past Due Date"]
+        ["ការងារសរុប", counts.total, "▦", "គ្រប់ប្រភេទក្នុង Scope", "all"],
+        ["រួចរាល់", counts.done, "✓", `${counts.total ? (counts.done / counts.total * 100).toFixed(1) : "0.0"}% Completion`, "done"],
+        ["កំពុងធ្វើ", counts.doing, "◷", "In Progress", "doing"],
+        ["មិនទាន់ធ្វើ", counts.todo, "○", "To Do", "todo"]
     ];
     const completionRate = counts.total ? (counts.done / counts.total * 100).toFixed(1) : "0.0";
     const openTasks = counts.total - counts.done;
@@ -404,7 +405,7 @@ function AnalyticsDashboard({ items, staff, today, canEdit, onOpenCategory, onOp
             canEdit && locations.length ? React.createElement("div", { className: "analytics-filter" }, React.createElement("label", null, "FACTORY / LOCATION"), React.createElement("select", { value: location, onChange: e => setLocation(e.target.value) }, React.createElement("option", { value: "all" }, "គ្រប់ទីតាំង"), locations.map(x => React.createElement("option", { key: x, value: x }, x)))) : null,
             React.createElement("div", { className: "analytics-filter" }, React.createElement("label", null, "PRIORITY"), React.createElement("select", { value: priority, onChange: e => setPriority(e.target.value) }, React.createElement("option", { value: "all" }, "គ្រប់អាទិភាព"), ["High", "Medium", "Low"].map(x => React.createElement("option", { key: x, value: x }, x)))),
             React.createElement("div", { className: "analytics-actions" }, React.createElement("button", { className: "analytics-action", onClick: () => { setCategory("all"); setLocation("all"); setPriority("all"); } }, "Reset filters"))),
-        React.createElement("div", { className: "stats" }, statCards.map(([label,val,ico,sub]) => React.createElement("button", { className: "glass stat", key: label, onClick: () => onOpenStatus(label === "រួចរាល់" ? "done" : label === "កំពុងធ្វើ" ? "doing" : label === "ការងារយឺត" ? "late" : "all"), style: { textAlign: "left", border: "1px solid var(--edge)" } },
+        React.createElement("div", { className: "stats" }, statCards.map(([label,val,ico,sub,status]) => React.createElement("button", { className: "glass stat", key: label, onClick: () => onOpenStatus(status), style: { textAlign: "left", border: "1px solid var(--edge)" } },
             React.createElement("div", { className: "stat-top" }, React.createElement("span", null, label), React.createElement("i", { className: "stat-icon" }, ico)), React.createElement("strong", null, val), React.createElement("div", { className: "stat-foot" }, sub)))),
         React.createElement("div", { className: "analytics-grid" },
             React.createElement("section", { className: "glass analytics-panel" }, React.createElement("div", { className: "panel-head" }, React.createElement("div", null, React.createElement("h3", null, "Task Status Overview"), React.createElement("p", { className: "sub" }, "ការបែងចែកស្ថានភាពតាម Filter")), React.createElement("span", { className: "badge" }, counts.total)), React.createElement(Donut, { items: filtered }), React.createElement("div", { className: "analytics-actions" }, [ ["todo","To Do"], ["doing","In Progress"], ["done","Completed"] ].map(([k,l]) => React.createElement("button", { className: "analytics-action", key: k, onClick: () => onOpenStatus(k) }, l)))),
