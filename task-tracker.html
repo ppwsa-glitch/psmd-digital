@@ -362,6 +362,7 @@ function AnalyticsDashboard({ items, staff, today, canEdit, onOpenCategory, onOp
         rows.sort((a,b) => (b.total > 0) - (a.total > 0) || b.rate-a.rate || b.total-a.total || a.name.localeCompare(b.name));
         return { rows, shared, unassigned, unresolved };
     }, [factoryFiltered, staff, staffById, canEdit, locations, today]);
+    const selectedFactoryData = factoryAnalysis.rows.find(x => x.name === selectedFactory) || null;
     // V11: Department performance uses the existing Staff Master "off" field.
     // A task is counted once only when every assignee maps to the same department.
     const departmentAnalysis = useMemo(() => {
