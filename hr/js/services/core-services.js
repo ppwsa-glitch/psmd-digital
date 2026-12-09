@@ -7,11 +7,12 @@
 
   /* ---------------- policy ---------------- */
   const ALL = ["view", "create", "edit", "archive", "approve", "reject", "export", "import", "viewSensitive", "manageUsers", "manageSettings", "viewAudit", "requestLeave"];
-  NS.ALL_PERMS = ALL; NS.BUILTIN_ROLES = ["hr_admin", "dept_head", "employee"]; NS.SCOPES = { all: "ទាំងអស់", section: "ក្នុងផ្នែកខ្លួន", self: "ខ្លួនឯងតែប៉ុណ្ណោះ" };
+  NS.ALL_PERMS = ALL; NS.BUILTIN_ROLES = ["hr_admin", "dept_head", "employee", "viewer"]; NS.SCOPES = { all: "ទាំងអស់", section: "ក្នុងផ្នែកខ្លួន", self: "ខ្លួនឯងតែប៉ុណ្ណោះ" };
   NS.ROLES = { // V7 roles preserved (labels identical to V7); permissions mirror V7 flags ap (approve) / ph (phone)
     hr_admin: { label: "អ្នកគ្រប់គ្រង HR", scope: "all", perms: ALL },
     dept_head: { label: "ប្រធានផ្នែក", scope: "section", perms: ["view", "approve", "reject", "export"] },
     employee: { label: "និយោជិត", scope: "self", perms: ["view", "requestLeave"] },
+    viewer: { label: "អ្នកមើល (View)", scope: "self", perms: ["view"] },
   };
   const DEFAULTS = JSON.stringify(NS.ROLES); NS.resetRoles = () => { for (const k of Object.keys(NS.ROLES)) delete NS.ROLES[k]; Object.assign(NS.ROLES, JSON.parse(DEFAULTS)); };
   NS.applyRoles = (recs) => { for (const r of recs) NS.ROLES[r.code] = { label: r.label, scope: r.scope, perms: r.perms }; }; // stored role definitions override the built-in defaults
