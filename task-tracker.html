@@ -134,6 +134,38 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 :root[data-theme=dark] .hub-return{background:linear-gradient(110deg,rgba(137,103,223,.22),rgba(42,34,67,.78));border-color:rgba(190,169,255,.22);color:#d7c9ff}
 :root[data-theme=dark] .top-hub-return{background:rgba(42,34,67,.8);border-color:rgba(190,169,255,.22);color:#d7c9ff}
 
+
+/* ===== Executive Overview V7 ===== */
+.exec-overview{position:relative;overflow:hidden;padding:22px 24px;margin:0 0 16px;background:linear-gradient(115deg,rgba(255,255,255,.82),rgba(239,232,255,.76));}
+.exec-overview:after{content:"";position:absolute;width:270px;height:270px;right:-90px;top:-145px;border-radius:50%;background:radial-gradient(circle,rgba(151,119,235,.25),transparent 68%);pointer-events:none}
+:root[data-theme=dark] .exec-overview{background:linear-gradient(115deg,rgba(43,35,68,.92),rgba(55,42,87,.82))}
+.exec-overview-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;position:relative;z-index:1}
+.exec-eyebrow{display:flex;align-items:center;gap:7px;color:var(--purple);font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}
+.exec-overview h2{font-size:22px;line-height:1.35;margin:5px 0 4px;letter-spacing:-.5px}
+.exec-overview p{margin:0;color:var(--muted);font-size:11px}
+.exec-date{border:1px solid var(--line);background:var(--glass2);border-radius:12px;padding:8px 11px;color:var(--muted);font-size:10px;white-space:nowrap}
+.exec-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:19px;position:relative;z-index:1}
+.exec-metric{border:1px solid var(--line);background:rgba(255,255,255,.46);border-radius:14px;padding:12px 14px;min-width:0}
+:root[data-theme=dark] .exec-metric{background:rgba(255,255,255,.045)}
+.exec-metric span{display:block;color:var(--muted);font-size:10px}
+.exec-metric strong{display:block;font-size:22px;line-height:1.25;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.exec-metric small{font-size:9px;color:var(--muted)}
+.exec-insight{display:flex;align-items:center;gap:11px;margin-top:12px;padding:11px 13px;border-radius:13px;background:rgba(118,83,214,.075);border:1px solid rgba(118,83,214,.13);position:relative;z-index:1}
+.exec-insight-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:var(--lav);color:var(--purple);flex:none}
+.exec-insight strong{display:block;font-size:11px}
+.exec-insight small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.exec-scope{font-size:9px;color:var(--muted);margin-top:9px;position:relative;z-index:1}
+@media(max-width:600px){
+ .exec-overview{padding:16px;margin-bottom:12px;border-radius:18px}
+ .exec-overview-top{display:block}
+ .exec-date{display:inline-block;margin-top:10px}
+ .exec-overview h2{font-size:19px}
+ .exec-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+ .exec-metric{padding:10px}
+ .exec-metric strong{font-size:19px}
+ .exec-insight{align-items:flex-start}
+}
+
 </style></head>
 <body><div id="root"></div>
 <script>
@@ -291,7 +323,29 @@ function AnalyticsDashboard({ items, staff, today, canEdit, onOpenCategory, onOp
         ["កំពុងធ្វើ", counts.doing, "◷", "In Progress"],
         ["ការងារយឺត", counts.late, "⚑", "Past Due Date"]
     ];
+    const completionRate = counts.total ? (counts.done / counts.total * 100).toFixed(1) : "0.0";
+    const openTasks = counts.total - counts.done;
+    const executiveMessage = counts.late > 0
+        ? `មានការងារ ${counts.late} កំពុងហួសកាលកំណត់ ដែលគួរត្រូវបានពិនិត្យតាមដានជាអាទិភាព។`
+        : "មិនមានការងារហួសកាលកំណត់ក្នុងទិន្នន័យដែលបានជ្រើសរើស។";
+    const displayDate = today ? new Date(today + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—";
     return React.createElement("div", { className: "analytics-wrap" },
+        React.createElement("section", { className: "glass exec-overview" },
+            React.createElement("div", { className: "exec-overview-top" },
+                React.createElement("div", null,
+                    React.createElement("div", { className: "exec-eyebrow" }, React.createElement("span", null, "✦"), " EXECUTIVE OVERVIEW"),
+                    React.createElement("h2", null, "ទិដ្ឋភាពសង្ខេបសម្រាប់ថ្នាក់ដឹកនាំ"),
+                    React.createElement("p", null, "ស្ថានភាពការងារ និងវឌ្ឍនភាពប្រតិបត្តិការតាមទិន្នន័យបច្ចុប្បន្ន")),
+                React.createElement("div", { className: "exec-date" }, "AS OF · ", displayDate)),
+            React.createElement("div", { className: "exec-metrics" },
+                React.createElement("div", { className: "exec-metric" }, React.createElement("span", null, "Completion Rate"), React.createElement("strong", null, completionRate, "%"), React.createElement("small", null, counts.done, " / ", counts.total, " tasks completed")),
+                React.createElement("div", { className: "exec-metric" }, React.createElement("span", null, "Open Tasks"), React.createElement("strong", null, openTasks), React.createElement("small", null, "មិនទាន់ស្ថិតក្នុងស្ថានភាពរួចរាល់")),
+                React.createElement("div", { className: "exec-metric" }, React.createElement("span", null, "Overdue Tasks"), React.createElement("strong", { style: { color: counts.late ? "var(--red)" : "var(--green)" } }, counts.late), React.createElement("small", null, "ហួស Due Date និងមិនទាន់រួចរាល់"))),
+            React.createElement("div", { className: "exec-insight" },
+                React.createElement("div", { className: "exec-insight-icon" }, counts.late ? "!" : "✓"),
+                React.createElement("div", null, React.createElement("strong", null, counts.late ? "Management Attention" : "Schedule Status"),
+                    React.createElement("small", null, executiveMessage))),
+            React.createElement("div", { className: "exec-scope" }, "ទិន្នន័យនេះគិតតាម Scope និង Filter ដែលបានជ្រើសរើស · មិនមែនជាការប្រៀបធៀបជាមួយរយៈពេលមុនទេ")),
         React.createElement("div", { className: "glass analytics-filters" },
             React.createElement("div", { className: "analytics-filter" }, React.createElement("label", null, "TASK CATEGORY"), React.createElement("select", { value: category, onChange: e => setCategory(e.target.value) }, React.createElement("option", { value: "all" }, "គ្រប់ប្រភេទ"), Object.keys(KIND).map(k => React.createElement("option", { key: k, value: k }, KIND[k])))),
             canEdit && locations.length ? React.createElement("div", { className: "analytics-filter" }, React.createElement("label", null, "FACTORY / LOCATION"), React.createElement("select", { value: location, onChange: e => setLocation(e.target.value) }, React.createElement("option", { value: "all" }, "គ្រប់ទីតាំង"), locations.map(x => React.createElement("option", { key: x, value: x }, x)))) : null,
