@@ -389,6 +389,7 @@ function AnalyticsDashboard({ items, staff, today, canEdit, onOpenCategory, onOp
         rows.sort((a,b) => (b.total > 0) - (a.total > 0) || b.rate-a.rate || b.total-a.total || a.name.localeCompare(b.name));
         return { rows, shared, unassigned, unresolved };
     }, [factoryFiltered, staff, staffById, canEdit, today]);
+    const selectedDepartmentData = departmentAnalysis.rows.find(x => x.name === selectedDepartment) || null;
     // Team Performance is limited to specialist teams within the three Office / Unit codes.
     // Plant teams (Team 1-4, operators, intake, cleaners, etc.) remain in Factory Performance only.
     const teamAnalysis = useMemo(() => {
