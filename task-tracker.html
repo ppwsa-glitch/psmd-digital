@@ -977,6 +977,19 @@ function Modal({ modal, data, today, busy, onClose, onSave, onProgress, onDelete
                         canUpdate && React.createElement("button", { className: "primary", disabled: busy, onClick: () => { var _a; return onProgress({ id: i.id, s: status, p: pct, n: note, ...(canEdit && ((_a = i.as) === null || _a === void 0 ? void 0 : _a.length) ? { staffId } : {}) }); } }, "\u179A\u1780\u17D2\u179F\u17B6\u1791\u17BB\u1780\u179C\u178C\u17D2\u178D\u1793\u1797\u17B6\u1796")))));
     return null;
 }
-ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App, null));
-
-</script></body></html>
+class ErrorBoundary extends React.Component {
+  constructor(p) { super(p); this.state = { err: null }; }
+  static getDerivedStateFromError(e) { return { err: e }; }
+  render() {
+    return this.state.err
+      ? React.createElement("div", { className: "glass panel", style: { margin: 20 } },
+          "មានបញ្ហាបច្ចេកទេស៖ " + String(this.state.err.message),
+          React.createElement("br"),
+          React.createElement("button", { className: "secondary", style: { marginTop: 12 }, onClick: () => location.reload() }, "ផ្ទុកឡើងវិញ"))
+      : this.props.children;
+  }
+}
+ReactDOM.createRoot(document.getElementById("root")).render(
+  React.createElement(ErrorBoundary, null, React.createElement(App, null))
+);
+ </script></body></html>
