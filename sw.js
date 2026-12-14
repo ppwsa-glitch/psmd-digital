@@ -1,5 +1,5 @@
 // ប្តូរលេខ version នេះរាល់ពេលកែ index.html ដើម្បីឱ្យ cache ថ្មីជំនួសចាស់
-const V = 'ppwsa-hub-v15';
+const V = 'ppwsa-hub-v16';
 const SHELL = ['./', 'index.html', 'admin.html', 'psmd-admin.html', 'setpoint.html', 'wtp.html', 'task-tracker.html', 'vendor/react.production.min.js', 'vendor/react-dom.production.min.js', 'chemical.html', 'hr/index.html', 'manifest.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
   'icons/app-calendar.png', 'icons/app-setpoint.png', 'icons/app-task-tracker.png', 'icons/app-maintenance.png', 'icons/app-chemical.png', 'icons/app-hr.png',
@@ -8,8 +8,11 @@ const SHELL = ['./', 'index.html', 'admin.html', 'psmd-admin.html', 'setpoint.ht
 
 self.addEventListener('install', e => {
   // cache ម្តងមួយៗ៖ បើឯកសារណាមួយបាត់ មិនធ្វើឱ្យ install ទាំងមូលបរាជ័យទេ
+  // cache:'reload' = ទាញថ្មីពី server ជាក់ស្តែង មិនយកពី HTTP cache របស់ browser
   e.waitUntil(
-    caches.open(V).then(c => Promise.allSettled(SHELL.map(u => c.add(u))))
+    caches.open(V).then(c => Promise.allSettled(
+      SHELL.map(u => fetch(new Request(u, { cache: 'reload' })).then(res => { if (res.ok) return c.put(u, res); }))
+    ))
   );
   self.skipWaiting();
 });
@@ -30,8 +33,10 @@ self.addEventListener('fetch', e => {
   const sameOrigin = u.origin === location.origin;
   const isFont = /(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
   if (!sameOrigin && !isFont) return; // Mini App ខាងក្រៅ មិនចូលរាប់ទេ
+  // ឯកសារ same-origin: no-cache = សួរ server ជានិច្ចថាមានកំណែថ្មីឬអត់ (មិនប្រើ HTTP cache ដែលហួសសម័យ)
+  const req = sameOrigin ? new Request(r, { cache: 'no-cache' }) : r;
   e.respondWith(
-    fetch(r)
+    fetch(req)
       .then(res => { const copy = res.clone(); caches.open(V).then(c => c.put(r, copy)); return res; })
       .catch(() => caches.match(r).then(m => m || caches.match('index.html')))
   );
