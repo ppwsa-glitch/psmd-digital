@@ -1,5 +1,5 @@
 // ប្តូរលេខ version នេះរាល់ពេលកែ index.html ដើម្បីឱ្យ cache ថ្មីជំនួសចាស់
-const V = 'ppwsa-hub-v16';
+const V = 'ppwsa-hub-v17';
 const SHELL = ['./', 'index.html', 'admin.html', 'psmd-admin.html', 'setpoint.html', 'wtp.html', 'task-tracker.html', 'vendor/react.production.min.js', 'vendor/react-dom.production.min.js', 'chemical.html', 'hr/index.html', 'manifest.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
   'icons/app-calendar.png', 'icons/app-setpoint.png', 'icons/app-task-tracker.png', 'icons/app-maintenance.png', 'icons/app-chemical.png', 'icons/app-hr.png',
@@ -37,7 +37,7 @@ self.addEventListener('fetch', e => {
   const req = sameOrigin ? new Request(r, { cache: 'no-cache' }) : r;
   e.respondWith(
     fetch(req)
-      .then(res => { const copy = res.clone(); caches.open(V).then(c => c.put(r, copy)); return res; })
+      .then(res => { if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(V).then(c => c.put(r, copy)); } return res; })   // never cache an error page
       .catch(() => caches.match(r).then(m => m || caches.match('index.html')))
   );
 });
