@@ -209,6 +209,12 @@ nav a .bd{background:rgba(245,166,35,.16);color:#F5C16B;border:1.5px solid #B889
  section{padding:12px 10px 60px}
  .ut thead{display:none}.ut,.ut tbody,.ut tr,.ut td{display:block;width:100%;min-width:0}.ut tr{padding:12px 4px;border-bottom:1px solid var(--line)}.ut td{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border:0}.ut td::before{content:attr(data-l);color:var(--muted);font-size:.82rem}.ut td:first-child{display:block}.ut td:first-child::before{content:none}.ut input[type=text]{width:58%!important;min-height:42px}
 }
+/* ===== Time periods editor (New form) ===== */
+.per{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-bottom:10px}
+.pr{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.pr b{font-size:.78rem;color:var(--muted);min-width:18px}.pr input[type=text]{width:66px;text-align:center;padding:5px 4px;font-variant-numeric:tabular-nums;font-weight:600}.pr input:disabled{opacity:.55}
+.pr .ib{padding:0;min-width:34px;min-height:34px}.pr .ib:first-of-type{margin-left:auto}.pr .ib:disabled{opacity:.35;cursor:default}
+td small.ov0{display:block;font-size:.7rem;color:var(--muted)}
 </style></head>
 <body><div class="app">
 <aside id="side"><div class="brand"><div class="logo">PS</div><div><b>PSMD-Digital</b><small>PRD-Set-Point System</small></div><span class="pill">ADMIN</span><button class="cl" id="cl" type="button" aria-label="បិទ/បើក Sidebar" title="បិទ/បើក Sidebar">«</button></div>
@@ -311,13 +317,14 @@ const V={
 9(){const L=S.history.filter(h=>!hf||h.act.indexOf(hf)>=0);return `<div class="row"><select id="hf"><option value="">សកម្មភាពទាំងអស់</option>${[...new Set(S.history.map(h=>h.act))].sort().map(a=>`<option${hf===a?" selected":""}>${esc(a)}</option>`).join("")}</select></div><div class="card">${L.map(h=>`<div class="li" style="align-items:flex-start"><small style="width:112px;flex:none">${fdt(h.t)}</small><div><b>${esc(h.who)}</b> · ${esc(h.act)} ${h.no?`<b>${esc(h.no)}</b>`:""}<br><small>${esc(h.d)}</small></div></div>`).join("")||'<p class="dim">គ្មានទិន្នន័យ</p>'}</div>`},
 10(){const E={SUBMIT:"📝 សំណើថ្មី",REVIEW:"🔎 ត្រួតពិនិត្យរួច",APPROVE:"✅ បានអនុម័ត",REJECT:"❌ បានបដិសេធ"},L=S.history.filter(h=>E[h.act]).slice(0,40),P=S.forms.filter(f=>f.status==="Submitted"||f.status==="Reviewed");
  return `<div class="card"><h2>រង់ចាំដំណើរការ (${P.length})</h2>${P.map(f=>`<div class="li"><span>⏳</span><div><b>${esc(f.no)}</b> ${stc(f.status)}<br><small>${esc(f.by)} · ${fd(f.date)}</small></div></div>`).join("")||'<p class="dim">គ្មាន ✓</p>'}</div><div class="card"><h2>ព្រឹត្តិការណ៍ថ្មីៗ</h2>${L.map(h=>`<div class="li"><span style="width:150px;flex:none">${E[h.act]}</span><div><b>${esc(h.no)}</b> · ${esc(h.who)}<br><small>${fdt(h.t)}</small></div></div>`).join("")}</div>`},
-11(){return `<div class="card"><h2>រោងចក្រ</h2><div class="row">${S.plants.map(p=>`<span class="st">${esc(p)}</span>`).join("")}</div><h2>ចន្លោះម៉ោង</h2><div class="row">${S.periods.map(p=>`<span class="st">${esc(p)}</span>`).join("")}</div><h2>ទូទៅ</h2><p>ម៉ោង៖ <b>Asia/Phnom_Penh</b> · ជួរតម្លៃ Setpoint៖ <b>0–10</b></p><p class="dim">តម្លៃទាំងនេះកំណត់ក្នុង Backend (PLANT_LIST, PERIOD_LABELS) — កែក្នុង pdf.gs / Api.gs។</p></div>`}};
+11(){return `<div class="card"><h2>រោងចក្រ</h2><div class="row">${S.plants.map(p=>`<span class="st">${esc(p)}</span>`).join("")}</div><h2>ចន្លោះម៉ោង</h2><div class="row">${S.periods.map(p=>`<span class="st">${esc(p)}</span>`).join("")}</div><h2>ទូទៅ</h2><p>ម៉ោង៖ <b>Asia/Phnom_Penh</b> · ជួរតម្លៃ Setpoint៖ <b>0–10</b></p><p class="dim">ចន្លោះម៉ោងខាងលើជារបស់ Setpoint បច្ចុប្បន្ន។ អាចប្តូរបានពេលបង្កើតទម្រង់ថ្មី (អតិបរមា ៨ ចន្លោះ)។ បញ្ជីរោងចក្រកំណត់ក្នុង Backend (PLANT_LIST)។</p></div>`}};
 const SO={Draft:0,Submitted:1,Reviewed:2,Approved:3,Rejected:4};let sk="date",sd=-1;
 function formsTbl(l,o){o=o||{};const cl=!!o.click,srt=!!o.sort,
  th=(k,t,c)=>srt?`<th class="${c||""}" data-sort="${k}" tabindex="0" aria-sort="${sk===k?(sd>0?"ascending":"descending"):"none"}">${t}<span class="ar" aria-hidden="true">${sk===k?(sd>0?"▲":"▼"):"↕"}</span></th>`:`<th class="${c||""}">${t}</th>`;
  return `<div class="tw${o.sc?" sc":""}"><table class="ft2"><thead><tr>${th("no","លេខ")}${th("date","កាលបរិច្ឆេទ")}${th("win","រយៈពេលវិភាគ","hm")}${th("by","អ្នកបង្កើត","hm")}${th("st","ស្ថានភាព")}${cl?'<th class="cv"><span class="sr"></span></th>':""}</tr></thead><tbody>${l.map(f=>{const op=cl&&open===f.no;return `<tr class="${cl?"cl":""}${op?" opn":""}" ${cl?`data-d="${esc(f.no)}" tabindex="0" aria-expanded="${op}"`:""}><td><b>${esc(f.no)}</b><small class="mo">${esc(f.window)}${f.by?" · "+esc(f.by):""}</small></td><td>${fd(f.date)}</td><td class="hm">${esc(f.window)||"-"}</td><td class="hm">${esc(f.by)}</td><td>${stc(f.status)}</td>${cl?`<td class="cv" aria-hidden="true">${op?"▴":"▾"}</td>`:""}</tr>${op?`<tr class="dr"><td class="det" colspan="6">${detail(f)}</td></tr>`:""}`}).join("")}</tbody></table></div>`}
 function detail(f){const sg=["Prepared","Reviewed","Approved"].map(k=>f.sig[k]?`${k}: <b>${esc(f.sig[k].name)}</b> <small class="dim">${esc(f.sig[k].pos)} · ${fd(f.sig[k].at)}</small>`:"").filter(Boolean).join("<br>");
- return `<div class="meta"><span><small>រយៈពេលវិភាគ</small><b>${esc(f.window)||"-"}</b></span><span><small>អ្នកបង្កើត</small><b>${esc(f.by)||"-"}</b></span><span><small>កាលបរិច្ឆេទ</small><b>${fd(f.date)}</b></span></div>${tbl(["ស្ថានីយ","Old avg","New avg","Gap",...S.periods],S.plants.map(p=>{const v=f.vals[p];if(!v||!v.n||!v.o)return`<tr><td>${esc(p)}</td><td colspan="${3+S.periods.length}" class="dim">-</td></tr>`;const g=avg(v.n)-avg(v.o);return`<tr><td><b>${esc(p)}</b></td><td>${f2(avg(v.o))}</td><td>${f2(avg(v.n))}</td><td class="${g>.004?"up":g<-.004?"dn":""}">${gp(g)}</td>${v.n.map(x=>`<td>${f2(x)}</td>`).join("")}</tr>`}))}
+ const P=f.periods||S.periods,OP=f.oldPeriods||P,diff=P.join("|")!==OP.join("|");
+ return `<div class="meta"><span><small>រយៈពេលវិភាគ</small><b>${esc(f.window)||"-"}</b></span><span><small>អ្នកបង្កើត</small><b>${esc(f.by)||"-"}</b></span><span><small>កាលបរិច្ឆេទ</small><b>${fd(f.date)}</b></span></div>${diff?`<p class="dim">⏱ ចន្លោះម៉ោងបានប្តូរពី៖ ${OP.map(esc).join(" · ")}</p>`:""}${tbl(["ស្ថានីយ","Old avg","New avg","Gap",...P.map(esc)],S.plants.map(p=>{const v=f.vals[p];if(!v||!v.n||!v.o)return`<tr><td>${esc(p)}</td><td colspan="${3+P.length}" class="dim">-</td></tr>`;const g=avg(v.n)-avg(v.o);return`<tr><td><b>${esc(p)}</b></td><td>${f2(avg(v.o))}</td><td>${f2(avg(v.n))}</td><td class="${g>.004?"up":g<-.004?"dn":""}">${gp(g)}</td>${v.n.map((x,i)=>{const j=OP.indexOf(P[i]);return`<td>${f2(x)}<small class="ov0">${j>=0&&v.o[j]!=null?f2(v.o[j]):"-"}</small></td>`}).join("")}</tr>`}))}<small class="dim">លេខតូចខាងក្រោម = តម្លៃចាស់ក្នុងចន្លោះម៉ោងដូចគ្នា (- = ម៉ោងថ្មី)</small>
  <p>${sg}</p>${f.rec?`<p>អនុសាសន៍៖ ${esc(f.rec)}</p>`:""}${S.role==="Admin"||f.mine||f.status==="Approved"?`<button class="btn ghost" data-pdf="${esc(f.no)}">⬇ PDF</button>`:""}${S.role==="Admin"&&!/^IMP-/.test(f.no)?`<button class="btn bad" data-del="${esc(f.no)}" style="margin-left:8px">🗑 លុប</button>`:""}`}
 const trISO=ms=>new Date(ms).toLocaleDateString("en-CA",{timeZone:"Asia/Phnom_Penh"});
 function trAll(){return appr().map(f=>{let a=[];(tp<0?S.plants:[S.plants[tp]]).forEach(p=>{const v=f.vals[p];if(v&&v.n)a=a.concat(tm==="Avg"?[avg(v.n)]:v.n)});return a.length&&f.date?{t:f.date,no:f.no,v:tm==="Max"?Math.max(...a):tm==="Min"?Math.min(...a):avg(a)}:null}).filter(Boolean)}
@@ -391,8 +398,8 @@ function dashTrend(an){const el=$("#dch");if(!el)return;const L=appr().slice(-12
 document.addEventListener("change",e=>{if(e.target.id==="dtm"){dtm=e.target.value;dashTrend(true)}});
 const CPC=["#2F7DD1","#087E8B","#5B5BD6","#9B59D0","#E8920F","#16A34A","#E5484D"];
 function cpRows(){const L=appr();return S.plants.map((p,i)=>{const c=S.current[p];if(!c)return null;
- let old=null;for(let k=L.length-1;k>=0;k--){const v=L[k].vals[p];if(v&&v.n&&v.o){old=v.o;break}}
- const sp=L.map(f=>f.vals[p]&&f.vals[p].n?avg(f.vals[p].n):null).filter(x=>x!==null).slice(-6),a=avg(c.v),oa=old?avg(old):null;
+ let old=null,oa=null;for(let k=L.length-1;k>=0;k--){const v=L[k].vals[p];if(v&&v.n&&v.o){const OP=L[k].oldPeriods||L[k].periods||S.periods;old=S.periods.map(pe=>{const j=OP.indexOf(pe);return j>=0&&v.o[j]!=null?v.o[j]:null});oa=avg(v.o);break}}
+ const sp=L.map(f=>f.vals[p]&&f.vals[p].n?avg(f.vals[p].n):null).filter(x=>x!==null).slice(-6),a=avg(c.v);
  return{p,col:CPC[i%CPC.length],v:c.v,old,a,oa,gap:oa==null?null:a-oa,t:c.t,sp}}).filter(Boolean)}
 function cpSpark(r,n){if(r.sp.length<2)return'<span class="dim">-</span>';const W=84,H=28,mn=Math.min(...r.sp),mx=Math.max(...r.sp),x=i=>3+i*(W-6)/(r.sp.length-1),y=v=>mx===mn?H/2:H-4-(v-mn)/(mx-mn)*(H-8),pt=r.sp.map((s,i)=>x(i)+","+y(s)).join(" "),li=r.sp.length-1,d=(n||0)*90;
  return`<svg class="cp-sp" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="color:${r.col}" role="img" aria-label="Trend ${esc(r.p)}"><polygon class="cp-ar" points="${x(0)},${H-2} ${pt} ${x(li)},${H-2}" fill="currentColor" style="animation-delay:${d+500}ms"/><polyline class="cp-ln" pathLength="1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${pt}" style="animation-delay:${d}ms"/><circle class="cp-pl" cx="${x(li)}" cy="${y(r.sp[li])}" r="3" fill="currentColor" style="animation-delay:${d+900}ms"/><circle class="cp-pu" cx="${x(li)}" cy="${y(r.sp[li])}" r="3" fill="currentColor" style="animation-delay:${d+1100}ms"/></svg>`}
@@ -401,16 +408,16 @@ function cpFiltered(){const q=cpq.toLowerCase().trim();return cpRows().filter(r=
 function cpTable(){const R=cpFiltered(),all=cpRows();
  if(!R.length)return'<p class="dim center" style="padding:24px">គ្មានរោងចក្រត្រូវនឹងតម្រង</p>';
  const up=R.filter(r=>r.gap!=null&&r.gap>.004).length,rest=R.length-up,ta=avg(R.map(r=>r.a));
- return`<div class="tw"><table class="cpt"><thead><tr><th>រោងចក្រ</th>${S.periods.map(x=>`<th class="c">${esc(x).replace("-"," - ")}</th>`).join("")}<th class="c cp-av">មធ្យម (Avg)</th><th class="c">ទិន្នាការ (Sparkline)</th><th class="c">កាលបរិច្ឆេទ</th></tr></thead><tbody>${R.map((r,ri)=>`<tr><td><span class="cp-dot" style="background:${r.col}"></span><b>${esc(r.p)}</b></td>${r.v.map((x,k)=>{const g=r.old?x-r.old[k]:null;return`<td class="c"><b class="cp-m">${f2(x)}</b><small class="cp-s">${r.old?"ចាស់ "+f2(r.old[k])+' <span class="'+cpD(g)+'">('+gp(g)+")</span>":"-"}</small></td>`}).join("")}<td class="c cp-av"><b class="cp-m cp-blue">${f2(r.a)}</b><small class="cp-s ${cpD(r.gap)}">${r.gap==null?"-":(r.gap>.004?"▲ ":r.gap<-.004?"▼ ":"● ")+gp(r.gap)+" bar"}</small></td><td class="c">${cpSpark(r,ri)}</td><td class="c dim">${fd(r.t)}</td></tr>`).join("")}</tbody></table></div>
+ return`<div class="tw"><table class="cpt"><thead><tr><th>រោងចក្រ</th>${S.periods.map(x=>`<th class="c">${esc(x).replace("-"," - ")}</th>`).join("")}<th class="c cp-av">មធ្យម (Avg)</th><th class="c">ទិន្នាការ (Sparkline)</th><th class="c">កាលបរិច្ឆេទ</th></tr></thead><tbody>${R.map((r,ri)=>`<tr><td><span class="cp-dot" style="background:${r.col}"></span><b>${esc(r.p)}</b></td>${r.v.map((x,k)=>{const o=r.old?r.old[k]:null,g=o!=null?x-o:null;return`<td class="c"><b class="cp-m">${f2(x)}</b><small class="cp-s">${o!=null?"ចាស់ "+f2(o)+' <span class="'+cpD(g)+'">('+gp(g)+")</span>":"-"}</small></td>`}).join("")}<td class="c cp-av"><b class="cp-m cp-blue">${f2(r.a)}</b><small class="cp-s ${cpD(r.gap)}">${r.gap==null?"-":(r.gap>.004?"▲ ":r.gap<-.004?"▼ ":"● ")+gp(r.gap)+" bar"}</small></td><td class="c">${cpSpark(r,ri)}</td><td class="c dim">${fd(r.t)}</td></tr>`).join("")}</tbody></table></div>
  <div class="cp-ft"><span>បង្ហាញ <b>${R.length}</b> រោងចក្រ · សម្ពាធមធ្យមសរុបនេះ <b class="cp-blue">${f2(ta)} bar</b></span><span><span class="cp-d">●</span> ថយចុះ/ថេរ (${rest}) <span class="cp-u">●</span> កើនឡើង (${up})</span></div>`}
 function cpText(){return cpFiltered().map(r=>[r.p,...r.v.map(f2),"avg "+f2(r.a),fd(r.t)].join("\t")).join("\n")}
 function cpCsv(){const q=s=>'"'+String(s).replace(/"/g,'""')+'"',h=["Plant",...S.periods.map(x=>"New "+x),"New Avg",...S.periods.map(x=>"Old "+x),"Old Avg","Gap","Updated"];
- return"\uFEFF"+[h,...cpFiltered().map(r=>[r.p,...r.v.map(f2),f2(r.a),...(r.old?r.old.map(f2):S.periods.map(()=>"")),r.oa==null?"":f2(r.oa),r.gap==null?"":gp(r.gap),fd(r.t)])].map(r=>r.map(q).join(",")).join("\r\n")}
+ return"\uFEFF"+[h,...cpFiltered().map(r=>[r.p,...r.v.map(f2),f2(r.a),...(r.old?r.old.map(x=>x==null?"":f2(x)):S.periods.map(()=>"")),r.oa==null?"":f2(r.oa),r.gap==null?"":gp(r.gap),fd(r.t)])].map(r=>r.map(q).join(",")).join("\r\n")}
 function cpPdf(){const R=cpFiltered();if(!R.length){toast("គ្មានទិន្នន័យសម្រាប់ Export",1);return}
  const iso=new Date().toISOString().slice(0,10),ta=avg(R.map(r=>r.a)),gc=g=>g==null?"#666":g>.004?"#B26A00":g<-.004?"#0A7A66":"#666";
  const up=R.filter(r=>r.gap!=null&&r.gap>.004).length,dates=S.plants.map(p=>S.current[p]&&S.current[p].t).filter(Boolean),
-  flt=(cps==="up"?"កើនឡើង":cps==="down"?"ថយចុះ":"ទាំងអស់")+(cpq.trim()?' · "'+esc(cpq.trim())+'"':"");
- const rows=R.map(r=>`<tr><td class="p"><i style="background:${r.col}"></i>${esc(r.p)}</td>${r.v.map((x,k)=>{const g=r.old?x-r.old[k]:null;return`<td><b>${f2(x)}</b><small>${r.old?"ចាស់ "+f2(r.old[k])+' <span style="color:'+gc(g)+'">('+gp(g)+")</span>":"-"}</small></td>`}).join("")}<td class="av"><b>${f2(r.a)}</b><small style="color:${gc(r.gap)}">${r.gap==null?"-":(r.gap>.004?"▲ ":r.gap<-.004?"▼ ":"● ")+gp(r.gap)+" bar"}</small></td><td>${fd(r.t)}</td></tr>`).join("");
+  flt=(cps==="up"?"កើនឡើង":cps==="dn"?"ថយចុះ":"ទាំងអស់")+(cpq.trim()?' · "'+esc(cpq.trim())+'"':"");
+ const rows=R.map(r=>`<tr><td class="p"><i style="background:${r.col}"></i>${esc(r.p)}</td>${r.v.map((x,k)=>{const o=r.old?r.old[k]:null,g=o!=null?x-o:null;return`<td><b>${f2(x)}</b><small>${o!=null?"ចាស់ "+f2(o)+' <span style="color:'+gc(g)+'">('+gp(g)+")</span>":"-"}</small></td>`}).join("")}<td class="av"><b>${f2(r.a)}</b><small style="color:${gc(r.gap)}">${r.gap==null?"-":(r.gap>.004?"▲ ":r.gap<-.004?"▼ ":"● ")+gp(r.gap)+" bar"}</small></td><td>${fd(r.t)}</td></tr>`).join("");
  const html=`<!doctype html><html lang="km"><head><meta charset="utf-8"><title>SetPoint_Current_${iso}</title><style>
 @page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}
 body{margin:0;font-family:"Kantumruy Pro","Noto Sans Khmer",Inter,system-ui,sans-serif;color:#183247;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -451,7 +458,16 @@ function flist(){const q=fq.toLowerCase().trim(),cnt={};S.forms.forEach(f=>cnt[f
 let cur="1",pg=0,pgKey="";
 /* ===== New form (Admin only: Staff_List Supervisor) ===== */
 let N=null;
-function saveDraft(){try{localStorage.setItem("sp_draft2",JSON.stringify({vals:N.vals,win:N.winManual?N.win:"",winManual:!!N.winManual,rec:N.rec}))}catch(e){}}
+function saveDraft(){try{localStorage.setItem("sp_draft2",JSON.stringify({periods:N.periods,vals:N.vals,win:N.winManual?N.win:"",winManual:!!N.winManual,rec:N.rec}))}catch(e){}}
+/* ===== Time periods (per form). Same rule as Api.gs periodsValid_: contiguous 00:00 → 23:59, 1..8 periods ===== */
+const MAXP=8;
+const toMin=t=>{const m=/^(\d{2}):(\d{2})$/.exec(t);return m&&+m[1]<24&&+m[2]<60?+m[1]*60+ +m[2]:NaN},hm=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+const pA=pe=>toMin(pe.split("-")[0]),pB=pe=>toMin(pe.split("-")[1]),mkP=(a,b)=>hm(a)+"-"+hm(b);
+function validP(P){if(!Array.isArray(P)||!P.length||P.length>MAXP)return false;let x=0;for(const pe of P){const a=pA(pe),b=pB(pe);if(a!==x||!(b>=a)||b>1439)return false;x=b+1}return x===1440}
+const atTime=(P,t)=>Math.max(0,P.findIndex(pe=>t>=pA(pe)&&t<=pB(pe)));
+const oldAt=(q,pe)=>S.old[q][atTime(S.periods,pA(pe))];                 /* old value in force when this period starts */
+const oldSame=(q,pe)=>{const j=S.periods.indexOf(pe);return j>=0?S.old[q][j]:null};   /* same label only, like the PDF */
+const perChanged=()=>N.periods.join("|")!==S.periods.join("|");
 /* Analysis window = last Setpoint change date (SetPoint_Current Updated At, same as the \"កែចុងក្រោយ\" column) -> today (auto; a manually typed window is kept) */
 function autoWin(dt){const dm=s=>s.split("-").reverse().join("/"),up=Object.values(S.updated||{}).filter(Boolean).sort().pop();let st="";
  if(up)st=dm(up);else{const ap=(S.forms||[]).filter(f=>f.status==="Approved"&&f.date).map(f=>f.date);if(ap.length)st=fd(Math.max(...ap))}
@@ -459,35 +475,69 @@ function autoWin(dt){const dm=s=>s.split("-").reverse().join("/"),up=Object.valu
 const isoDmy=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"")?s.split("-").reverse().join("/"):"";
 function fmt2(v){const t=String(v==null?"":v).trim().replace(",",".");if(t==="")return"";const n=Number(t);return isFinite(n)?f2(n):""}   /* 2 → 2.00 · 0.5 → 0.50 · 1.234 → 1.23 */
 function initNew(){let d=null;try{d=JSON.parse(localStorage.getItem("sp_draft2")||"null");localStorage.removeItem("sp_draft")}catch(e){}   /* old "sp_draft" held pre-filled old values: dropped */
- const vals={};S.plants.forEach(q=>{vals[q]=(d&&d.vals&&d.vals[q]&&d.vals[q].length===5?d.vals[q]:["","","","",""]).map(x=>x==null?"":String(x))});   /* empty boxes by default */
+ const P=(d&&validP(d.periods)?d.periods:S.periods).slice();
+ const vals={};S.plants.forEach(q=>{vals[q]=(d&&d.vals&&d.vals[q]&&d.vals[q].length===P.length?d.vals[q]:P.map(()=>"")).map(x=>x==null?"":String(x))});   /* empty boxes by default */
  const man=!!(d&&d.winManual&&d.win);
- N={vals,date:S.today,win:man?d.win:autoWin(S.today),winManual:man,rec:(d&&d.rec)||"",grp:!!S.groupOn}}
+ N={periods:P,vals,date:S.today,win:man?d.win:autoWin(S.today),winManual:man,rec:(d&&d.rec)||"",grp:!!S.groupOn}}
+const oldCell=(q,pe)=>{const s=oldSame(q,pe);return s!=null?f2(s):"≈"+f2(oldAt(q,pe))};
+function perCard(){const P=N.periods,n=P.length;
+ return `<div class="card"><div class="hd"><div><h2>ចន្លោះម៉ោង (${n}/${MAXP})</h2><small class="dim">ប្រើរួមសម្រាប់រោងចក្រទាំងអស់ក្នុងទម្រង់នេះ · ត្រូវបន្តគ្នា 00:00 → 23:59</small></div></div>
+ <div class="per">${P.map((pe,i)=>{const t=pe.split("-"),box=(side,v,off,lb)=>`<input type="text" inputmode="numeric" autocomplete="off" maxlength="5" data-pe="${i}" data-side="${side}" value="${v}" aria-label="${lb} ចន្លោះទី ${i+1}"${off?" disabled":""}>`;
+  return `<div class="pr"><b>${i+1}</b>${box("a",t[0],i===0,"ម៉ោងចាប់ផ្ដើម")}<span>–</span>${box("b",t[1],i===n-1,"ម៉ោងបញ្ចប់")}<button type="button" class="ib" data-psplit="${i}" title="បំបែកជាពីរ" aria-label="បំបែកចន្លោះទី ${i+1}"${n>=MAXP?" disabled":""}>✂</button><button type="button" class="ib" data-pdel="${i}" title="លុប (បញ្ចូលទៅចន្លោះជាប់គ្នា)" aria-label="លុបចន្លោះទី ${i+1}"${n<2?" disabled":""}>✕</button></div>`}).join("")}</div>
+ <div class="row" style="margin:0"><button type="button" class="btn ghost" data-padd${n>=MAXP?" disabled":""}>＋ បន្ថែមពេល</button><button type="button" class="btn ghost" data-pcur>↺ ម៉ោងបច្ចុប្បន្ន</button><span class="bchg" id="pchg"${perChanged()?"":" hidden"}>ម៉ោងបានកែ</span></div></div>`}
 V.new=function(){if(!S.old||!Object.keys(S.old).length)return `<div class="card center">មិនមានទិន្នន័យ Setpoint បច្ចុប្បន្នទេ</div>`;if(!N)initNew();if(!N.winManual)N.win=autoWin(N.date);
  const w=S.forms.filter(f=>f.status==="Submitted"||f.status==="Reviewed");
  return `${w.length?`<div class="card" style="border-color:var(--warn)">⚠ មាន ${w.length} ទម្រង់កំពុងរង់ចាំដំណើរការ (${w.slice(0,3).map(f=>esc(f.no)).join(", ")}) · ពិនិត្យមុនបង្កើតថ្មី</div>`:""}
  <div class="card"><h2>ព័ត៌មានទម្រង់</h2><div class="row"><label>កាលបរិច្ឆេទ<br><span style="position:relative;display:inline-block"><input type="text" id="ndt" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="dd/mm/yyyy" value="${esc(isoDmy(N.date))}" style="width:160px;padding-right:38px"><button type="button" class="ib" id="ncal" title="ប្រតិទិន" style="position:absolute;right:2px;top:2px;bottom:2px;padding:0 8px;border:0">📅</button><input type="date" id="nd" value="${esc(N.date)}" tabindex="-1" aria-hidden="true" style="position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;padding:0;border:0"></span></label><label style="flex:1;min-width:220px">រយៈពេលវិភាគ<br><input type="text" id="nw2" maxlength="60" value="${esc(N.win)}" style="width:100%"></label></div><label>អនុសាសន៍<br><textarea id="nr" maxlength="500" rows="2" style="width:100%">${esc(N.rec)}</textarea></label></div>
- ${S.plants.map(q=>`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">${esc(q)}</h2><span class="bchg" id="bc-${esc(q)}" hidden>បានកែ</span></div><div class="g5">${S.periods.map((pe,i)=>{const t=pe.split("-");return `<div class="pc"><div class="pe">${esc(t[0])}<br>${esc(t[1]||"")}</div><input inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="${esc(q)} ${esc(pe)}" data-n="${esc(q)}" data-i="${i}" value="${esc(N.vals[q][i])}"><div class="ol" title="ចាស់ · old">${f2(S.old[q][i])}</div><div class="dl" id="dl-${esc(q)}-${i}">-</div></div>`}).join("")}</div><div class="ft"><span>ថ្មី <b id="av-${esc(q)}">-</b></span><span>ចាស់ <b>${f2(avg(S.old[q]))}</b></span><span>Gap <b id="gp-${esc(q)}">-</b></span></div><div class="row" style="margin:10px 0 0"><button class="btn ghost" data-reset="${esc(q)}">ដូចចាស់</button><button class="btn ghost" data-clear="${esc(q)}">សម្អាត</button></div></div>`).join("")}
+ ${perCard()}
+ ${S.plants.map(q=>`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">${esc(q)}</h2><span class="bchg" id="bc-${esc(q)}" hidden>បានកែ</span></div><div class="g5">${N.periods.map((pe,i)=>{const t=pe.split("-");return `<div class="pc"><div class="pe" data-pl="${i}">${esc(t[0])}<br>${esc(t[1]||"")}</div><input inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="${esc(q)} ${esc(pe)}" data-n="${esc(q)}" data-i="${i}" value="${esc(N.vals[q][i])}"><div class="ol" id="ol-${esc(q)}-${i}" title="ចាស់ · old (≈ = តម្លៃចាស់ត្រង់ម៉ោងចាប់ផ្ដើម)">${oldCell(q,pe)}</div><div class="dl" id="dl-${esc(q)}-${i}">-</div></div>`}).join("")}</div><div class="ft"><span>ថ្មី <b id="av-${esc(q)}">-</b></span><span>ចាស់ <b>${f2(avg(S.old[q]))}</b></span><span>Gap <b id="gp-${esc(q)}">-</b></span></div><div class="row" style="margin:10px 0 0"><button class="btn ghost" data-reset="${esc(q)}">ដូចចាស់</button><button class="btn ghost" data-clear="${esc(q)}">សម្អាត</button></div></div>`).join("")}
  <div class="card"><div class="row" style="margin:0">${S.role==="Admin"&&S.groupOn?`<label><input type="checkbox" id="ng" ${N.grp?"checked":""}> ផ្ញើ PDF (ព្រាង) ទៅ Group ដើម្បីឱ្យក្រុមរោងចក្រអនុវត្ត</label>`:""}${S.emergency?`<button class="btn bad" data-emg style="margin-left:auto" title="Admin បង្កើត និងអនុម័តដោយខ្លួនឯង — មិនឆ្លង Prepared by / Reviewed by">⚡ បង្កើត + អនុម័តបន្ទាន់</button>`:""}<button class="btn" data-sub${S.emergency?"":' style="margin-left:auto"'}>បញ្ជូនសំណើ</button></div></div>`};
+/* ---- edit periods ---- */
+function splitPer(i){const P=N.periods,a=pA(P[i]),b=pB(P[i]);if(P.length>=MAXP)return toast("អតិបរមា "+MAXP+" ចន្លោះ",1);if(b<=a)return toast("ចន្លោះនេះខ្លីពេក មិនអាចបំបែកបាន",1);
+ let m=Math.round((a+b+1)/120)*60;if(m<=a||m>b)m=Math.floor((a+b+1)/2);
+ P.splice(i,1,mkP(a,m-1),mkP(m,b));S.plants.forEach(q=>N.vals[q].splice(i+1,0,N.vals[q][i]));saveDraft();render()}
+function delPer(i){const P=N.periods;if(P.length<2)return;const k=i?i-1:0;
+ P.splice(k,2,mkP(pA(P[k]),pB(P[k+1])));S.plants.forEach(q=>N.vals[q].splice(i,1));saveDraft();render()}
+function curPer(){const P=N.periods;S.plants.forEach(q=>{N.vals[q]=S.periods.map(pe=>N.vals[q][atTime(P,pA(pe))])});N.periods=S.periods.slice();saveDraft();render()}
+/* a new start/end time moves the shared boundary with the neighbouring period; no re-render, so focus and clicks are kept */
+function setTime(el){const i=+el.dataset.pe,side=el.dataset.side,P=N.periods,a=pA(P[i]),b=pB(P[i]),v=el.value.replace(/\D/g,""),t=toMin(v.length===4?v.slice(0,2)+":"+v.slice(2):v.length===3?"0"+v[0]+":"+v.slice(1):v.length&&v.length<3?v.padStart(2,"0")+":"+(side==="a"?"00":"59"):"");
+ const lo=side==="a"?pA(P[i-1])+1:a,hi=side==="a"?b:pB(P[i+1])-1;
+ if(!(t>=lo&&t<=hi)){el.value=hm(side==="a"?a:b);return toast("ម៉ោងត្រូវនៅចន្លោះ "+hm(lo)+" – "+hm(hi),1)}
+ if(side==="a"){P[i-1]=mkP(pA(P[i-1]),t-1);P[i]=mkP(t,b)}else{P[i]=mkP(a,t);P[i+1]=mkP(t+1,pB(P[i+1]))}
+ paintPer();saveDraft()}
+function paintPer(){const P=N.periods;
+ document.querySelectorAll("[data-pe]").forEach(e=>{e.value=P[+e.dataset.pe].split("-")[e.dataset.side==="a"?0:1]});
+ document.querySelectorAll("[data-pl]").forEach(e=>{e.innerHTML=P[+e.dataset.pl].split("-").map(esc).join("<br>")});
+ S.plants.forEach(q=>{P.forEach((pe,i)=>{const o=$("#ol-"+q+"-"+i);if(o)o.textContent=oldCell(q,pe);const x=document.querySelector('[data-n="'+q+'"][data-i="'+i+'"]');if(x)x.setAttribute("aria-label",q+" "+pe)});syncNew(q,1)});
+ const c=$("#pchg");if(c)c.hidden=!perChanged()}
+document.addEventListener("change",e=>{if(N&&e.target.dataset.pe!==undefined)setTime(e.target)});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.pe!==undefined){e.preventDefault();e.target.blur()}});
 const arrow=d=>Math.abs(d)<.005?"-":(d>0?"+":"")+f2(d)+(d>0?" ▲":" ▼"),sgn=d=>d>.004?"up":d<-.004?"dn":"";
-function syncNew(q,skip){if(!N||!N.vals[q])return;const o=S.old[q],raw=N.vals[q],nums=raw.map(x=>String(x).trim()===""?NaN:Number(String(x).replace(",",".")));
+function syncNew(q,skip){if(!N||!N.vals[q])return;const raw=N.vals[q],nums=raw.map(x=>String(x).trim()===""?NaN:Number(String(x).replace(",",".")));
  if(!skip)document.querySelectorAll('[data-n="'+q+'"]').forEach((el,i)=>el.value=raw[i]);
- let any=false;document.querySelectorAll('[data-n="'+q+'"]').forEach((el,i)=>{const n=nums[i],ok=isFinite(n),d=ok?n-o[i]:0,c=ok&&Math.abs(d)>=.005;if(c)any=true;
+ let any=false;document.querySelectorAll('[data-n="'+q+'"]').forEach((el,i)=>{const pe=N.periods[i],n=nums[i],ok=isFinite(n),o=oldSame(q,pe),d=ok?n-oldAt(q,pe):0,c=ok&&(o==null||Math.abs(d)>=.005);if(c)any=true;
   el.classList.toggle("chg",c);el.classList.toggle("bd",ok&&(n<0||n>10));const dl=$("#dl-"+q+"-"+i);if(dl){dl.textContent=ok?arrow(d):"-";dl.className="dl "+(ok?sgn(d):"")}});
- const all=nums.every(isFinite),g=all?avg(nums)-avg(o):0,a=$("#av-"+q),b=$("#gp-"+q),bc=$("#bc-"+q);
+ const all=nums.every(isFinite),g=all?avg(nums)-avg(S.old[q]):0,a=$("#av-"+q),b=$("#gp-"+q),bc=$("#bc-"+q);
  if(a)a.textContent=all?f2(avg(nums)):"-";if(b){b.textContent=all?arrow(g):"-";b.className=all?sgn(g):""}if(bc)bc.hidden=!any;saveDraft()}
 function newClick(b){const d=b.dataset;
- if(d.reset){N.vals[d.reset]=S.old[d.reset].map(f2);syncNew(d.reset);return true}
- if(d.clear){N.vals[d.clear]=["","","","",""];syncNew(d.clear);return true}
+ if(d.reset){N.vals[d.reset]=N.periods.map(pe=>f2(oldAt(d.reset,pe)));syncNew(d.reset);return true}
+ if(d.clear){N.vals[d.clear]=N.periods.map(()=>"");syncNew(d.clear);return true}
+ if(d.psplit!==undefined){splitPer(+d.psplit);return true}
+ if(d.pdel!==undefined){delPer(+d.pdel);return true}
+ if(d.padd!==undefined){const len=N.periods.map(pe=>pB(pe)-pA(pe));splitPer(len.indexOf(Math.max(...len)));return true}
+ if(d.pcur!==undefined){curPer();return true}
  if(d.sub!==undefined){submitNew(b);return true}if(d.emg!==undefined){submitNew(b,true);return true}return false}
-async function submitNew(b,emg){const bad=[],nv={};let ch=0;
- S.plants.forEach(q=>{const v=N.vals[q].map(x=>String(x).trim()===""?NaN:Number(String(x).replace(",",".")));if(v.length!==5||v.some(x=>!isFinite(x)||x<0||x>10))bad.push(q);else{nv[q]=v.map(x=>Math.round(x*100)/100);if(nv[q].some((x,i)=>Math.abs(x-S.old[q][i])>1e-9))ch++}});
+async function submitNew(b,emg){const bad=[],nv={},P=N.periods.slice(),pc=perChanged();let ch=0;
+ if(!validP(P))return toast("ចន្លោះម៉ោងមិនត្រឹមត្រូវ (ត្រូវបន្តគ្នា 00:00 → 23:59)",1);
+ S.plants.forEach(q=>{const v=N.vals[q].map(x=>String(x).trim()===""?NaN:Number(String(x).replace(",",".")));if(v.length!==P.length||v.some(x=>!isFinite(x)||x<0||x>10))bad.push(q);else{nv[q]=v.map(x=>Math.round(x*100)/100);if(nv[q].some((x,i)=>Math.abs(x-oldAt(q,P[i]))>1e-9))ch++}});
  if(bad.length)return toast("សូមបំពេញគ្រប់ប្រអប់ (0.00–10.00)៖ "+bad.join(", "),1);
  if(!/^\d{4}-\d{2}-\d{2}$/.test(N.date))return toast("កាលបរិច្ឆេទមិនត្រឹមត្រូវ",1);
  if(!N.win.trim())return toast("សូមបំពេញរយៈពេលវិភាគ",1);
- if(!ch)return toast("មិនមានការផ្លាស់ប្តូរពីតម្លៃចាស់ទេ",1);
- let reason="";if(emg){reason=prompt("⚡ អនុម័តបន្ទាន់ — Form នឹងត្រូវបានបង្កើត និងអនុម័តភ្លាមៗដោយអ្នក (គ្មាន Prepared by / Reviewed by) ហើយ Setpoint ថ្មីនឹងចូលជាធរមានភ្លាម។ ការនេះត្រូវបានកត់ត្រា ហើយអ្នកគ្រប់គ្រងផ្សេងទៀតនឹងទទួលដំណឹង។\n\nមូលហេតុបន្ទាន់ (មិនបំពេញក៏បាន)៖","");if(reason===null)return}else if(!b.dataset.sure){b.dataset.sure=1;const t=b.textContent;b.textContent="បញ្ជាក់? បញ្ជូន ("+ch+" រោងចក្រផ្លាស់ប្តូរ)";setTimeout(()=>{delete b.dataset.sure;b.textContent=t},5000);return}
+ if(!ch&&!pc)return toast("មិនមានការផ្លាស់ប្តូរពីតម្លៃចាស់ទេ",1);
+ const what=[pc?"ប្តូរម៉ោង · "+P.length+" ចន្លោះ":"",ch?ch+" រោងចក្រផ្លាស់ប្តូរ":""].filter(Boolean).join(" · ");
+ let reason="";if(emg){reason=prompt("⚡ អនុម័តបន្ទាន់ ("+what+") — Form នឹងត្រូវបានបង្កើត និងអនុម័តភ្លាមៗដោយអ្នក (គ្មាន Prepared by / Reviewed by) ហើយ Setpoint ថ្មីនឹងចូលជាធរមានភ្លាម។ ការនេះត្រូវបានកត់ត្រា ហើយអ្នកគ្រប់គ្រងផ្សេងទៀតនឹងទទួលដំណឹង។\n\nមូលហេតុបន្ទាន់ (មិនបំពេញក៏បាន)៖","");if(reason===null)return}else if(!b.dataset.sure){b.dataset.sure=1;const t=b.textContent;b.textContent="បញ្ជាក់? បញ្ជូន ("+what+")";setTimeout(()=>{delete b.dataset.sure;b.textContent=t},5000);return}
  document.querySelectorAll("[data-sub],[data-emg]").forEach(x=>x.disabled=true);const t0=b.textContent;b.textContent="កំពុងបញ្ជូន... (អាចចំណាយពេលបន្តិច)";
- try{const r=await api(emg?"aEmergency":"aCreate",{date:N.date,window:N.win.trim(),recommend:N.rec.trim(),newVals:nv,reason:reason},{sendGroup:!!(N.grp&&S.role==="Admin")},150000);
+ try{const r=await api(emg?"aEmergency":"aCreate",{date:N.date,window:N.win.trim(),recommend:N.rec.trim(),periods:P,newVals:nv,reason:reason},{sendGroup:!!(N.grp&&S.role==="Admin")},150000);
   try{localStorage.removeItem("sp_draft2")}catch(e){}N=null;open=r.formNo;
   toast(emg?"⚡ អនុម័តបន្ទាន់រួចរាល់ "+r.formNo+(r.warn?" · ប៉ុន្តែ PDF/ជូនដំណឹងមានបញ្ហា៖ "+r.warn:""):"បានបញ្ជូន "+r.formNo+(r.sent?" · ផ្ញើ PDF ទៅ Group រួច":"")+(r.warn?" · ផ្ញើ Group បរាជ័យ៖ "+r.warn:""),!!r.warn);
   await load(1);location.hash="#5"}
@@ -627,7 +677,7 @@ document.addEventListener("change",e=>{const t=e.target;
  if(t.id==="pdpl"){PD.pl=t.value;render()}
  else if(t.id==="pdf"||t.id==="pdt"){PD.r="custom";PD.f=$("#pdf").value;PD.t=$("#pdt").value;render()}});
 async function load(quiet){try{S=await api("aInit");if(Array.isArray(S.menus)&&S.menus.indexOf("3.1")<0)S.menus.push("3.1");try{localStorage.setItem("sp_role",S.role+"|"+SESSION.slice(-12))}catch(e){}$("#who").textContent=S.user.name;$("#who").title=S.user.name;$("#whr").textContent=[S.user.role||S.role,S.owner?"Owner":""].filter(Boolean).join(" · ");$("#av").textContent=initials(S.user.name);document.querySelector(".pill").textContent=S.role==="Admin"?"ADMIN":"VIEWER";$("#nw").style.display=S.role==="Admin"?"":"none";render()}catch(e){if(!quiet||!S)$("#v").innerHTML=`<div class="card center"><p>${esc(e.message)}</p><button class="btn" id="retry">សាកម្តងទៀត</button> <a class="btn ghost" style="text-decoration:none;display:inline-block" href="index.html">ត្រឡប់ទៅ Hub</a></div>`,$("#retry").onclick=()=>load();else toast(e.message,1)}}
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-act],[data-d],[data-pdf],[data-reset],[data-clear],[data-sub],[data-emg]");if(!b)return;if(newClick(b))return;
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act],[data-d],[data-pdf],[data-reset],[data-clear],[data-sub],[data-emg],[data-psplit],[data-pdel],[data-padd],[data-pcur]");if(!b)return;if(newClick(b))return;
  if(b.dataset.pdf){b.disabled=true;try{const r=await api("wPdf",null,{formNo:b.dataset.pdf}),a=document.createElement("a");a.href="data:application/pdf;base64,"+r.b64;a.download=r.name;document.body.appendChild(a);a.click();a.remove()}catch(x){toast(x.message,1)}b.disabled=false;return}
  if(b.dataset.d){open=open===b.dataset.d?null:b.dataset.d;render();return}
  let reason="";if(b.dataset.act==="em"){reason=prompt("⚡ អនុម័តបន្ទាន់ "+b.dataset.no+" — Form នឹងត្រូវអនុម័តភ្លាមៗ ដោយមិនឆ្លងការត្រួតពិនិត្យ (ហត្ថលេខា Prepared/Reviewed ដែលមានស្រាប់នៅដដែល) ហើយ Setpoint ថ្មីនឹងចូលជាធរមានភ្លាម។ ការនេះត្រូវបានកត់ត្រា ហើយអ្នកគ្រប់គ្រងផ្សេងទៀតនឹងទទួលដំណឹង។\n\nមូលហេតុបន្ទាន់ (មិនបំពេញក៏បាន)៖","");if(reason===null)return}else if(!b.dataset.sure){b.dataset.sure=1;const t=b.textContent;b.textContent="បញ្ជាក់? "+t;setTimeout(()=>{delete b.dataset.sure;b.textContent=t},4000);return}
