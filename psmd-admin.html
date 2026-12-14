@@ -511,6 +511,8 @@ function pdSeries(R,pl){pl=pl===undefined?PD.pl:pl;const P=PD.d.plants,col=(i,k)
 async function pdFetch(){PD.busy=1;PD.err="";try{PD.d=await api("wPressure")}catch(e){PD.err=e.message}PD.busy=0;if(cur==="3.1")pdDraw();if(cur==="1")dpDraw()}
 /* Dashboard: latest Actual vs Set Point per plant, alert when |gap| > DP_ALERT bar */
 let DPA=0.20;const DP={r:"30D",pl:"avg"};
+/* Auto X-axis ticks: ជ្រើស 4–5 ថ្ងៃពិតពីទិន្នន័យ ចែកស្មើគ្នា */
+const xi=(len,n)=>{const k=Math.min(len,n);if(k<2)return[0];const s=new Set();for(let j=0;j<k;j++)s.add(Math.round(j*(len-1)/(k-1)));return[...s]};
 function dpChart(){const R0=PD.d.rows,last=R0[R0.length-1][0],n={"1D":0,"1W":6,"30D":29,"1Y":364}[DP.r],f=n===undefined?R0[0][0]:pdIso(pdT(last)-n*864e5),R=R0.filter(r=>r[0]>=f&&r[0]<=last),SR=pdSeries(R,DP.pl);
  const ts=R.map(r=>pdT(r[0])),all=[].concat(...SR.map(x=>x.v.filter(v=>v!=null)));
  const chips=[["1D","1D"],["1W","1W"],["30D","30D"],["1Y","1Y"],["ALL","ALL"]].map(([k,t])=>`<button type="button" data-dpr="${k}" aria-pressed="${DP.r===k}" class="${DP.r===k?"on":""}">${t}</button>`).join("");
@@ -519,14 +521,14 @@ function dpChart(){const R0=PD.d.rows,last=R0[R0.length-1][0],n={"1D":0,"1W":6,"
  if(!R.length||!all.length)return`<div class="card">${head}<p class="dim center">គ្មានទិន្នន័យក្នុងជួរនេះ</p></div>`;
  const W=900,H=280,L0=52,Rr=24,T=16,B=34,t0=ts[0],t1=ts[ts.length-1],lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.12||.1,y0=lo-pad,y1=hi+pad,x=ms=>t1===t0?(L0+W-Rr)/2:L0+(ms-t0)/(t1-t0)*(W-L0-Rr),y=v=>H-B-(v-y0)/(y1-y0)*(H-B-T);
  const path=q=>{let d="",on=0;q.v.forEach((v,i)=>{if(v==null){on=0;return}d+=(on?"L":"M")+x(ts[i]).toFixed(1)+","+y(v).toFixed(1);on=1});return d};
- const tk=[0,1,2,3].map(i=>y0+(y1-y0)*i/3),xl=(t0===t1?[0]:[0,.5,1]).map(q=>t0+(t1-t0)*q);
+ const tk=[0,1,2,3].map(i=>y0+(y1-y0)*i/3),xl=xi(ts.length,innerWidth<640?4:5).map(i=>ts[i]);
  DP.g={ts,SR,x,W};
  return`<div class="card">${head}<div class="tr-lg" style="margin-bottom:6px">${SR.map(q=>`<span><i style="background:${q.c}"></i>${esc(q.n)}</span>`).join("")}</div><div class="tr-wrap"><svg id="dpsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Actual pressure chart">
  ${tk.map(v=>`<line x1="${L0}" x2="${W-Rr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${L0-8}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)">${f2(v)}</text>`).join("")}
  ${SR.map(q=>`<path d="${path(q)}" fill="none" stroke="${q.c}" stroke-width="${q.sp?2:1.8}" ${q.dash?`stroke-dasharray="${q.dash}"`:""} stroke-linecap="round" stroke-linejoin="round"/>`).join("")}
  ${ts.length<=45?SR.map(q=>q.v.map((v,i)=>v==null?"":`<circle cx="${x(ts[i]).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="${q.c}"/>`).join("")).join(""):""}
  <line id="dpxl" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="3 3" opacity="0"/>
- ${xl.map((m,i)=>`<text x="${x(m).toFixed(1)}" y="${H-10}" text-anchor="${xl.length===1?"middle":i===0?"start":i===2?"end":"middle"}" font-size="11" fill="var(--muted)">${fd(m)}</text>`).join("")}</svg><div class="tr-tip" id="dptip" role="status"></div></div></div>`}
+ ${xl.map((m,i)=>`<text x="${x(m).toFixed(1)}" y="${H-10}" text-anchor="${xl.length===1?"middle":i===0?"start":i===xl.length-1?"end":"middle"}" font-size="11" fill="var(--muted)">${fd(m)}</text>`).join("")}</svg><div class="tr-tip" id="dptip" role="status"></div></div></div>`}
 function dpBind(){const sv=$("#dpsvg"),tip=$("#dptip");if(!sv||!DP.g)return;
  sv.onpointermove=ev=>{const g=DP.g,r=sv.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*g.W;let bi=0,bd=1e18;g.ts.forEach((tt,i)=>{const d=Math.abs(g.x(tt)-px);if(d<bd){bd=d;bi=i}});const cx=g.x(g.ts[bi]),ln=$("#dpxl");ln.setAttribute("x1",cx);ln.setAttribute("x2",cx);ln.setAttribute("opacity",1);
   tip.innerHTML=`<b>${fd(g.ts[bi])}</b>`+g.SR.map(q=>q.v[bi]==null?"":`<br><small><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${q.c};margin-right:5px"></i>${esc(q.n)}: <b>${f2(q.v[bi])}</b></small>`).join("");tip.style.opacity=1;const w=r.width;tip.style.left=Math.min(Math.max(cx/g.W*w,80),w-80)+"px";tip.style.top="8px"};
@@ -615,7 +617,7 @@ document.addEventListener("click",async e=>{
  if(e.target.closest("#pdre")){PD.err="";PD.d=null;pdDraw();pdFetch();return}
  if(e.target.closest("#pdcsv")){if(!PD.cur){toast("គ្មានទិន្នន័យសម្រាប់ Export",1);return}
   const q=s=>'"'+String(s).replace(/"/g,'""')+'"',{R,SR}=PD.cur,rows=[["Date",...SR.map(s=>s.n+" (bar)")],...R.map((x,i)=>[x[0],...SR.map(s=>s.v[i]==null?"":f2(s.v[i]))])],a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob(["﻿"+rows.map(z=>z.map(q).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));a.download="Pressure_Daily_"+pdIso(Date.now())+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return}
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(z=>z.map(q).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));a.download="Pressure_Daily_"+pdIso(Date.now())+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return}
  const ib=e.target.closest("#pdimp");
  if(ib){if(!confirm("Import ទិន្នន័យសម្ពាធប្រចាំថ្ងៃពី Google Sheet? (សន្លឹក Pressure_Daily នឹងត្រូវសរសេរជំនួសតាមប្រភព)"))return;
   const t0=ib.textContent;ib.disabled=true;ib.textContent="កំពុង Import...";
