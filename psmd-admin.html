@@ -145,6 +145,12 @@ nav a b,nav a small{white-space:normal;overflow-wrap:anywhere}nav a .n{line-heig
 .tr-k{border-left:4px solid var(--ac)}.tr-k .v{font-size:1.5rem;font-weight:700;color:var(--ac);margin:4px 0}
 .tr-lg{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}.tr-lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .tr-wrap{position:relative}.tr-wrap svg{width:100%;height:auto;display:block;touch-action:pan-y}
+/* Dashboard date-range controls: keep the calendar glyph compact and prevent SVG intrinsic sizing from expanding it */
+.dtr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 14px;font-size:.8rem;color:var(--muted)}
+.dtr>svg{display:block;width:18px!important;height:18px!important;min-width:18px;flex:0 0 18px;overflow:visible}
+.dtr>b{color:var(--ink);font-weight:600}
+.dtr input[type=date]{width:auto;max-width:100%;min-height:32px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+@media(max-width:640px){.dtr{gap:6px}.dtr input[type=date]{font-size:.75rem;min-width:0;width:calc(50% - 44px)}}
 .tr-tip{position:absolute;transform:translateX(-50%);background:var(--surface);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.18);border-radius:10px;padding:6px 10px;font-size:.8rem;pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap;z-index:2}
 .tr-ln{stroke-dasharray:1;stroke-dashoffset:1;animation:cpdraw 1.8s cubic-bezier(.4,0,.2,1) forwards}
 .tr-ar{opacity:0;animation:cpfade 1s ease-out .9s forwards;--o:1}
