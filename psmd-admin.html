@@ -569,7 +569,7 @@ function dpChart(){const R0=PD.d.rows,last=R0[R0.length-1][0],n={"1D":0,"1W":6,"
  const sel=`<select id="dppl" aria-label="រោងចក្រ"><option value="avg"${DP.pl==="avg"?" selected":""}>សម្ពាធ ធៀប Setpoint មធ្យមទាំង ៧រោងចក្រ</option><option value="all"${DP.pl==="all"?" selected":""}>សម្ពាធ មធ្យមទាំង ៧រោងចក្រ</option>${PD.d.plants.map((p,i)=>`<option value="${i}"${DP.pl==String(i)?" selected":""}>${esc(p)}</option>`).join("")}</select>`;
  const head=`<div class="hd" style="flex-wrap:wrap"><div><h2>សម្ពាធជាក់ស្តែងប្រចាំថ្ងៃ</h2><small class="dim">${R.length} ថ្ងៃ · bar</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="cp-seg" role="group" aria-label="ជួរពេលវេលា">${chips}</div>${sel}</div></div>`;
  if(!R.length||!all.length)return`<div class="card">${head}<p class="dim center">គ្មានទិន្នន័យក្នុងជួរនេះ</p></div>`;
- const W=900,H=280,L0=52,Rr=24,T=16,B=34,t0=ts[0],t1=ts[ts.length-1],lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.12||.1,y0=lo-pad,y1=hi+pad,x=ms=>t1===t0?(L0+W-Rr)/2:L0+(ms-t0)/(t1-t0)*(W-L0-Rr),y=v=>H-B-(v-y0)/(y1-y0)*(H-B-T);
+ const W=900,H=280,L0=52,Rr=24,T=16,B=34,t0=ts[0],t1=ts[ts.length-1],lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.12||.1,y0=lo-pad,y1=hi>6?7:hi+pad,x=ms=>t1===t0?(L0+W-Rr)/2:L0+(ms-t0)/(t1-t0)*(W-L0-Rr),y=v=>H-B-(v-y0)/(y1-y0)*(H-B-T);
  const path=q=>{let d="",on=0;q.v.forEach((v,i)=>{if(v==null){on=0;return}d+=(on?"L":"M")+x(ts[i]).toFixed(1)+","+y(v).toFixed(1);on=1});return d};
  const tk=[0,1,2,3].map(i=>y0+(y1-y0)*i/3),xl=xi(ts.length,innerWidth<640?4:5).map(i=>ts[i]);
  DP.g={ts,SR,x,W};
@@ -646,7 +646,7 @@ function pdDraw(){const b=$("#pdb");if(!b)return;pdRep();
   b.innerHTML=stats+`<div class="card"><div class="hd"><div><h2>សម្ពាធជាក់ស្តែងប្រចាំថ្ងៃ (តារាង)</h2><small class="dim">${esc(ttl)} · ${R.length} ថ្ងៃ · bar</small></div></div><div style="max-height:460px;overflow:auto">${tbl(h,rows.reverse())}</div></div>`+note;PD.g=null;return}
  const W=900,H=340,L0=52,Rr=24,T=24,B=40,ts=R.map(r=>pdT(r[0])),t0=ts[0],t1=ts[ts.length-1],all=[].concat(...SR.map(s=>s.v.filter(v=>v!=null)));
  if(!all.length){b.innerHTML=stats+'<div class="card center"><p class="dim">គ្មានតម្លៃក្នុងជួរនេះ</p></div>'+note;PD.g=null;return}
- const lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.12||.1,y0=lo-pad,y1=hi+pad,x=ms=>t1===t0?(L0+W-Rr)/2:L0+(ms-t0)/(t1-t0)*(W-L0-Rr),y=v=>H-B-(v-y0)/(y1-y0)*(H-B-T);
+ const lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.12||.1,y0=lo-pad,y1=hi>6?7:hi+pad,x=ms=>t1===t0?(L0+W-Rr)/2:L0+(ms-t0)/(t1-t0)*(W-L0-Rr),y=v=>H-B-(v-y0)/(y1-y0)*(H-B-T);
  const path=s=>{let d="",on=0;s.v.forEach((v,i)=>{if(v==null){on=0;return}d+=(on?"L":"M")+x(ts[i]).toFixed(1)+","+y(v).toFixed(1);on=1});return d};
  const tk=[0,1,2,3].map(i=>y0+(y1-y0)*i/3),xl=xi(ts.length,innerWidth<640?4:5).map(i=>ts[i]);
  b.innerHTML=stats+`<div class="card tr-ch"><div class="hd"><div><h2>សម្ពាធជាក់ស្តែងប្រចាំថ្ងៃ</h2><small class="dim">${esc(ttl)} · ${R.length} ថ្ងៃ · bar</small></div><div class="tr-lg">${SR.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join("")}</div></div>
