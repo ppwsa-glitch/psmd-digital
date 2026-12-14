@@ -598,14 +598,14 @@ function pdDraw(){const b=$("#pdb");if(!b)return;pdRep();
  if(!all.length){b.innerHTML=stats+'<div class="card center"><p class="dim">គ្មានតម្លៃក្នុងជួរនេះ</p></div>'+note;PD.g=null;return}
  const lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.12||.1,y0=lo-pad,y1=hi+pad,x=ms=>t1===t0?(L0+W-Rr)/2:L0+(ms-t0)/(t1-t0)*(W-L0-Rr),y=v=>H-B-(v-y0)/(y1-y0)*(H-B-T);
  const path=s=>{let d="",on=0;s.v.forEach((v,i)=>{if(v==null){on=0;return}d+=(on?"L":"M")+x(ts[i]).toFixed(1)+","+y(v).toFixed(1);on=1});return d};
- const tk=[0,1,2,3].map(i=>y0+(y1-y0)*i/3),xl=(t0===t1?[0]:[0,.5,1]).map(q=>t0+(t1-t0)*q);
+ const tk=[0,1,2,3].map(i=>y0+(y1-y0)*i/3),xl=xi(ts.length,innerWidth<640?4:5).map(i=>ts[i]);
  b.innerHTML=stats+`<div class="card tr-ch"><div class="hd"><div><h2>សម្ពាធជាក់ស្តែងប្រចាំថ្ងៃ</h2><small class="dim">${esc(ttl)} · ${R.length} ថ្ងៃ · bar</small></div><div class="tr-lg">${SR.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join("")}</div></div>
  <div class="tr-wrap"><svg id="pdsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily actual pressure chart">
  ${tk.map(v=>`<line x1="${L0}" x2="${W-Rr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${L0-8}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)">${f2(v)}</text>`).join("")}
  ${SR.map(s=>`<path d="${path(s)}" fill="none" stroke="${s.c}" stroke-width="${s.sp?2:1.8}" ${s.dash?`stroke-dasharray="${s.dash}"`:""} stroke-linecap="round" stroke-linejoin="round"/>`).join("")}
  ${ts.length<=45?SR.map(s=>s.v.map((v,i)=>v==null?"":`<circle cx="${x(ts[i]).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="${s.c}"/>`).join("")).join(""):""}
  <line id="pdx" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="3 3" opacity="0"/>
- ${xl.map((m,i)=>`<text x="${x(m).toFixed(1)}" y="${H-12}" text-anchor="${xl.length===1?"middle":i===0?"start":i===2?"end":"middle"}" font-size="11" fill="var(--muted)">${fd(m)}</text>`).join("")}</svg><div class="tr-tip" id="pdtip" role="status"></div></div></div>`+note;
+ ${xl.map((m,i)=>`<text x="${x(m).toFixed(1)}" y="${H-12}" text-anchor="${xl.length===1?"middle":i===0?"start":i===xl.length-1?"end":"middle"}" font-size="11" fill="var(--muted)">${fd(m)}</text>`).join("")}</svg><div class="tr-tip" id="pdtip" role="status"></div></div></div>`+note;
  PD.g={ts,SR,x,W};const sv=$("#pdsvg"),tip=$("#pdtip");
  sv.onpointermove=ev=>{const g=PD.g;if(!g)return;const r=sv.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*g.W;let bi=0,bd=1e18;g.ts.forEach((tt,i)=>{const d=Math.abs(g.x(tt)-px);if(d<bd){bd=d;bi=i}});const cx=g.x(g.ts[bi]),ln=$("#pdx");ln.setAttribute("x1",cx);ln.setAttribute("x2",cx);ln.setAttribute("opacity",1);
   tip.innerHTML=`<b>${fd(g.ts[bi])}</b>`+g.SR.map(s=>s.v[bi]==null?"":`<br><small><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${s.c};margin-right:5px"></i>${esc(s.n)}: <b>${f2(s.v[bi])}</b></small>`).join("");tip.style.opacity=1;const w=r.width;tip.style.left=Math.min(Math.max(cx/g.W*w,80),w-80)+"px";tip.style.top="8px"};
