@@ -567,7 +567,14 @@ function dpChart(){const R0=PD.d.rows,last=R0[R0.length-1][0],n={"1D":0,"1W":6,"
  const ts=R.map(r=>pdT(r[0])),all=[].concat(...SR.map(x=>x.v.filter(v=>v!=null)));
  const chips=[["1D","1D"],["1W","1W"],["30D","30D"],["1Y","1Y"],["ALL","ALL"]].map(([k,t])=>`<button type="button" data-dpr="${k}" aria-pressed="${DP.r===k}" class="${DP.r===k?"on":""}">${t}</button>`).join("");
  const sel=`<select id="dppl" aria-label="រោងចក្រ"><option value="avg"${DP.pl==="avg"?" selected":""}>សម្ពាធ ធៀប Setpoint មធ្យមទាំង ៧រោងចក្រ</option><option value="all"${DP.pl==="all"?" selected":""}>សម្ពាធ មធ្យមទាំង ៧រោងចក្រ</option>${PD.d.plants.map((p,i)=>`<option value="${i}"${DP.pl==String(i)?" selected":""}>${esc(p)}</option>`).join("")}</select>`;
- const head=`<div class="hd" style="flex-wrap:wrap"><div><h2>សម្ពាធជាក់ស្តែងប្រចាំថ្ងៃ</h2><small class="dim">${R.length} ថ្ងៃ · bar</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="cp-seg" role="group" aria-label="ជួរពេលវេលា">${chips}</div>${sel}</div></div>`;
+ function dpChart(){const R0=PD.d.rows,first=R0[0][0],last=R0[R0.length-1][0],n={"1D":0,"1W":6,"30D":29,"1Y":364}[DP.r];
+ let f,to;if(DP.r==="custom"){f=DP.f||first;to=DP.t||last}else{f=n===undefined?first:pdIso(pdT(last)-n*864e5);to=last}
+ const R=R0.filter(r=>r[0]>=f&&r[0]<=to),SR=pdSeries(R,DP.pl),
+ dbar=`<div class="dtr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h2M12 14h2M8 17.5h2"/></svg><b>ចន្លោះកាលបរិច្ឆេទ៖</b><input type="date" id="dpf" aria-label="ចាប់ពីថ្ងៃ" value="${f}" min="${first}" max="${last}"><span class="dim">ដល់</span><input type="date" id="dpt" aria-label="ដល់ថ្ងៃ" value="${to}" min="${first}" max="${last}"></div>`;
+ const ts=R.map(r=>pdT(r[0])),all=[].concat(...SR.map(x=>x.v.filter(v=>v!=null)));
+ const chips=[["1D","1D"],["1W","1W"],["30D","30D"],["1Y","1Y"],["ALL","ALL"]].map(([k,t])=>`<button type="button" data-dpr="${k}" aria-pressed="${DP.r===k}" class="${DP.r===k?"on":""}">${t}</button>`).join("");
+ const sel=`<select id="dppl" aria-label="រោងចក្រ"><option value="avg"${DP.pl==="avg"?" selected":""}>សម្ពាធ ធៀប Setpoint មធ្យមទាំង ៧រោងចក្រ</option><option value="all"${DP.pl==="all"?" selected":""}>សម្ពាធ មធ្យមទាំង ៧រោងចក្រ</option>${PD.d.plants.map((p,i)=>`<option value="${i}"${DP.pl==String(i)?" selected":""}>${esc(p)}</option>`).join("")}</select>`;
+ const head=`<div class="hd" style="flex-wrap:wrap"><div><h2>សម្ពាធជាក់ស្តែងប្រចាំថ្ងៃ</h2><small class="dim">${R.length} ថ្ងៃ · bar</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="cp-seg" role="group" aria-label="ជួរពេលវេលា">${chips}</div>${sel}</div></div>${dbar}`;
  if(!R.length||!all.length)return`<div class="card">${head}<p class="dim center">គ្មានទិន្នន័យក្នុងជួរនេះ</p></div>`;
  const W=900,H=280,L0=52,Rr=24,T=16,B=34,t0=ts[0],t1=ts[ts.length-1],lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.12||.1,y0=lo-pad,y1=hi>=6?7:hi+pad,x=ms=>t1===t0?(L0+W-Rr)/2:L0+(ms-t0)/(t1-t0)*(W-L0-Rr),y=v=>H-B-(v-y0)/(y1-y0)*(H-B-T);
  const path=q=>{let d="",on=0;q.v.forEach((v,i)=>{if(v==null){on=0;return}d+=(on?"L":"M")+x(ts[i]).toFixed(1)+","+y(v).toFixed(1);on=1});return d};
@@ -584,6 +591,9 @@ function dpBind(){const sv=$("#dpsvg"),tip=$("#dptip");if(!sv||!DP.g)return;
   tip.innerHTML=`<b>${fd(g.ts[bi])}</b>`+g.SR.map(q=>q.v[bi]==null?"":`<br><small><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${q.c};margin-right:5px"></i>${esc(q.n)}: <b>${f2(q.v[bi])}</b></small>`).join("");tip.style.opacity=1;const w=r.width;tip.style.left=Math.min(Math.max(cx/g.W*w,80),w-80)+"px";tip.style.top="8px"};
  sv.onpointerleave=()=>{const ln=$("#dpxl");ln&&ln.setAttribute("opacity",0);tip.style.opacity=0}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dpr]");if(b){DP.r=b.dataset.dpr;dpDraw()}});
+document.addEventListener("change",e=>{if(e.target.id==="dpf"||e.target.id==="dpt"){const a=$("#dpf").value,b=$("#dpt").value;
+if(a&&b&&a>b)return toast("កាលបរិច្ឆេទចាប់ផ្តើមត្រូវមុនកាលបរិច្ឆេទបញ្ចប់",1);
+ DP.r="custom";DP.f=a;DP.t=b;dpDraw()}});
 document.addEventListener("change",e=>{if(e.target.id==="dppl"){DP.pl=e.target.value;dpDraw()}});
 document.addEventListener("click",async e=>{if(!e.target.closest("#dpalsv"))return;const v=Number($("#dpal").value);if(!(v>=0.01&&v<=5))return toast("តម្លៃត្រូវនៅចន្លោះ 0.01 – 5.00 bar",1);try{const r=await api("wPressureAlert",{value:v});PD.d.alert=r.value;toast("បានរក្សាទុក · Alert ± "+r.value.toFixed(2)+" bar");dpDraw()}catch(x){toast(x.message,1)}});
 function dpInit(){if(!PD.d&&!PD.busy)pdFetch();else dpDraw()}
