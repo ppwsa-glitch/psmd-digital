@@ -413,14 +413,14 @@ const cpD=g=>g==null?"cp-n":g>.004?"cp-u":g<-.004?"cp-d":"cp-n";
 function cpFiltered(){const q=cpq.toLowerCase().trim();return cpRows().filter(r=>(!q||r.p.toLowerCase().includes(q))&&(cps==="all"||(cps==="up"?r.gap!=null&&r.gap>.004:r.gap!=null&&r.gap<-.004)))}
 function cpTable(){const R=cpFiltered(),all=cpRows();
  if(!R.length)return'<p class="dim center" style="padding:24px">គ្មានរោងចក្រត្រូវនឹងតម្រង</p>';
- const up=R.filter(r=>r.gap!=null&&r.gap>.004).length,rest=R.length-up,ta=avg(R.map(r=>r.a));
+ const up=R.filter(r=>r.gap!=null&&r.gap>.004).length,rest=R.length-up,ta=avg(R.map(r=>r.a)),W=R.filter(r=>r.oa!=null),oa=W.length?avg(W.map(r=>r.oa)):null,na=W.length?avg(W.map(r=>r.a)):null,dg=oa==null?null:na-oa;
  return`<div class="tw"><table class="cpt"><thead><tr><th>រោងចក្រ</th>${S.periods.map(x=>`<th class="c">${esc(x).replace("-"," - ")}</th>`).join("")}<th class="c cp-av">មធ្យម (Avg)</th><th class="c">ទិន្នាការ (Sparkline)</th><th class="c">កាលបរិច្ឆេទ</th></tr></thead><tbody>${R.map((r,ri)=>`<tr><td><span class="cp-dot" style="background:${r.col}"></span><b>${esc(r.p)}</b></td>${r.v.map((x,k)=>{const o=r.old?r.old[k]:null,g=o!=null?x-o:null;return`<td class="c"><b class="cp-m">${f2(x)}</b><small class="cp-s">${o!=null?"ចាស់ "+f2(o)+' <span class="'+cpD(g)+'">('+gp(g)+")</span>":"-"}</small></td>`}).join("")}<td class="c cp-av"><b class="cp-m cp-blue">${f2(r.a)}</b><small class="cp-s ${cpD(r.gap)}">${r.gap==null?"-":(r.gap>.004?"▲ ":r.gap<-.004?"▼ ":"● ")+gp(r.gap)+" bar"}</small></td><td class="c">${cpSpark(r,ri)}</td><td class="c dim">${fd(r.t)}</td></tr>`).join("")}</tbody></table></div>
- <div class="cp-ft"><span>បង្ហាញ <b>${R.length}</b> រោងចក្រ · សម្ពាធមធ្យមសរុបនេះ <b class="cp-blue">${f2(ta)} bar</b></span><span><span class="cp-d">●</span> ថយចុះ/ថេរ (${rest}) <span class="cp-u">●</span> កើនឡើង (${up})</span></div>`}
+ <div class="cp-ft"><span>បង្ហាញ <b>${R.length}</b> រោងចក្រ</span><span>សម្ពាធមធ្យមសរុបចាស់ <b>${oa==null?"–":f2(oa)} bar</b></span><span>សម្ពាធមធ្យមសរុបថ្មី (បច្ចុប្បន្ន) <b class="cp-blue">${f2(ta)} bar</b></span><span>ធៀបចាស់ និងថ្មី <b class="${cpD(dg)}">${dg==null?"–":(dg>.004?"▲ ":dg<-.004?"▼ ":"● ")+gp(dg)} bar</b></span></div>`}
 function cpText(){return cpFiltered().map(r=>[r.p,...r.v.map(f2),"avg "+f2(r.a),fd(r.t)].join("\t")).join("\n")}
 function cpCsv(){const q=s=>'"'+String(s).replace(/"/g,'""')+'"',h=["Plant",...S.periods.map(x=>"New "+x),"New Avg",...S.periods.map(x=>"Old "+x),"Old Avg","Gap","Updated"];
  return"\uFEFF"+[h,...cpFiltered().map(r=>[r.p,...r.v.map(f2),f2(r.a),...(r.old?r.old.map(x=>x==null?"":f2(x)):S.periods.map(()=>"")),r.oa==null?"":f2(r.oa),r.gap==null?"":gp(r.gap),fd(r.t)])].map(r=>r.map(q).join(",")).join("\r\n")}
 function cpPdf(){const R=cpFiltered();if(!R.length){toast("គ្មានទិន្នន័យសម្រាប់ Export",1);return}
- const iso=new Date().toISOString().slice(0,10),ta=avg(R.map(r=>r.a)),gc=g=>g==null?"#666":g>.004?"#B26A00":g<-.004?"#0A7A66":"#666";
+ const iso=new Date().toISOString().slice(0,10),ta=avg(R.map(r=>r.a)),W=R.filter(r=>r.oa!=null),oa=W.length?avg(W.map(r=>r.oa)):null,dg=oa==null?null:avg(W.map(r=>r.a))-oa,gc=g=>g==null?"#666":g>.004?"#B26A00":g<-.004?"#0A7A66":"#666";
  const up=R.filter(r=>r.gap!=null&&r.gap>.004).length,dates=S.plants.map(p=>S.current[p]&&S.current[p].t).filter(Boolean),
   flt=(cps==="up"?"កើនឡើង":cps==="dn"?"ថយចុះ":"ទាំងអស់")+(cpq.trim()?' · "'+esc(cpq.trim())+'"':"");
  const rows=R.map(r=>`<tr><td class="p"><i style="background:${r.col}"></i>${esc(r.p)}</td>${r.v.map((x,k)=>{const o=r.old?r.old[k]:null,g=o!=null?x-o:null;return`<td><b>${f2(x)}</b><small>${o!=null?"ចាស់ "+f2(o)+' <span style="color:'+gc(g)+'">('+gp(g)+")</span>":"-"}</small></td>`}).join("")}<td class="av"><b>${f2(r.a)}</b><small style="color:${gc(r.gap)}">${r.gap==null?"-":(r.gap>.004?"▲ ":r.gap<-.004?"▼ ":"● ")+gp(r.gap)+" bar"}</small></td><td>${fd(r.t)}</td></tr>`).join("");
@@ -438,7 +438,7 @@ td.av,th.av{background:#E1F1F3}td.av b{color:#087E8B}tr{page-break-inside:avoid}
 <div class="hd"><div><h1>សម្ពាធកំណត់បច្ចុប្បន្ន (Current Setpoint)</h1><small>PSMD-Digital · PRD-Set-Point · តម្រង៖ ${flt}</small></div>
 <div class="r">កាលបរិច្ឆេទ Export៖ ${fd(Date.now())}${dates.length?"<br>កាលបរិច្ឆេទកែចុងក្រោយ៖ "+fd(Math.max(...dates)):""}</div></div>
 <table><thead><tr><th style="text-align:left">រោងចក្រ</th>${S.periods.map(x=>`<th>${esc(x).replace("-"," - ")}</th>`).join("")}<th class="av">មធ្យម (Avg)</th><th>កាលបរិច្ឆេទ</th></tr></thead><tbody>${rows}</tbody></table>
-<div class="ft"><span>បង្ហាញ <b>${R.length}</b> រោងចក្រ · សម្ពាធមធ្យមសរុប <b>${f2(ta)} bar</b></span><span>កើនឡើង (${up}) · ថយចុះ/ថេរ (${R.length-up})</span></div>
+<div class="ft"><span>បង្ហាញ <b>${R.length}</b> រោងចក្រ</span><span>ចាស់ <b>${oa==null?"–":f2(oa)} bar</b></span><span>ថ្មី (បច្ចុប្បន្ន) <b>${f2(ta)} bar</b></span><span>ធៀប <b style="color:${gc(dg)}">${dg==null?"–":gp(dg)} bar</b></span></div>
 </body></html>`;
  const fr=document.createElement("iframe");fr.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.appendChild(fr);
  const w=fr.contentWindow,d=w.document;d.open();d.write(html);d.close();
