@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="km" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPWSA PRD — Executive Production Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;500;600;700&family=Moul&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/executive.css">
+  <script src="vendor/chart.umd.js"></script>
+  <script src="vendor/lucide.min.js"></script>
+  <script>try{var q=new URLSearchParams(location.search);if(q.get("embed")==="1")document.documentElement.classList.add("embed");var th=localStorage.getItem("psmd_theme")||localStorage.getItem("ppwsa_theme");if(th==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
+  <style>
+    .embed #sidebar,.embed #sidebarBackdrop,.embed #mobileMenuBtn,.embed #pageTitle{display:none!important}
+    .embed body{background:transparent!important;padding:0!important}
+    .embed body>div{border:0!important;border-radius:0!important;box-shadow:none!important}
+    #execLoading{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(241,245,255,.85);font-size:14px;font-weight:700;color:#1e3a8a}
+    .dark #execLoading{background:rgba(15,23,42,.85);color:#e2e8f0}
+    body { font-family: 'Battambang', 'Inter', system-ui, sans-serif; }
+    .font-moul { font-family: 'Moul', 'Battambang', serif; font-weight: 400; letter-spacing: 0.01em; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fadeIn { animation: fadeIn 0.22s ease-out; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .glass-shell { background: radial-gradient(circle at 12% 15%, #1e3a8a 0%, #0f172a 48%, #1e1b4b 100%); }
+    .glass-sidebar { background: linear-gradient(180deg, rgba(23, 37, 84, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%); backdrop-filter: blur(20px); }
+    .glass-main { background: linear-gradient(135deg, rgba(241, 245, 255, 0.96) 0%, rgba(224, 231, 255, 0.90) 50%, rgba(239, 246, 255, 0.95) 100%); }
+    .dark .glass-main { background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 27, 75, 0.92) 100%); }
+    .glass-card { background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.85); box-shadow: 0 8px 30px -12px rgba(30, 58, 138, 0.12); transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .glass-card:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -12px rgba(37, 99, 235, 0.18); }
+    .dark .glass-card { background: rgba(30, 41, 59, 0.68); border: 1px solid rgba(148, 163, 184, 0.16); box-shadow: 0 8px 30px -12px rgba(0, 0, 0, 0.45); }
+    @media print {
+      #sidebar, header, #filterBar, .no-print { display: none !important; }
+      #printHeader { display: block !important; }
+      body, main { background: #fff !important; color: #000 !important; overflow: visible !important; height: auto !important; }
+      .tab-panel { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-[100dvh] lg:h-[100dvh] glass-shell text-slate-900 dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white lg:p-3 overflow-x-hidden">
+  <div class="flex min-h-[100dvh] lg:h-full overflow-hidden lg:rounded-3xl lg:border lg:border-white/15 lg:shadow-2xl">
+    <div id="sidebarBackdrop" class="fixed inset-0 z-30 hidden bg-slate-950/60 backdrop-blur-sm lg:hidden"></div>
+
+    <!-- V20 Glassmorphic Cobalt Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col glass-sidebar text-slate-200 transition-transform duration-200 lg:static lg:translate-x-0 border-r border-white/10">
+      <div class="flex h-16 items-center gap-3 px-5 border-b border-white/10">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-400 to-indigo-600 text-white shadow-lg shadow-blue-500/30">
+          <i data-lucide="droplets" class="h-5 w-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-moul text-white truncate">PPWSA PRD</div>
+          <div class="text-[11px] text-blue-200/70 truncate" data-i18n="deptSubtitle">ប្រព័ន្ធគ្រប់គ្រងផលិតកម្ម</div>
+        </div>
+      </div>
+
+      <nav class="flex-1 space-y-1 p-3 overflow-y-auto">
+        <div class="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-blue-300/50">MAIN</div>
+        <button type="button" data-tab="overview" class="nav-btn w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all bg-blue-600/90 text-white shadow-lg shadow-blue-500/30">
+          <span class="flex items-center gap-3"><i data-lucide="layout-dashboard" class="h-4 w-4 shrink-0"></i><span data-i18n="navOverview">ទិដ្ឋភាពទូទៅ</span></span>
+        </button>
+        <button type="button" data-tab="plants" class="nav-btn w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-all">
+          <span class="flex items-center gap-3"><i data-lucide="factory" class="h-4 w-4 shrink-0"></i><span data-i18n="navPlants">រោងចក្រផលិតទឹកស្អាត</span></span>
+          <span class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold">9</span>
+        </button>
+
+        <div class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-blue-300/50">ANALYTICS</div>
+        <button type="button" data-tab="hydro" class="nav-btn w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-all">
+          <span class="flex items-center gap-3"><i data-lucide="waves" class="h-4 w-4 shrink-0"></i><span data-i18n="navHydro">សំពាធ និងទឹកទន្លេ</span></span>
+        </button>
+        <button type="button" data-tab="daily" class="nav-btn w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-all">
+          <span class="flex items-center gap-3"><i data-lucide="calendar-days" class="h-4 w-4 shrink-0"></i><span data-i18n="navDaily">កំណត់ត្រាប្រចាំថ្ងៃ</span></span>
+        </button>
+        <button type="button" data-tab="resources" class="nav-btn w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-all">
+          <span class="flex items-center gap-3"><i data-lucide="zap" class="h-4 w-4 shrink-0"></i><span data-i18n="navResources">វត្ថុធាតុដើម និងថាមពល</span></span>
+        </button>
+
+        <div class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-blue-300/50">SYSTEM</div>
+        <button type="button" data-tab="import" class="nav-btn w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-all">
+          <span class="flex items-center gap-3"><i data-lucide="upload-cloud" class="h-4 w-4 shrink-0"></i><span data-i18n="navImport">នាំចូល / នាំចេញទិន្នន័យ</span></span>
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-white/10">
+        <div class="rounded-2xl bg-white/10 border border-white/10 p-3">
+          <div class="flex items-center justify-between text-xs text-blue-200/80 mb-1">
+            <span data-i18n="dataSource">ប្រភពទិន្នន័យ</span>
+            <span class="inline-flex items-center gap-1 text-emerald-300 font-medium">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              <span data-i18n="verified">ពិតប្រាកដ</span>
+            </span>
+          </div>
+          <div class="text-xs font-medium text-white truncate">PRD_Daily Record (2020–2026)</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Frosted Glass Workspace -->
+    <div class="flex flex-1 flex-col min-w-0 overflow-hidden glass-main">
+      <header class="flex flex-wrap items-center justify-between gap-2 border-b border-white/60 dark:border-white/10 bg-white/65 dark:bg-slate-900/65 backdrop-blur-xl px-3 sm:px-6 py-2.5 lg:py-3 shrink-0">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+          <button type="button" id="mobileMenuBtn" class="lg:hidden rounded-lg p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
+            <i data-lucide="menu" class="h-5 w-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="pageTitle" class="text-sm sm:text-base font-moul text-slate-900 dark:text-white truncate" data-i18n="navOverview">ទិដ្ឋភាពទូទៅ</h1>
+            <p class="hidden sm:block text-xs text-slate-500 dark:text-slate-400 truncate" data-i18n="headerSub">រដ្ឋាករទឹកស្វយ័តក្រុងភ្នំពេញ — នាយកដ្ឋានគ្រប់គ្រងប្រព័ន្ធផលិតកម្ម</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0 order-2 lg:order-3">
+          <button type="button" id="printReportBtn" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors" title="Print / PDF">
+            <i data-lucide="printer" class="h-4 w-4"></i>
+          </button>
+
+          <button type="button" id="langToggle" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+            KH / EN
+          </button>
+
+          <button type="button" id="themeToggle" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors" title="Theme">
+            <i data-lucide="moon" class="h-4 w-4 dark:hidden"></i>
+            <i data-lucide="sun" class="h-4 w-4 hidden dark:block"></i>
+          </button>
+        </div>
+
+        <div class="w-full lg:w-auto grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 order-3 lg:order-2">
+          <select id="yearSelect" class="w-full sm:w-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-2 sm:py-1.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+            <option value="2022">2022</option>
+            <option value="2021">2021</option>
+            <option value="2020">2020</option>
+          </select>
+
+          <select id="quarterSelect" class="w-full sm:w-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-2 sm:py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL" data-i18n="qAll">ពេញឆ្នាំ</option>
+            <option value="Q1">Q1 (មករា-មីនា)</option>
+            <option value="Q2">Q2 (មេសា-មិថុនា)</option>
+            <option value="Q3">Q3 (កក្កដា-កញ្ញា)</option>
+            <option value="Q4">Q4 (តុលា-ធ្នូ)</option>
+          </select>
+
+          <select id="monthSelect" class="w-full sm:w-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-2 sm:py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">គ្រប់ខែ</option>
+          </select>
+
+          <select id="plantSelect" class="col-span-3 sm:col-span-1 w-full sm:w-auto sm:max-w-[170px] rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 sm:py-1.5 text-xs font-semibold sm:font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="TOTAL">រោងចក្រទាំងអស់</option>
+          </select>
+        </div>
+      </header>
+
+      <main class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 space-y-4 sm:space-y-6">
+        <!-- Official Print Header (hidden on screen, visible on Print/PDF) -->
+        <div id="printHeader" class="hidden border-b-2 border-slate-800 pb-4 mb-6 text-center">
+          <div class="font-moul text-base text-slate-900">ព្រះរាជាណាចក្រកម្ពុជា — ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+          <div class="font-moul text-sm text-blue-800 mt-1">រដ្ឋាករទឹកស្វយ័តក្រុងភ្នំពេញ — នាយកដ្ឋានគ្រប់គ្រងប្រព័ន្ធផលិតកម្ម</div>
+          <div id="printSubMeta" class="text-xs text-slate-600 mt-1">របាយការណ៍សង្ខេបផលិតកម្មទឹកស្អាត</div>
+        </div>
+
+
+        <!-- OVERVIEW TAB -->
+        <section id="tab-overview" class="tab-panel animate-fadeIn space-y-5 sm:space-y-6">
+          <div id="dashDateRangeBar" class="no-print glass-card rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+              <span class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <i data-lucide="calendar-range" class="h-4 w-4 text-blue-600"></i>
+                <span data-i18n="dateRangeLabel">ចន្លោះកាលបរិច្ឆេទ៖</span>
+              </span>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="dashFromDate" type="date" min="2020-01-01" max="2026-12-31" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400" data-i18n="dateToLabel">ដល់</span>
+                <input id="dashToDate" type="date" min="2020-01-01" max="2026-12-31" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="dashRangeBadge" class="hidden rounded-full bg-blue-50 dark:bg-blue-950 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:text-blue-300"></span>
+              <button type="button" id="clearDashRangeBtn" class="hidden items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">
+                <i data-lucide="x" class="h-3.5 w-3.5"></i>
+                <span data-i18n="clearFilter">សម្អាត</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                  <i data-lucide="droplet" class="h-3.5 w-3.5 text-blue-600 shrink-0"></i>
+                  <span data-i18n="kpiCleanTitle">ផលិតកម្មទឹកស្អាត</span>
+                </span>
+              </div>
+              <div id="kpiCleanMain" class="space-y-2 text-sm sm:text-[15px]"></div>
+              <div id="kpiCleanSub" class="mt-2.5 space-y-1 text-[11px] text-slate-600 dark:text-slate-300 border-t border-slate-200/70 dark:border-white/10 pt-2"></div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                  <i data-lucide="target" class="h-3.5 w-3.5 text-emerald-600 shrink-0"></i>
+                  <span data-i18n="kpiPlan">អត្រាទឹកផលិតជាក់ស្តែងធៀបផែនការ</span>
+                </span>
+              </div>
+              <div id="kpiPlanVal" class="text-xl sm:text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">-</div>
+              <div id="kpiPlanSub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">-</div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                  <i data-lucide="activity" class="h-3.5 w-3.5 text-amber-600 shrink-0"></i>
+                  <span data-i18n="kpiLoss">អត្រាទឹកបាត់បង់ក្នុង Process</span>
+                </span>
+              </div>
+              <div id="kpiLossVal" class="text-xl sm:text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">-</div>
+              <div id="kpiLossSub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">-</div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                  <i data-lucide="gauge" class="h-3.5 w-3.5 text-indigo-600 shrink-0"></i>
+                  <span data-i18n="kpiDailyAvg">សំពាធជាមធ្យមប្រចាំថ្ងៃ</span>
+                </span>
+              </div>
+              <div id="kpiAvgVal" class="text-xl sm:text-2xl font-bold tabular-nums text-indigo-600 dark:text-indigo-400">-</div>
+              <div id="kpiAvgSub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">-</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div class="xl:col-span-2 glass-card rounded-2xl p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900 dark:text-white" data-i18n="chartMonthlyTitle">ផលិតកម្មទឹកស្អាតប្រចាំខែ (m³)</h2>
+                  <p id="monthlyChartSub" class="text-xs text-slate-500 dark:text-slate-400">-</p>
+                </div>
+                <div class="no-print inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800">
+                  <button type="button" id="chartTypeBar" class="rounded-md px-2.5 py-1 text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">Bar</button>
+                  <button type="button" id="chartTypeLine" class="rounded-md px-2.5 py-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Line</button>
+                </div>
+              </div>
+              <div class="relative h-56 sm:h-72"><canvas id="monthlyChart"></canvas></div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-sm font-moul text-slate-900 dark:text-white" data-i18n="insightsTitle">ចំណុចលេចធ្លោ</h2>
+                  <span class="rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-2.5 py-0.5 text-[10px] font-bold">LIVE</span>
+                </div>
+                <div id="standoutList" class="space-y-2.5 text-xs"></div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-700/60">
+                <div class="mb-3">
+                  <div class="text-xs sm:text-sm font-bold text-slate-800 dark:text-white" data-i18n="chartShareTitle">សមាមាត្រតាមរោងចក្រ / Plant Share</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="chartShareSub">ការចែករំលែកបរិមាណផលិតតាមរោងចក្រនីមួយៗ</div>
+                </div>
+                <div class="relative h-44 mx-auto max-w-[210px]"><canvas id="shareChart"></canvas></div>
+                <div id="shareLegendList" class="mt-3 space-y-2 text-xs"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+              <div class="mb-4">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white" data-i18n="chartTrendTitle">កំណើនផលិតកម្មពហុឆ្នាំ (2020 – 2026)</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="chartTrendSub">បរិមាណទឹកស្អាតផលិតបានសរុបប្រចាំឆ្នាំ (លាន m³)</p>
+              </div>
+              <div class="relative h-56 sm:h-72"><canvas id="multiYearChart"></canvas></div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+              <div class="mb-3">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white" data-i18n="navCompare">ប្រៀបធៀបរោងចក្រ</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="ovCompareSub">ទឹកស្អាត ទឹកឆៅ (m³) និងអត្រាបាត់បង់ (%)</p>
+              </div>
+              <div class="relative h-56 sm:h-72"><canvas id="ovCompareChart"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PLANTS TAB -->
+        <section id="tab-plants" class="tab-panel hidden animate-fadeIn space-y-5">
+          <div class="no-print flex flex-wrap items-center justify-between gap-3">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 flex-1 w-full">
+              <div class="relative col-span-2 sm:col-span-1 sm:min-w-[200px] sm:flex-1 sm:max-w-xs">
+                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"></i>
+                <input id="plantSearch" type="text" placeholder="ស្វែងរករោងចក្រ..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div class="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5">
+                <i data-lucide="calendar-range" class="h-4 w-4 text-blue-600 shrink-0"></i>
+                <select id="plantMonthSelect" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none">
+                  <option value="ALL">គ្រប់ខែ</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5">
+                <i data-lucide="calendar" class="h-4 w-4 text-indigo-600 shrink-0"></i>
+                <span class="text-xs text-slate-500 dark:text-slate-400" data-i18n="filterDayLabel">ថ្ងៃ៖</span>
+                <input id="plantDateInput" type="date" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none" />
+              </div>
+              <button type="button" id="clearPlantPeriodBtn" class="hidden inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">
+                <i data-lucide="x" class="h-3.5 w-3.5"></i>
+                <span data-i18n="clearFilter">សម្អាត</span>
+              </button>
+            </div>
+            <button type="button" id="exportPlantsCsv" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm transition-colors">
+              <i data-lucide="download" class="h-4 w-4"></i>
+              <span data-i18n="exportCsv">ទាញយក CSV</span>
+            </button>
+          </div>
+
+          <div id="plantsPeriodBanner" class="glass-card rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300"></div>
+
+          <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-800/70 text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <tr>
+                    <th class="px-5 py-3.5 font-semibold" data-i18n="colPlant">រោងចក្រ</th>
+                    <th class="px-5 py-3.5 font-semibold text-right" data-i18n="colClean">ទឹកស្អាត (m³)</th>
+                    <th class="px-5 py-3.5 font-semibold text-right" data-i18n="colRawPlan">ទឹកឆៅ / ផែនការ</th>
+                    <th class="px-5 py-3.5 font-semibold text-right" data-i18n="colRate">អត្រា / បាត់បង់</th>
+                    <th class="px-5 py-3.5 font-semibold text-right" data-i18n="colPress">សំពាធ (Bar)</th>
+                    <th class="no-print px-5 py-3.5 font-semibold text-right" data-i18n="colAction">សកម្មភាព</th>
+                  </tr>
+                </thead>
+                <tbody id="plantsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                <tfoot id="plantsTableFoot" class="bg-slate-50/90 dark:bg-slate-800/70 font-bold border-t border-slate-200 dark:border-slate-700"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- HYDRO & PRESSURE TAB -->
+        <section id="tab-hydro" class="tab-panel hidden animate-fadeIn space-y-6">
+          <div id="hydroDateRangeBar" class="no-print glass-card rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+              <span class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <i data-lucide="calendar-range" class="h-4 w-4 text-blue-600"></i>
+                <span data-i18n="dateRangeLabel">ចន្លោះកាលបរិច្ឆេទ៖</span>
+              </span>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="hydroFromDate" type="date" min="2020-01-01" max="2026-12-31" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400" data-i18n="dateToLabel">ដល់</span>
+                <input id="hydroToDate" type="date" min="2020-01-01" max="2026-12-31" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="hydroRangeBadge" class="hidden rounded-full bg-blue-50 dark:bg-blue-950 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:text-blue-300"></span>
+              <button type="button" id="clearHydroRangeBtn" class="hidden items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">
+                <i data-lucide="x" class="h-3.5 w-3.5"></i>
+                <span data-i18n="clearFilter">សម្អាត</span>
+              </button>
+            </div>
+          </div>
+          <div id="hydroAlertBox" class="hidden rounded-2xl border border-amber-200 bg-amber-50 dark:border-amber-900/60 dark:bg-amber-950/40 p-4 flex items-start gap-3">
+            <i data-lucide="alert-triangle" class="h-5 w-5 text-amber-600 shrink-0 mt-0.5"></i>
+            <div class="text-xs sm:text-sm text-amber-900 dark:text-amber-200" id="hydroAlertText">-</div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400" data-i18n="hydroActualPress">សំពាធជាក់ស្ដែង</span>
+                <span id="hydroPlantName" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 truncate max-w-[140px]">-</span>
+              </div>
+              <div class="space-y-1.5">
+                <div id="hydroPressVal" class="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">-</div>
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+                  <span class="font-medium text-slate-500 dark:text-slate-400" data-i18n="hydroSetpointPress">សំពាធ Setpoint</span>
+                  <span id="hydroSetpointVal" class="font-bold tabular-nums text-indigo-600 dark:text-indigo-400">3.50 Bar</span>
+                </div>
+              </div>
+              <div id="hydroPressStatus" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">-</div>
+            </div>
+            <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm flex flex-col justify-between">
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2" data-i18n="hydroPressVarianceTitle">ទិន្នន័យបំរែបំរួលសំពាធជាក់ស្ដែង ធៀបជាមួយ Setpoint (Bar)</div>
+              <div>
+                <div id="hydroPressDiffVal" class="text-2xl font-bold tabular-nums">-</div>
+                <div id="hydroPressDiffSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">-</div>
+              </div>
+              <div id="hydroPressDiffNote" class="text-[11px] text-slate-400 dark:text-slate-500 mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">-</div>
+            </div>
+            <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400" data-i18n="hydroAvgRiver">កំពស់ទឹកទន្លេរជាមធ្យម</span>
+                <span id="hydroRiverRange" class="text-[11px] text-slate-400 tabular-nums">-</span>
+              </div>
+              <div id="hydroRiverVal" class="text-2xl font-bold tabular-nums text-sky-600 dark:text-sky-400">-</div>
+              <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-500 dark:text-slate-400" data-i18n="hydroRiverYoY">ធៀបថ្ងៃក្នុងឆ្នាំនេះ និងថ្ងៃឆ្នាំមុន</span>
+                  <span id="hydroRiverYoYVal" class="font-bold tabular-nums text-slate-700 dark:text-slate-200">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-500 dark:text-slate-400" data-i18n="hydroRiverDoD">ធៀបថ្ងៃនេះ និងថ្ងៃម្សិលមិញ</span>
+                  <span id="hydroRiverDoDVal" class="font-bold tabular-nums text-slate-700 dark:text-slate-200">-</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+              <h2 class="text-sm font-bold mb-4" data-i18n="chartPressTitle">សំពាធទឹកចែកចាយប្រចាំខែ (Bar)</h2>
+              <div class="relative h-56 sm:h-72"><canvas id="pressChart"></canvas></div>
+            </div>
+            <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+              <h2 class="text-sm font-bold mb-4" data-i18n="chartRiverTitle">កំពស់ទឹកទន្លេ / បឹងប្រចាំខែ (m)</h2>
+              <div class="relative h-56 sm:h-72"><canvas id="riverChart"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PLANT COMPARISON TAB -->
+        <section id="tab-compare" class="tab-panel hidden animate-fadeIn space-y-6">
+          <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2 mb-5">
+              <span class="shrink-0 text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="filter" class="h-3.5 w-3.5 text-blue-600"></i>
+                <span data-i18n="comparePick">ជ្រើសរើសរោងចក្រ៖</span>
+              </span>
+              <div id="comparePlantPills" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
+            <div class="relative h-56 sm:h-72"><canvas id="compareChart"></canvas></div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-800/70 text-xs uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                  <tr>
+                    <th class="px-5 py-3.5 font-semibold" data-i18n="colPlant">រោងចក្រ</th>
+                    <th class="px-5 py-3.5 font-semibold text-right" data-i18n="colClean">ទឹកស្អាត (m³)</th>
+                    <th class="px-5 py-3.5 font-semibold text-right" data-i18n="colLossPct">បាត់បង់ (%)</th>
+                    <th class="px-5 py-3.5 font-semibold text-right">PAC (g/m³)</th>
+                    <th class="px-5 py-3.5 font-semibold text-right">Energy (Wh/m³)</th>
+                    <th class="px-5 py-3.5 font-semibold text-right" data-i18n="colPress">សំពាធ (Bar)</th>
+                  </tr>
+                </thead>
+                <tbody id="compareTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- DAILY RECORDS TAB -->
+        <section id="tab-daily" class="tab-panel hidden animate-fadeIn space-y-5">
+          <div class="no-print flex flex-wrap items-center justify-between gap-3">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+              <select id="dailyMonthFilter" class="col-span-2 sm:col-span-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm">
+                <option value="all">គ្រប់ខែទាំងអស់ (All Months)</option>
+                <option value="1">មករា (Jan)</option><option value="2">កុម្ភៈ (Feb)</option><option value="3">មីនា (Mar)</option>
+                <option value="4">មេសា (Apr)</option><option value="5">ឧសភា (May)</option><option value="6">មិថុនា (Jun)</option>
+                <option value="7">កក្កដា (Jul)</option><option value="8">សីហា (Aug)</option><option value="9">កញ្ញា (Sep)</option>
+                <option value="10">តុលា (Oct)</option><option value="11">វិច្ឆិកា (Nov)</option><option value="12">ធ្នូ (Dec)</option>
+              </select>
+              <input id="dailyFromDate" type="date" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs" title="From Date" />
+              <input id="dailyToDate" type="date" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs" title="To Date" />
+              <input id="dailySearch" type="text" placeholder="ស្វែងរកថ្ងៃទី (ឧ. 2023-05)..." class="col-span-2 sm:col-span-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <select id="dailyPlantMode" class="col-span-2 sm:col-span-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm font-medium text-blue-700 dark:text-blue-300">
+                <option value="breakdown">បំបែកតាមរោងចក្រ (By Plant)</option>
+                <option value="summary">សរុបប្រចាំថ្ងៃ (Daily Total)</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="openAddDailyModal" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm transition-colors">
+                <i data-lucide="plus" class="h-4 w-4"></i>
+                <span data-i18n="addRecord">បន្ថែមកំណត់ត្រា</span>
+              </button>
+              <button type="button" id="exportDailyCsv" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 px-3.5 py-2 text-xs sm:text-sm font-semibold">
+                <i data-lucide="download" class="h-4 w-4"></i>
+                <span>CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-800/70 text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <tr>
+                    <th class="px-5 py-3.5 font-semibold" data-i18n="colDate">កាលបរិច្ឆេទ</th>
+                    <th class="px-5 py-3.5 font-semibold" data-i18n="colPlant">រោងចក្រ</th>
+                    <th class="px-5 py-3.5 font-semibold text-right" data-i18n="colRaw">ទឹកឆៅ (m³)</th>
+                    <th class="px-5 py-3.5 font-semibold text-right" data-i18n="colClean">ទឹកស្អាត (m³)</th>
+                    <th class="px-5 py-3.5 font-semibold text-right" data-i18n="colLossPct">បាត់បង់ (%)</th>
+                    <th class="px-5 py-3.5 font-semibold text-right">PAC (Kg)</th>
+                    <th class="px-5 py-3.5 font-semibold text-right" data-i18n="colElec">អគ្គិសនី (kWh)</th>
+                  </tr>
+                </thead>
+                <tbody id="dailyTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+            <div class="no-print flex items-center justify-between px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 text-xs text-slate-500">
+              <span id="dailyPaginationInfo">-</span>
+              <div class="flex items-center gap-2">
+                <button type="button" id="prevPageBtn" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 font-medium hover:bg-slate-50 disabled:opacity-40">Prev</button>
+                <button type="button" id="nextPageBtn" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 font-medium hover:bg-slate-50 disabled:opacity-40">Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RESOURCES TAB -->
+        <section id="tab-resources" class="tab-panel hidden animate-fadeIn space-y-6">
+          <div id="resDateRangeBar" class="no-print glass-card rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+              <span class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <i data-lucide="calendar-range" class="h-4 w-4 text-blue-600"></i>
+                <span data-i18n="dateRangeLabel">ចន្លោះកាលបរិច្ឆេទ៖</span>
+              </span>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="resFromDate" type="date" min="2020-01-01" max="2026-12-31" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400" data-i18n="dateToLabel">ដល់</span>
+                <input id="resToDate" type="date" min="2020-01-01" max="2026-12-31" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="resRangeBadge" class="hidden rounded-full bg-blue-50 dark:bg-blue-950 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:text-blue-300"></span>
+              <button type="button" id="clearResRangeBtn" class="hidden items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">
+                <i data-lucide="x" class="h-3.5 w-3.5"></i>
+                <span data-i18n="clearFilter">សម្អាត</span>
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- KPI Card 1: Electricity -->
+            <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                  <i data-lucide="zap" class="h-4 w-4 text-amber-500 shrink-0"></i>
+                  <span>អត្រាធៀបផែនការ</span>
+                </span>
+                <span id="resElecIntensity" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">-</span>
+              </div>
+              <div class="space-y-2 text-xs sm:text-[13px]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300" data-i18n="resElecTotal">ថាមពលអគ្គិនី សរុបជាក់ស្តែង</span>
+                  <span id="resElecVal" class="font-bold tabular-nums text-slate-900 dark:text-white">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300">ថាមពលអគ្គិសនីផែនការ</span>
+                  <span id="resElecPlan" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
+                  <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ជាក់ស្ដែង</span>
+                  <span id="resElecAvgActual" class="font-bold tabular-nums text-blue-600 dark:text-blue-400">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ផែនការ</span>
+                  <span id="resElecAvgPlan" class="font-bold tabular-nums text-indigo-600 dark:text-indigo-400">-</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- KPI Card 2: PAC -->
+            <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                  <i data-lucide="flask-conical" class="h-4 w-4 text-emerald-500 shrink-0"></i>
+                  <span>អត្រាធៀបផែនការ</span>
+                </span>
+                <span id="resPacIntensity" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">-</span>
+              </div>
+              <div class="space-y-2 text-xs sm:text-[13px]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300" data-i18n="resPacTotal">បរិមាណ PAC សរុបជាក់ស្ដែង</span>
+                  <span id="resPacVal" class="font-bold tabular-nums text-slate-900 dark:text-white">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300">បរិមាណ PAC ផែនការ</span>
+                  <span id="resPacPlan" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
+                  <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ជាក់ស្ដែង</span>
+                  <span id="resPacAvgActual" class="font-bold tabular-nums text-blue-600 dark:text-blue-400">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ផែនការ</span>
+                  <span id="resPacAvgPlan" class="font-bold tabular-nums text-indigo-600 dark:text-indigo-400">-</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="extraChemGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+            <!-- KPI Card 4: Chlorine Gas -->
+            <div class="glass-card rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-white">អត្រាធៀបផែនការ</span>
+                <span id="resClGasRate" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">-</span>
+              </div>
+              <div class="space-y-1.5 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300">បរិមាណ Chlorine Gas សរុបជាក់ស្ដែង</span>
+                  <span id="resClGasVal" class="font-bold tabular-nums text-slate-900 dark:text-white">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300">បរិមាណ Chlorine Gas ផែនការ</span>
+                  <span id="resClGasPlan" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-white/10">
+                  <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ជាក់ស្ដែង</span>
+                  <span id="resClGasAvgActual" class="font-bold tabular-nums text-blue-600 dark:text-blue-400">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ផែនការ</span>
+                  <span id="resClGasAvgPlan" class="font-bold tabular-nums text-indigo-600 dark:text-indigo-400">-</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- KPI Card 5: NaClO -->
+            <div class="glass-card rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-white">អត្រាធៀបផែនការ</span>
+                <span id="resNacloRate" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">-</span>
+              </div>
+              <div class="space-y-1.5 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300">បរិមាណ NaClo សរុបជាក់ស្ដែង</span>
+                  <span id="resNacloVal" class="font-bold tabular-nums text-slate-900 dark:text-white">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300">បរិមាណ NaClo ផែនការ</span>
+                  <span id="resNacloPlan" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-white/10">
+                  <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ជាក់ស្ដែង</span>
+                  <span id="resNacloAvgActual" class="font-bold tabular-nums text-blue-600 dark:text-blue-400">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ផែនការ</span>
+                  <span id="resNacloAvgPlan" class="font-bold tabular-nums text-indigo-600 dark:text-indigo-400">-</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- KPI Card 6: Hydrated Lime -->
+            <div class="glass-card rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-white">អត្រាធៀបផែនការ</span>
+                <span id="resLimeRate" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">-</span>
+              </div>
+              <div class="space-y-1.5 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300">បរិមាណ Lime សរុបជាក់ស្ដែង</span>
+                  <span id="resLimeVal" class="font-bold tabular-nums text-slate-900 dark:text-white">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300">បរិមាណ Lime ផែនការ</span>
+                  <span id="resLimePlan" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-white/10">
+                  <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ជាក់ស្ដែង</span>
+                  <span id="resLimeAvgActual" class="font-bold tabular-nums text-blue-600 dark:text-blue-400">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ផែនការ</span>
+                  <span id="resLimeAvgPlan" class="font-bold tabular-nums text-indigo-600 dark:text-indigo-400">-</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- KPI Card 7: Chlorine Powder -->
+            <div class="glass-card rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-white">អត្រាធៀបផែនការ</span>
+                <span id="resClPowRate" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">-</span>
+              </div>
+              <div class="space-y-1.5 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300">បរិមាណ ក្ល័រ ម្សៅ សរុបជាក់ស្ដែង</span>
+                  <span id="resClPowVal" class="font-bold tabular-nums text-slate-900 dark:text-white">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300">បរិមាណ ក្ល័រ ម្សៅ ផែនការ</span>
+                  <span id="resClPowPlan" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-white/10">
+                  <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ជាក់ស្ដែង</span>
+                  <span id="resClPowAvgActual" class="font-bold tabular-nums text-blue-600 dark:text-blue-400">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ផែនការ</span>
+                  <span id="resClPowAvgPlan" class="font-bold tabular-nums text-indigo-600 dark:text-indigo-400">-</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 id="chemChartTitle" class="text-sm font-bold" data-i18n="chartPacTitle">បរិមាណវត្ថុធាតុដើម គិតជា g/m³</h2>
+                <div id="chemChartPills" class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" data-chem="all" class="chem-pill-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold bg-emerald-600 text-white shadow-sm transition-colors">សរុបទាំង ៥</button>
+                  <button type="button" data-chem="pac" class="chem-pill-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">PAC</button>
+                  <button type="button" data-chem="cl_gas" class="chem-pill-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Chlorine Gas</button>
+                  <button type="button" data-chem="naclo" class="chem-pill-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">NaClO</button>
+                  <button type="button" data-chem="lime" class="chem-pill-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Lime</button>
+                  <button type="button" data-chem="cl_pow" class="chem-pill-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">ក្ល័រ ម្សៅ</button>
+                </div>
+              </div>
+              <div id="chemLegendBar" class="mb-2.5 flex flex-col gap-1 text-[11px]"></div>
+              <div class="relative h-64 sm:h-72"><canvas id="pacChart"></canvas></div>
+            </div>
+            <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+              <h2 class="text-sm font-bold mb-4" data-i18n="chartElecTitle">ការប្រើប្រាស់អគ្គិសនីប្រចាំខែ (kWh & Wh/m³)</h2>
+              <div class="relative h-56 sm:h-72"><canvas id="elecChart"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- IMPORT / EXPORT TAB -->
+        <section id="tab-import" class="tab-panel hidden animate-fadeIn space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600">
+                  <i data-lucide="file-up" class="h-5 w-5"></i>
+                </div>
+                <div>
+                  <h2 class="text-base font-bold" data-i18n="importTitle">នាំចូលឯកសារ CSV ប្រចាំថ្ងៃ</h2>
+                  <p class="text-xs text-slate-500" data-i18n="importSub">បញ្ចូលទិន្នន័យបន្ថែមពី Google Sheets (ជួរឈរ: Date, Raw, Clean, PAC, Elec)</p>
+                </div>
+              </div>
+              <input id="csvFileInput" type="file" accept=".csv" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+              <div id="importStatus" class="text-xs text-slate-500"></div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600">
+                  <i data-lucide="file-spreadsheet" class="h-5 w-5"></i>
+                </div>
+                <div>
+                  <h2 class="text-base font-bold" data-i18n="exportTitle">នាំចេញរបាយការណ៍សង្ខេប</h2>
+                  <p class="text-xs text-slate-500" data-i18n="exportSub">ទាញយកទិន្នន័យឆ្នាំដែលបានជ្រើសរើសជាទម្រង់ CSV ឬ JSON</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <button type="button" id="exportSummaryJson" class="rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white px-4 py-2.5 text-xs font-semibold">Export JSON</button>
+                <button type="button" id="exportSummaryCsvBtn" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 text-xs font-semibold">Export Annual CSV</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Plant Detail Modal -->
+  <div id="plantModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="modalPlantTitle" class="text-lg font-bold">-</h3>
+          <p id="modalPlantSub" class="text-xs text-slate-500">-</p>
+        </div>
+        <button type="button" id="closePlantModal" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div id="modalPlantMetrics" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      <div class="relative h-52 sm:h-64"><canvas id="modalPlantChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Add Daily Record Modal -->
+  <div id="addDailyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold" data-i18n="addRecord">បន្ថែមកំណត់ត្រាប្រចាំថ្ងៃ</h3>
+        <button type="button" id="closeAddDailyModal" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <form id="addDailyForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium mb-1">កាលបរិច្ឆេទ (Date)</label>
+          <input id="inpDate" type="date" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">ទឹកឆៅ (m³)</label>
+            <input id="inpRaw" type="number" min="0" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">ទឹកស្អាត (m³)</label>
+            <input id="inpClean" type="number" min="0" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">PAC (Kg)</label>
+            <input id="inpPac" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">អគ្គិសនី (kWh)</label>
+            <input id="inpElec" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelAddDaily" class="rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs font-semibold">បោះបង់</button>
+          <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 text-xs font-semibold">រក្សាទុក</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="execLoading">កំពុងទាញទិន្នន័យ…</div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 text-xs font-semibold shadow-xl"></div>
+
+  <script>
+    let RAW_DB = {};
+
+    const PLANT_NAMES = {
+      BKG: { km: 'បាក់ខែង (BKG)', en: 'Bakheng WTP (BKG)' },
+      NRD: { km: 'និរោធ (NRD)', en: 'Nirodh WTP (NRD)' },
+      PPR: { km: 'ភូមិព្រែក (PPR)', en: 'Phum Prek WTP (PPR)' },
+      CCW: { km: 'ជ្រោយចង្វារ (CCW)', en: 'Chrouy Chongwar WTP (CCW)' },
+      CCM: { km: 'ចំការមន (CCM)', en: 'Chamcarmorn WTP (CCM)' },
+      TKM: { km: 'តាខ្មៅ (TKM)', en: 'Ta Khmau WTP (TKM)' },
+      BTH: { km: 'បឹងធំ (BTH)', en: 'Boeung Thom WTP (BTH)' },
+      TBK: { km: 'ត្បូងឃ្មុំ (TBK)', en: 'Tbong Khmum WTP (TBK)' },
+      MLE: { km: 'ម្លេច (MLE)', en: 'Mlech WTP (MLE)' },
+      TOTAL: { km: 'រោងចក្រទាំងអស់ (All WTPs)', en: 'All WTPs' }
+    };
+
+    const MONTHS_KH = ['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
+    const MONTHS_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const QUARTERS = { ALL: [1,2,3,4,5,6,7,8,9,10,11,12], Q1: [1,2,3], Q2: [4,5,6], Q3: [7,8,9], Q4: [10,11,12] };
+    const PREV_YEAR = { '2026': '2025', '2025': '2024', '2024': '2023', '2023': '2022', '2022': '2021', '2021': '2020', '2020': null };
+
+    const I18N = {
+      km: {
+        deptSubtitle: 'ប្រព័ន្ធគ្រប់គ្រងផលិតកម្ម',
+        navOverview: 'ទិដ្ឋភាពទូទៅ',
+        navPlants: 'រោងចក្រផលិតទឹកស្អាត',
+        navHydro: 'សំពាធ និងទឹកទន្លេ',
+        navCompare: 'ប្រៀបធៀបរោងចក្រ',
+        navDaily: 'កំណត់ត្រាប្រចាំថ្ងៃ',
+        navResources: 'វត្ថុធាតុដើម និងថាមពល',
+        navImport: 'នាំចូល / នាំចេញទិន្នន័យ',
+        headerSub: 'រដ្ឋាករទឹកស្វយ័តក្រុងភ្នំពេញ — នាយកដ្ឋានគ្រប់គ្រងប្រព័ន្ធផលិតកម្ម',
+        dataSource: 'ប្រភពទិន្នន័យ',
+        verified: 'ពិតប្រាកដ',
+        insightsTitle: 'ចំណុចលេចធ្លោ',
+        filterPlantLabel: 'រោងចក្រ៖',
+        filterDayLabel: 'ថ្ងៃ៖',
+        dateRangeLabel: 'ចន្លោះកាលបរិច្ឆេទ៖',
+        dateToLabel: 'ដល់',
+        clearFilter: 'សម្អាត',
+        qAll: 'ពេញឆ្នាំ',
+        kpiClean: 'បរិមាណទឹកស្អាតផលិតជាក់ស្តែងសរុប',
+        kpiCleanTitle: 'ផលិតកម្មទឹកស្អាត',
+        kpiPlan: 'អត្រាទឹកផលិតជាក់ស្តែងធៀបផែនការ',
+        kpiLoss: 'អត្រាទឹកបាត់បង់ក្នុង Process',
+        kpiDailyAvg: 'សំពាធជាមធ្យមប្រចាំថ្ងៃ',
+        chartMonthlyTitle: 'ផលិតកម្មទឹកស្អាតប្រចាំខែ (m³)',
+        chartShareTitle: 'សមាមាត្រតាមរោងចក្រ / Plant Share',
+        chartShareSub: 'ការចែករំលែកបរិមាណផលិតតាមរោងចក្រនីមួយៗ',
+        chartShareSub: 'សមាមាត្រទឹកស្អាតសរុប (%)',
+        chartTrendTitle: 'កំណើនផលិតកម្មពហុឆ្នាំ (2020 – 2026)',
+        chartTrendSub: 'បរិមាណទឹកស្អាតផលិតបានសរុបប្រចាំឆ្នាំ (លាន m³)',
+        ovCompareSub: 'ទឹកស្អាត ទឹកឆៅ (m³) និងអត្រាបាត់បង់ (%)',
+        exportCsv: 'ទាញយក CSV',
+        colPlant: 'រោងចក្រ',
+        colClean: 'ទឹកស្អាត (m³)',
+        colRawPlan: 'ទឹកឆៅ / ផែនការ',
+        colRate: 'អត្រា / បាត់បង់',
+        colPress: 'សំពាធ (Bar)',
+        colAction: 'សកម្មភាព',
+        hydroAvgPress: 'សំពាធចែកចាយមធ្យម',
+        hydroActualPress: 'សំពាធជាក់ស្ដែង',
+        hydroSetpointPress: 'សំពាធ Setpoint',
+        hydroPressVarianceTitle: 'ទិន្នន័យបំរែបំរួលសំពាធជាក់ស្ដែង ធៀបជាមួយ Setpoint (Bar)',
+        hydroAvgRiver: 'កំពស់ទឹកទន្លេរជាមធ្យម',
+        hydroRiverYoY: 'ធៀបថ្ងៃក្នុងឆ្នាំនេះ និងថ្ងៃឆ្នាំមុន',
+        hydroRiverDoD: 'ធៀបថ្ងៃនេះ និងថ្ងៃម្សិលមិញ',
+        hydroPlantLabel: 'រោងចក្រដែលកំពុងមើល',
+        hydroSourceNote: 'សំពាធ (២០២១–២០២៥) · ទឹកទន្លេ (២០២០–២០២៣)',
+        chartPressTitle: 'សំពាធទឹកចែកចាយប្រចាំខែ (Bar)',
+        chartRiverTitle: 'កំពស់ទឹកទន្លេ / បឹងប្រចាំខែ (m)',
+        comparePick: 'ជ្រើសរើសរោងចក្រ៖',
+        addRecord: 'បន្ថែមកំណត់ត្រា',
+        colDate: 'កាលបរិច្ឆេទ',
+        colRaw: 'ទឹកឆៅ (m³)',
+        colLossPct: 'បាត់បង់ (%)',
+        colElec: 'អគ្គិសនី (kWh)',
+        resPacTotal: 'បរិមាណ PAC សរុបជាក់ស្ដែង',
+        resElecTotal: 'ថាមពលអគ្គិនី សរុបជាក់ស្តែង',
+        resNoteTitle: 'សម្គាល់ទិន្នន័យ',
+        chartPacTitle: 'បរិមាណវត្ថុធាតុដើម គិតជា g/m³',
+        chartElecTitle: 'ការប្រើប្រាស់អគ្គិសនីប្រចាំខែ (kWh & Wh/m³)',
+        importTitle: 'នាំចូលឯកសារ CSV ប្រចាំថ្ងៃ',
+        importSub: 'បញ្ចូលទិន្នន័យបន្ថែមពី Google Sheets (Date, Raw, Clean, PAC, Elec)',
+        exportTitle: 'នាំចេញរបាយការណ៍សង្ខេប',
+        exportSub: 'ទាញយកទិន្នន័យឆ្នាំដែលបានជ្រើសរើសជាទម្រង់ CSV ឬ JSON'
+      },
+      en: {
+        deptSubtitle: 'Production Management',
+        navOverview: 'Overview',
+        navPlants: 'Treatment Plants',
+        navHydro: 'Hydro & Pressure',
+        navCompare: 'Compare Plants',
+        navDaily: 'Daily Records',
+        navResources: 'Chemicals & Energy',
+        navImport: 'Import / Export',
+        headerSub: 'Phnom Penh Water Supply Authority — Production System Management',
+        dataSource: 'Data Source',
+        verified: 'Verified',
+        insightsTitle: 'What Stands Out',
+        filterPlantLabel: 'Plant:',
+        filterDayLabel: 'Day:',
+        dateRangeLabel: 'Date Range:',
+        dateToLabel: 'to',
+        clearFilter: 'Clear',
+        qAll: 'Full Year',
+        kpiClean: 'Total Actual Clean Water',
+        kpiCleanTitle: 'Clean Water Production',
+        kpiPlan: 'Actual vs Plan Rate',
+        kpiLoss: 'Process Water Loss Rate',
+        kpiDailyAvg: 'Daily Avg Pressure',
+        chartMonthlyTitle: 'Monthly Clean Water Production (m³)',
+        chartShareTitle: 'សមាមាត្រតាមរោងចក្រ / Plant Share',
+        chartShareSub: 'Production share across water treatment plants',
+        chartShareSub: 'Share of total clean water (%)',
+        chartTrendTitle: 'Multi-Year Production Growth (2020 – 2026)',
+        chartTrendSub: 'Annual clean water output (Million m³)',
+        exportCsv: 'Export CSV',
+        colPlant: 'Treatment Plant',
+        colClean: 'Clean Water (m³)',
+        colRawPlan: 'Raw / Plan',
+        colRate: 'Progress / Loss',
+        colPress: 'Pressure (Bar)',
+        colAction: 'Action',
+        hydroAvgPress: 'Avg Distribution Pressure',
+        hydroActualPress: 'Actual Pressure',
+        hydroSetpointPress: 'Setpoint Pressure',
+        hydroPressVarianceTitle: 'Actual Pressure Variance vs Setpoint (Bar)',
+        hydroAvgRiver: 'Average River Level',
+        hydroRiverYoY: 'This Year vs Last Year',
+        hydroRiverDoD: 'Today vs Yesterday',
+        hydroPlantLabel: 'Selected Plant',
+        hydroSourceNote: 'Pressure (2021–2026) · River (2020–2026)',
+        chartPressTitle: 'Monthly Distribution Pressure (Bar)',
+        chartRiverTitle: 'Monthly River / Lake Level (m)',
+        comparePick: 'Select Plants:',
+        addRecord: 'Add Record',
+        colDate: 'Date',
+        colRaw: 'Raw Water (m³)',
+        colLossPct: 'Loss (%)',
+        colElec: 'Electricity (kWh)',
+        resPacTotal: 'Total PAC Coagulant',
+        resElecTotal: 'Total Electricity',
+        resNoteTitle: 'Dataset Notes',
+        chartPacTitle: 'Raw Material Usage (g/m³)',
+        chartElecTitle: 'Monthly Electricity Intensity (Wh/m³)',
+        importTitle: 'Import Daily CSV',
+        importSub: 'Load extra daily rows (Date, Raw, Clean, PAC, Elec)',
+        exportTitle: 'Export Summary Report',
+        exportSub: 'Download selected year data as CSV or JSON'
+      }
+    };
+
+    const state = {
+      tab: 'overview',
+      year: '2025',
+      quarter: 'ALL',
+      month: 'ALL',
+      day: '',
+      fromDate: '',
+      toDate: '',
+      hydroFromDate: '',
+      hydroToDate: '',
+      resChem: 'all',
+      resFromDate: '',
+      resToDate: '',
+      plant: 'TOTAL',
+      lang: 'km',
+      chartType: 'bar',
+      dailyPage: 1,
+      dailyPageSize: 15,
+      comparePlants: [],
+      charts: {}
+    };
+
+    const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+    const fmtM = (n) => (Number(n || 0) / 1e6).toFixed(2) + 'M';
+    const fmtAuto = (n) => Math.abs(Number(n || 0)) < 1e6 ? fmt(Math.round(Number(n || 0))) + ' m³' : fmtM(n);
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      try { localStorage.setItem('ppwsa_theme', isDark ? 'dark' : 'light'); } catch {}
+    }
+
+    function renderPlantPills() {}
+
+    function populatePlantSelect() {
+      const sel = document.getElementById('plantSelect');
+      const cur = state.plant;
+      const yd = RAW_DB[state.year];
+      const keys = Object.keys(yd.plants).filter(k => k !== 'TOTAL');
+      sel.innerHTML = `<option value="TOTAL">${PLANT_NAMES.TOTAL[state.lang]}</option>` +
+        keys.map(k => `<option value="${k}">${PLANT_NAMES[k]?.[state.lang] || k}</option>`).join('');
+      sel.value = yd.plants[cur] ? cur : 'TOTAL';
+      state.plant = sel.value;
+      renderPlantPills();
+
+      // Sync Compare multi-select pills
+      state.comparePlants = state.comparePlants.filter(k => keys.includes(k));
+      renderComparePills();
+    }
+
+    function getActiveMonths() {
+      if (state.day) {
+        const m = parseInt(state.day.split('-')[1], 10);
+        if (m >= 1 && m <= 12) return [m];
+      }
+      if (state.month !== 'ALL') return [Number(state.month)];
+      return QUARTERS[state.quarter] || QUARTERS.ALL;
+    }
+
+    function populateMonthSelects() {
+      const months = state.lang === 'km' ? MONTHS_KH : MONTHS_EN;
+      const allLabel = state.lang === 'km' ? 'គ្រប់ខែ' : 'All Months';
+      const opts = `<option value="ALL">${allLabel}</option>` +
+        months.map((m, idx) => `<option value="${idx + 1}">${m}</option>`).join('');
+      ['monthSelect', 'plantMonthSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.innerHTML = opts;
+          el.value = state.month;
+        }
+      });
+      const dateInp = document.getElementById('plantDateInput');
+      if (dateInp) {
+        dateInp.min = `${state.year}-01-01`;
+        dateInp.max = `${state.year}-12-31`;
+        dateInp.value = state.day || '';
+      }
+      const clrBtn = document.getElementById('clearPlantPeriodBtn');
+      if (clrBtn) {
+        const hasFilter = state.month !== 'ALL' || Boolean(state.day) || state.quarter !== 'ALL';
+        clrBtn.classList.toggle('hidden', !hasFilter);
+        clrBtn.classList.toggle('inline-flex', hasFilter);
+      }
+    }
+
+    function getPlantPeriodMetrics(yd, k) {
+      const p = yd.plants[k] || {};
+      const qMonths = getActiveMonths();
+      const mData = yd.monthly[k] || {};
+
+      if (state.day) {
+        const m = parseInt(state.day.split('-')[1], 10);
+        const mKey = String(m);
+        const plantM = mData[mKey] || {};
+        const totM = yd.monthly?.TOTAL?.[mKey] || {};
+        const dayRec = (yd.daily || []).find(r => r.d === state.day);
+        const daysInMonth = new Date(Number(state.year), m, 0).getDate();
+
+        if (k === 'TOTAL' && dayRec) {
+          return {
+            clean: dayRec.clean || 0,
+            raw: dayRec.raw || 0,
+            plan: dayRec.plan || Math.round((totM.plan || 0) / daysInMonth),
+            pac: dayRec.pac || 0,
+            elec: dayRec.elec || 0,
+            pac_plan: dayRec.pac_plan || Math.round((totM.pac_plan || 0) / daysInMonth),
+            elec_plan: dayRec.elec_plan || Math.round((totM.elec_plan || 0) / daysInMonth),
+            cl_gas: dayRec.cl_gas || 0, cl_gas_plan: dayRec.cl_gas_plan || 0,
+            naclo: dayRec.naclo || 0, naclo_plan: dayRec.naclo_plan || 0,
+            lime: dayRec.lime || 0, lime_plan: dayRec.lime_plan || 0,
+            cl_pow: dayRec.cl_pow || 0, cl_pow_plan: dayRec.cl_pow_plan || 0,
+            avg_press: dayRec.press ?? totM.press ?? p.avg_press ?? null,
+            days: 1,
+            isApprox: false
+          };
+        }
+        if (k !== 'TOTAL' && dayRec && dayRec.by_plant && dayRec.by_plant[k]) {
+          const bp = dayRec.by_plant[k];
+          return {
+            clean: bp.clean || 0,
+            raw: bp.raw || 0,
+            plan: bp.plan || Math.round((plantM.plan || 0) / daysInMonth),
+            pac: bp.pac || 0,
+            elec: bp.elec || 0,
+            pac_plan: bp.pac_plan || Math.round((plantM.pac_plan || 0) / daysInMonth),
+            elec_plan: bp.elec_plan || Math.round((plantM.elec_plan || 0) / daysInMonth),
+            cl_gas: bp.cl_gas || 0, cl_gas_plan: bp.cl_gas_plan || 0,
+            naclo: bp.naclo || 0, naclo_plan: bp.naclo_plan || 0,
+            lime: bp.lime || 0, lime_plan: bp.lime_plan || 0,
+            cl_pow: bp.cl_pow || 0, cl_pow_plan: bp.cl_pow_plan || 0,
+            avg_press: bp.press ?? plantM.press ?? p.avg_press ?? null,
+            days: 1,
+            isApprox: false
+          };
+        }
+        const totMClean = totM.clean || Object.entries(yd.monthly).filter(([pk]) => pk !== 'TOTAL').reduce((s, [, mv]) => s + (mv[mKey]?.clean || 0), 0);
+        const share = totMClean > 0 ? (plantM.clean || 0) / totMClean : 0;
+        const cleanEst = dayRec ? Math.round((dayRec.clean || 0) * share) : Math.round((plantM.clean || 0) / daysInMonth);
+        const rawEst = dayRec && dayRec.raw > 0 ? Math.round(dayRec.raw * share) : Math.round((plantM.raw || 0) / daysInMonth);
+        const planEst = Math.round((plantM.plan || 0) / daysInMonth);
+        return {
+          clean: cleanEst,
+          raw: rawEst,
+          plan: planEst,
+          pac: dayRec ? Math.round((dayRec.pac || 0) * share) : Math.round((plantM.pac || 0) / daysInMonth),
+          elec: dayRec ? Math.round((dayRec.elec || 0) * share) : Math.round((plantM.elec || 0) / daysInMonth),
+          avg_press: plantM.press ?? p.avg_press ?? null,
+          days: 1,
+          isApprox: true
+        };
+      }
+
+      if (state.quarter === 'ALL' && state.month === 'ALL') {
+        return { ...p, isApprox: false };
+      }
+
+      const s = sumQuarter(mData, qMonths);
+      const pressList = qMonths.map(m => mData[String(m)]?.press).filter(v => v !== null && v !== undefined);
+      const avgP = pressList.length ? Number((pressList.reduce((a, b) => a + b, 0) / pressList.length).toFixed(2)) : (p.avg_press ?? null);
+      const progress = s.plan > 0 ? Number(((s.clean / s.plan) * 100).toFixed(2)) : null;
+      const loss = s.raw > 0 ? Number((((s.raw - s.clean) / s.raw) * 100).toFixed(2)) : p.loss;
+      return {
+        clean: s.clean,
+        raw: s.raw,
+        plan: s.plan,
+        pac: s.pac,
+        elec: s.elec,
+        pac_plan: s.pac_plan,
+        elec_plan: s.elec_plan,
+        cl_gas: s.cl_gas, cl_gas_plan: s.cl_gas_plan,
+        naclo: s.naclo, naclo_plan: s.naclo_plan,
+        lime: s.lime, lime_plan: s.lime_plan,
+        cl_pow: s.cl_pow, cl_pow_plan: s.cl_pow_plan,
+        avg_press: avgP,
+        progress,
+        loss,
+        days: Math.round(qMonths.length * 30.4),
+        isApprox: false
+      };
+    }
+
+    function applyLang() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      const activeNav = document.querySelector(`.nav-btn[data-tab="${state.tab}"] span`);
+      if (activeNav) document.getElementById('pageTitle').textContent = activeNav.textContent;
+      populatePlantSelect();
+      populateMonthSelects();
+      renderAll();
+    }
+
+    function destroyChart(id) {
+      if (state.charts[id]) {
+        state.charts[id].destroy();
+        delete state.charts[id];
+      }
+    }
+
+    function sumQuarter(mObj, qMonths) {
+      return qMonths.reduce((acc, m) => {
+        const r = mObj[String(m)] || {};
+        acc.clean += r.clean || 0;
+        acc.raw += r.raw || 0;
+        acc.plan += r.plan || 0;
+        acc.pac += r.pac || 0;
+        acc.elec += r.elec || 0;
+        acc.pac_plan += r.pac_plan || 0;
+        acc.elec_plan += r.elec_plan || 0;
+        acc.cl_gas += r.cl_gas || 0;
+        acc.cl_gas_plan += r.cl_gas_plan || 0;
+        acc.naclo += r.naclo || 0;
+        acc.naclo_plan += r.naclo_plan || 0;
+        acc.lime += r.lime || 0;
+        acc.lime_plan += r.lime_plan || 0;
+        acc.cl_pow += r.cl_pow || 0;
+        acc.cl_pow_plan += r.cl_pow_plan || 0;
+        return acc;
+      }, { clean: 0, raw: 0, plan: 0, pac: 0, elec: 0, pac_plan: 0, elec_plan: 0, cl_gas: 0, cl_gas_plan: 0, naclo: 0, naclo_plan: 0, lime: 0, lime_plan: 0, cl_pow: 0, cl_pow_plan: 0 });
+    }
+
+    function getDateRangeSummary(pKey) {
+      const from = state.fromDate || '2020-01-01';
+      const to = state.toDate || '2026-12-31';
+      let clean = 0, raw = 0, plan = 0, pac = 0, elec = 0, days = 0, pSum = 0, pCnt = 0;
+      const monthBuckets = {};
+      const plantTotals = {};
+
+      Object.keys(RAW_DB).sort().forEach(yr => {
+        const yd = RAW_DB[yr];
+        (yd.daily || []).forEach(r => {
+          if (r.d < from || r.d > to) return;
+          const mKey = String(r.m);
+          const totMClean = yd.monthly?.TOTAL?.[mKey]?.clean || 0;
+          const totMPlan = yd.monthly?.TOTAL?.[mKey]?.plan || 0;
+          const daysInM = new Date(Number(yr), r.m, 0).getDate();
+
+          let cVal, rVal, plVal, paVal, elVal, pressVal;
+          if (pKey !== 'TOTAL' && r.by_plant && r.by_plant[pKey]) {
+            const bp = r.by_plant[pKey];
+            cVal = bp.clean || 0;
+            rVal = bp.raw || 0;
+            plVal = bp.plan || Math.round((yd.monthly?.[pKey]?.[mKey]?.plan || 0) / daysInM);
+            paVal = bp.pac || 0;
+            elVal = bp.elec || 0;
+            pressVal = bp.press;
+          } else {
+            let share = 1;
+            if (pKey !== 'TOTAL') {
+              const pMClean = yd.monthly?.[pKey]?.[mKey]?.clean || 0;
+              share = totMClean > 0 ? pMClean / totMClean : 0;
+            }
+            cVal = Math.round((r.clean || 0) * share);
+            rVal = Math.round((r.raw || 0) * share);
+            plVal = (pKey === 'TOTAL' && r.plan) ? r.plan : Math.round(((pKey === 'TOTAL' ? totMPlan : (yd.monthly?.[pKey]?.[mKey]?.plan || 0)) / daysInM));
+            paVal = Math.round((r.pac || 0) * share);
+            elVal = Math.round((r.elec || 0) * share);
+            pressVal = r.press;
+          }
+
+          clean += cVal; raw += rVal; plan += plVal; pac += paVal; elec += elVal; days += 1;
+          if (pressVal !== null && pressVal !== undefined) { pSum += Number(pressVal); pCnt += 1; }
+          const ym = r.d.slice(0, 7);
+          if (!monthBuckets[ym]) monthBuckets[ym] = { clean: 0, raw: 0, plan: 0 };
+          monthBuckets[ym].clean += cVal;
+          monthBuckets[ym].raw += rVal;
+          monthBuckets[ym].plan += plVal;
+
+          Object.keys(yd.plants).filter(k => k !== 'TOTAL').forEach(pk => {
+            if (r.by_plant && r.by_plant[pk]) {
+              plantTotals[pk] = (plantTotals[pk] || 0) + (r.by_plant[pk].clean || 0);
+            } else {
+              const pmClean = yd.monthly?.[pk]?.[mKey]?.clean || 0;
+              const sh = totMClean > 0 ? pmClean / totMClean : 0;
+              plantTotals[pk] = (plantTotals[pk] || 0) + Math.round((r.clean || 0) * sh);
+            }
+          });
+        });
+      });
+
+      const avg_press = pCnt > 0 ? Number((pSum / pCnt).toFixed(2)) : null;
+      return { clean, raw, plan, pac, elec, days, avg_press, monthBuckets, plantTotals, from, to };
+    }
+
+    function renderOverview() {
+      const yd = RAW_DB[state.year];
+      const pKey = yd.plants[state.plant] ? state.plant : 'TOTAL';
+      const p = yd.plants[pKey];
+      const months = state.lang === 'km' ? MONTHS_KH : MONTHS_EN;
+      const hasRange = Boolean(state.fromDate || state.toDate);
+      const rangeSum = hasRange ? getDateRangeSummary(pKey) : null;
+
+      const rangeBadge = document.getElementById('dashRangeBadge');
+      const clrRangeBtn = document.getElementById('clearDashRangeBtn');
+      if (rangeBadge) {
+        rangeBadge.classList.toggle('hidden', !hasRange);
+        if (hasRange) rangeBadge.textContent = `${rangeSum.days} ${state.lang === 'km' ? 'ថ្ងៃ' : 'days'} (${rangeSum.from} → ${rangeSum.to})`;
+      }
+      if (clrRangeBtn) {
+        clrRangeBtn.classList.toggle('hidden', !hasRange);
+        clrRangeBtn.classList.toggle('inline-flex', hasRange);
+      }
+
+      const qMonths = getActiveMonths();
+      const mData = yd.monthly[pKey] || yd.monthly.TOTAL;
+      const qSum = hasRange ? rangeSum : getPlantPeriodMetrics(yd, pKey);
+      const periodTag = hasRange ? `${rangeSum.from} → ${rangeSum.to}` : (state.day ? state.day : (state.month !== 'ALL' ? `${months[Number(state.month) - 1]} ${state.year}` : `${state.year} · ${state.quarter}`));
+
+      document.getElementById('printSubMeta').textContent = `${PLANT_NAMES[pKey]?.[state.lang] || pKey} — ${periodTag}`;
+
+      const cleanVal = qSum.clean || 0;
+      const planVal = qSum.plan || 0;
+      const daysEst = hasRange ? Math.max(1, rangeSum.days) : (state.day ? 1 : ((state.quarter === 'ALL' && state.month === 'ALL') ? (p.days || 365) : Math.round(qMonths.length * 30.4)));
+      const dailyCleanAvg = Math.round(cleanVal / Math.max(1, daysEst));
+      const dailyPlanAvg = planVal > 0 ? Math.round(planVal / Math.max(1, daysEst)) : 0;
+
+      // Card 1: Enlarged & equal font-size for Actual Total & Total Clean Water Plan (no badge), then Daily Avgs
+      document.getElementById('kpiCleanMain').innerHTML = `
+        <div class="flex flex-col gap-0.5 text-sm sm:text-[15px] leading-snug">
+          <span class="font-medium text-slate-700 dark:text-slate-200">${state.lang === 'km' ? 'បរិមាណទឹកស្អាតផលិតជាក់ស្តែងសរុប' : 'Total Actual Clean Water'}</span>
+          <span class="font-bold tabular-nums text-blue-600 dark:text-blue-400">${fmt(cleanVal)} m³</span>
+        </div>
+        <div class="flex flex-col gap-0.5 text-sm sm:text-[15px] leading-snug">
+          <span class="font-medium text-slate-700 dark:text-slate-200">${state.lang === 'km' ? 'ផែនការសរុបទឹកស្អាត' : 'Total Clean Water Plan'}</span>
+          <span class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">${planVal > 0 ? fmt(planVal) + ' m³' : 'N/A'}</span>
+        </div>
+      `;
+      document.getElementById('kpiCleanSub').innerHTML = `
+        <div class="flex items-center justify-between gap-2"><span>${state.lang === 'km' ? 'មធ្យមជាក់ស្តែង/ថ្ងៃ' : 'Actual Avg/day'}</span><span class="font-bold tabular-nums text-sky-600 dark:text-sky-400">${fmt(dailyCleanAvg)} m³/d</span></div>
+        <div class="flex items-center justify-between gap-2"><span>${state.lang === 'km' ? 'ផែនការមធ្យម/ថ្ងៃ' : 'Plan Avg/day'}</span><span class="font-bold tabular-nums text-indigo-600 dark:text-indigo-400">${dailyPlanAvg > 0 ? fmt(dailyPlanAvg) + ' m³/d' : 'N/A'}</span></div>
+      `;
+
+      // Card 2: Actual vs Plan Rate (%) without variance badge
+      if (planVal > 0) {
+        const pct = ((cleanVal / planVal) * 100).toFixed(2);
+        document.getElementById('kpiPlanVal').textContent = pct + '%';
+        const diffPlan = cleanVal - planVal;
+        const sign = diffPlan > 0 ? '+' : '';
+        const arrow = diffPlan > 0 ? '▲' : (diffPlan < 0 ? '▼' : '=');
+        const unitLabel = (Math.abs(cleanVal) < 1e6 && Math.abs(planVal) < 1e6) ? '' : ' m³';
+        document.getElementById('kpiPlanSub').textContent = `${fmtAuto(cleanVal)} / ${fmtAuto(planVal)} ${arrow} (${sign}${fmtAuto(diffPlan)}${unitLabel})`;
+      } else {
+        document.getElementById('kpiPlanVal').textContent = fmt(qSum.raw) + ' m³';
+        document.getElementById('kpiPlanSub').textContent = state.lang === 'km' ? 'បរិមាណទឹកឆៅ (គ្មានទិន្នន័យផែនការ)' : 'Raw water (No plan data)';
+      }
+
+      // Card 3: Water Loss Rate in Process (%)
+      const lossVal = (!hasRange && state.quarter === 'ALL' && state.month === 'ALL' && !state.day && p.loss !== undefined) ? p.loss : (qSum.raw > 0 ? (((qSum.raw - cleanVal) / qSum.raw) * 100).toFixed(2) : '0.00');
+      document.getElementById('kpiLossVal').textContent = lossVal + '%';
+      document.getElementById('kpiLossSub').textContent = qSum.raw > 0
+        ? `${state.lang === 'km' ? 'ទឹកឆៅ' : 'Raw'}: ${fmt(qSum.raw)} m³`
+        : `${periodTag}`;
+
+      // Card 4: Daily Avg Pressure (Bar)
+      let avgPress = qSum.avg_press ?? p.avg_press ?? null;
+      let pressFallback = false;
+      if ((avgPress === null || avgPress === undefined) && yd.plants?.TOTAL?.avg_press) {
+        avgPress = yd.plants.TOTAL.avg_press;
+        pressFallback = true;
+      }
+      document.getElementById('kpiAvgVal').textContent = avgPress ? `${avgPress} Bar` : 'N/A';
+      document.getElementById('kpiAvgSub').textContent = pressFallback
+        ? `${PLANT_NAMES.TOTAL[state.lang]} (${periodTag})`
+        : `${PLANT_NAMES[pKey]?.[state.lang] || pKey} (${periodTag})`;
+
+      let chartLabels, cleanSeries, rawOrPlanSeries, secondaryLabel;
+      if (hasRange) {
+        const ymKeys = Object.keys(rangeSum.monthBuckets).sort();
+        chartLabels = ymKeys;
+        cleanSeries = ymKeys.map(k => rangeSum.monthBuckets[k].clean);
+        const usePlan = ymKeys.some(k => rangeSum.monthBuckets[k].raw === 0);
+        rawOrPlanSeries = ymKeys.map(k => usePlan ? rangeSum.monthBuckets[k].plan : rangeSum.monthBuckets[k].raw);
+        secondaryLabel = usePlan ? (state.lang === 'km' ? 'ផែនការ (m³)' : 'Plan (m³)') : (state.lang === 'km' ? 'ទឹកឆៅ (m³)' : 'Raw Water (m³)');
+      } else {
+        chartLabels = qMonths.map(m => months[m - 1]);
+        cleanSeries = qMonths.map(m => mData[String(m)]?.clean || 0);
+        rawOrPlanSeries = qMonths.map(m => state.year === '2025' ? (mData[String(m)]?.plan || 0) : (mData[String(m)]?.raw || 0));
+        secondaryLabel = state.year === '2025' ? (state.lang === 'km' ? 'ផែនការ (m³)' : 'Plan (m³)') : (state.lang === 'km' ? 'ទឹកឆៅ (m³)' : 'Raw Water (m³)');
+      }
+      document.getElementById('monthlyChartSub').textContent = `${PLANT_NAMES[pKey]?.[state.lang] || pKey} — ${periodTag}`;
+
+      destroyChart('monthlyChart');
+      state.charts.monthlyChart = new Chart(document.getElementById('monthlyChart').getContext('2d'), {
+        type: state.chartType,
+        data: {
+          labels: chartLabels,
+          datasets: [
+            { label: state.lang === 'km' ? 'ទឹកស្អាត (m³)' : 'Clean Water (m³)', data: cleanSeries, backgroundColor: 'rgba(37, 99, 235, 0.85)', borderColor: '#2563eb', borderWidth: 2, borderRadius: 6, tension: 0.35 },
+            { label: secondaryLabel, data: rawOrPlanSeries, backgroundColor: 'rgba(14, 165, 233, 0.28)', borderColor: '#0ea5e9', borderWidth: 2, borderRadius: 6, tension: 0.35 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { callback: v => (v / 1e6).toFixed(1) + 'M' } } } }
+      });
+
+
+
+      // Render "What Stands Out" insights
+      const plantEntries = Object.entries(yd.plants).filter(([k, v]) => k !== 'TOTAL' && v.clean > 0);
+      const topPlant = [...plantEntries].sort((a,b) => b[1].clean - a[1].clean)[0];
+      const bestPlan = [...plantEntries].filter(([,v]) => v.progress).sort((a,b) => b[1].progress - a[1].progress)[0];
+      const lowLoss = [...plantEntries].filter(([,v]) => v.loss > 0 || v.raw > 0).sort((a,b) => {
+        const la = a[1].loss ?? ((a[1].raw - a[1].clean)/a[1].raw*100);
+        const lb = b[1].loss ?? ((b[1].raw - b[1].clean)/b[1].raw*100);
+        return la - lb;
+      })[0];
+      const insights = [];
+      if (topPlant) insights.push({ bg: 'bg-blue-50/90 dark:bg-blue-950/50 border-blue-200/70', title: state.lang === 'km' ? 'ផលិតកម្មខ្ពស់បំផុត' : 'Top Producer', desc: `${PLANT_NAMES[topPlant[0]]?.[state.lang] || topPlant[0]} — ${fmtM(topPlant[1].clean)} m³` });
+      if (bestPlan) insights.push({ bg: 'bg-emerald-50/90 dark:bg-emerald-950/50 border-emerald-200/70', title: state.lang === 'km' ? 'សម្រេចផែនការខ្ពស់បំផុត' : 'Best Plan Achievement', desc: `${PLANT_NAMES[bestPlan[0]]?.[state.lang] || bestPlan[0]} — ${bestPlan[1].progress}%` });
+      if (lowLoss) {
+        const lv = lowLoss[1].loss ?? (((lowLoss[1].raw - lowLoss[1].clean)/lowLoss[1].raw)*100).toFixed(2);
+        insights.push({ bg: 'bg-indigo-50/90 dark:bg-indigo-950/50 border-indigo-200/70', title: state.lang === 'km' ? 'អត្រាទឹកបាត់បង់ទាបបំផុត' : 'Lowest Water Loss', desc: `${PLANT_NAMES[lowLoss[0]]?.[state.lang] || lowLoss[0]} — ${lv}%` });
+      }
+      document.getElementById('standoutList').innerHTML = insights.map(it => `<div class="rounded-xl border ${it.bg} dark:border-white/10 p-2.5"><div class="font-bold text-slate-800 dark:text-white">${it.title}</div><div class="text-slate-600 dark:text-slate-300 mt-0.5">${it.desc}</div></div>`).join('');
+      const sharePalette = ['#0284c7','#0d9488','#4f46e5','#d97706','#64748b','#ec4899','#14b8a6','#f97316','#3b82f6'];
+      const sortedShare = [...plantEntries].sort((a, b) => (b[1].clean || 0) - (a[1].clean || 0));
+      const shareTotal = sortedShare.reduce((s, [, v]) => s + (v.clean || 0), 0);
+      destroyChart('shareChart');
+      state.charts.shareChart = new Chart(document.getElementById('shareChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: sortedShare.map(([k]) => PLANT_NAMES[k]?.[state.lang] || k),
+          datasets: [{
+            data: sortedShare.map(([, v]) => v.clean || 0),
+            backgroundColor: sortedShare.map((_, i) => sharePalette[i % sharePalette.length]),
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.parsed || 0;
+                  const pct = shareTotal > 0 ? ((val / shareTotal) * 100).toFixed(1) : '0.0';
+                  return ` ${ctx.label}: ${pct}% (${fmtM(val)} m³)`;
+                }
+              }
+            }
+          }
+        }
+      });
+      const shareLegendEl = document.getElementById('shareLegendList');
+      if (shareLegendEl) {
+        shareLegendEl.innerHTML = sortedShare.map(([k, v], i) => {
+          const color = sharePalette[i % sharePalette.length];
+          const val = v.clean || 0;
+          const pct = shareTotal > 0 ? ((val / shareTotal) * 100).toFixed(1) : '0.0';
+          const khName = (PLANT_NAMES[k]?.km || k).replace(/\s*\([^)]*\)/g, '');
+          const enName = (PLANT_NAMES[k]?.en || k).replace(/\s*\([^)]*\)/g, '') + ' WTP';
+          const volStr = val >= 1e6 ? `${(val / 1e6).toFixed(2)}M` : (val >= 1e3 ? `${(val / 1e3).toFixed(1)}K` : fmt(val));
+          return `
+            <div class="flex items-center justify-between gap-2 text-[11px] leading-tight">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="h-2.5 w-2.5 rounded-full shrink-0" style="background:${color}"></span>
+                <span class="font-semibold text-slate-800 dark:text-slate-100 shrink-0">${khName}</span>
+                <span class="text-slate-400 dark:text-slate-400 truncate">${enName}</span>
+              </div>
+              <div class="shrink-0 tabular-nums text-right">
+                <span class="font-bold text-slate-800 dark:text-slate-100">${pct}%</span>
+                <span class="text-slate-400 dark:text-slate-400"> (${volStr})</span>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      const years = ['2020', '2021', '2022', '2023', '2024', '2025', '2026'];
+      destroyChart('multiYearChart');
+      state.charts.multiYearChart = new Chart(document.getElementById('multiYearChart').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: years,
+          datasets: [{ label: state.lang === 'km' ? 'ទឹកស្អាតសរុប (m³)' : 'Total Clean Water (m³)', data: years.map(y => RAW_DB[y]?.plants?.TOTAL?.clean || 0), borderColor: '#2563eb', backgroundColor: 'rgba(37, 99, 235, 0.14)', fill: true, tension: 0.35, pointRadius: 5, pointBackgroundColor: '#2563eb' }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { callback: v => (v / 1e6).toFixed(0) + 'M' } } } }
+      });
+
+      renderComparePills();
+      buildCompareChart('ovCompareChart');
+    }
+
+    function renderPlants() {
+      const yd = RAW_DB[state.year];
+      const q = (document.getElementById('plantSearch').value || '').toLowerCase();
+      const tbody = document.getElementById('plantsTableBody');
+      const tfoot = document.getElementById('plantsTableFoot');
+      const banner = document.getElementById('plantsPeriodBanner');
+      const months = state.lang === 'km' ? MONTHS_KH : MONTHS_EN;
+
+      const entries = Object.keys(yd.plants)
+        .filter(k => k !== 'TOTAL')
+        .filter(k => state.plant === 'TOTAL' || k === state.plant)
+        .filter(k => k.toLowerCase().includes(q) || (PLANT_NAMES[k]?.[state.lang] || '').toLowerCase().includes(q))
+        .map(k => [k, getPlantPeriodMetrics(yd, k)]);
+
+      const totMetrics = getPlantPeriodMetrics(yd, 'TOTAL');
+      let periodLabel = '';
+      let noteLabel = '';
+      if (state.day) {
+        const dayRec = (yd.daily || []).find(r => r.d === state.day);
+        periodLabel = state.lang === 'km' ? `ទិន្នន័យថ្ងៃទី ${state.day}` : `Daily View: ${state.day}`;
+        noteLabel = dayRec
+          ? (state.lang === 'km' ? 'ទិន្នន័យតាមរោងចក្រគណនាតាមសមាមាត្រប្រចាំខែ (សរុបប្រព័ន្ធជាក់ស្តែង)' : 'Plant breakdown proportioned from monthly share (exact system total)')
+          : (state.lang === 'km' ? 'មិនមានកំណត់ត្រាប្រចាំថ្ងៃ — កំពុងបង្ហាញមធ្យមប្រចាំថ្ងៃក្នុងខែ' : 'No daily log for this date — showing monthly daily average');
+      } else if (state.month !== 'ALL') {
+        const mName = months[Number(state.month) - 1];
+        periodLabel = state.lang === 'km' ? `ទិន្នន័យប្រចាំខែ៖ ${mName} ${state.year}` : `Monthly View: ${mName} ${state.year}`;
+        noteLabel = state.lang === 'km' ? 'ទិន្នន័យជាក់ស្តែងប្រចាំខែតាមរោងចក្រ' : 'Exact monthly plant data';
+      } else if (state.quarter !== 'ALL') {
+        periodLabel = state.lang === 'km' ? `ទិន្នន័យត្រីមាស៖ ${state.quarter} (${state.year})` : `Quarter View: ${state.quarter} (${state.year})`;
+        noteLabel = state.lang === 'km' ? 'បូកសរុបទិន្នន័យប្រចាំខែក្នុងត្រីមាស' : 'Summed from monthly plant records';
+      } else {
+        periodLabel = state.lang === 'km' ? `ទិន្នន័យពេញឆ្នាំ ${state.year}` : `Full Year ${state.year}`;
+        noteLabel = state.lang === 'km' ? 'សរុបប្រចាំឆ្នាំតាមរោងចក្រនីមួយៗ' : 'Annual totals by treatment plant';
+      }
+      if (banner) {
+        banner.innerHTML = `
+          <div class="flex items-center gap-2 font-semibold text-slate-800 dark:text-white">
+            <span class="inline-block h-2 w-2 rounded-full bg-blue-600"></span>
+            <span>${periodLabel}</span>
+            <span class="text-slate-400">·</span>
+            <span class="text-blue-600 dark:text-blue-400">${fmt(totMetrics.clean)} m³</span>
+          </div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">${noteLabel}</div>`;
+      }
+
+      let sumClean = 0, sumSec = 0;
+      tbody.innerHTML = entries.map(([k, v]) => {
+        sumClean += v.clean || 0;
+        sumSec += (v.plan > 0 ? v.plan : v.raw) || 0;
+        const name = PLANT_NAMES[k]?.[state.lang] || k;
+        const prefix = v.isApprox ? '~' : '';
+        const rateText = v.progress ? `${v.progress}%` : (v.raw > 0 ? `${(((v.raw - v.clean) / v.raw) * 100).toFixed(2)}% loss` : '-');
+        const secondary = v.plan > 0 ? `${prefix}${fmt(v.plan)} (Plan)` : `${prefix}${fmt(v.raw)} (Raw)`;
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+            <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-white">${name}</td>
+            <td class="px-5 py-3.5 text-right tabular-nums font-semibold">${prefix}${fmt(v.clean)}</td>
+            <td class="px-5 py-3.5 text-right tabular-nums text-slate-500">${secondary}</td>
+            <td class="px-5 py-3.5 text-right tabular-nums"><span class="inline-flex rounded-full bg-blue-50 dark:bg-blue-950 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300">${rateText}</span></td>
+            <td class="px-5 py-3.5 text-right tabular-nums text-slate-500">${v.avg_press ? v.avg_press + ' Bar' : '-'}</td>
+            <td class="no-print px-5 py-3.5 text-right">
+              <button type="button" data-plant-detail="${k}" class="rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-600 hover:text-white px-3 py-1.5 text-xs font-semibold transition-colors">${state.lang === 'km' ? 'លម្អិត' : 'Details'}</button>
+            </td>
+          </tr>`;
+      }).join('');
+
+      if (tfoot) {
+        tfoot.innerHTML = entries.length ? `
+          <tr>
+            <td class="px-5 py-3 text-slate-800 dark:text-white">${state.lang === 'km' ? 'សរុបរួម' : 'Total'} (${entries.length})</td>
+            <td class="px-5 py-3 text-right tabular-nums text-blue-600 dark:text-blue-400">${fmt(sumClean)}</td>
+            <td class="px-5 py-3 text-right tabular-nums text-slate-600 dark:text-slate-300">${fmt(sumSec)}</td>
+            <td class="px-5 py-3 text-right">-</td>
+            <td class="px-5 py-3 text-right tabular-nums text-slate-600 dark:text-slate-300">${totMetrics.avg_press ? totMetrics.avg_press + ' Bar' : '-'}</td>
+            <td class="no-print px-5 py-3"></td>
+          </tr>` : '';
+      }
+    }
+
+    function renderHydro() {
+      const yd = RAW_DB[state.year];
+      let pKey = (state.plant !== 'TOTAL' && yd.plants[state.plant]) ? state.plant : 'TOTAL';
+      let mData = yd.monthly[pKey] || yd.monthly.TOTAL || {};
+      const hasAnyPress = Object.values(mData).some(m => m && m.press !== null && m.press !== undefined);
+      const hasAnyRiver = Object.values(mData).some(m => m && m.river !== null && m.river !== undefined);
+      if (!hasAnyPress && !hasAnyRiver && yd.monthly.TOTAL) {
+        mData = yd.monthly.TOTAL;
+        pKey = 'TOTAL';
+      }
+      const months = state.lang === 'km' ? MONTHS_KH : MONTHS_EN;
+      const qMonths = getActiveMonths();
+      const hasHydroRange = Boolean(state.hydroFromDate || state.hydroToDate);
+      const hFrom = state.hydroFromDate || '2020-01-01';
+      const hTo = state.hydroToDate || '2026-12-31';
+
+      const hBadge = document.getElementById('hydroRangeBadge');
+      const hClrBtn = document.getElementById('clearHydroRangeBtn');
+      if (hBadge) {
+        hBadge.classList.toggle('hidden', !hasHydroRange);
+        if (hasHydroRange) {
+          const dCnt = Object.keys(RAW_DB).reduce((s, yr) => s + (RAW_DB[yr].daily || []).filter(r => r.d >= hFrom && r.d <= hTo).length, 0);
+          hBadge.textContent = dCnt > 0 ? `${dCnt} ${state.lang === 'km' ? 'ថ្ងៃ' : 'days'} (${hFrom} → ${hTo})` : `${hFrom} → ${hTo}`;
+        }
+      }
+      if (hClrBtn) {
+        hClrBtn.classList.toggle('hidden', !hasHydroRange);
+        hClrBtn.classList.toggle('inline-flex', hasHydroRange);
+      }
+
+      let chartLabels, pressArr, riverArr, validP, validR, avgPVal, avgRVal, lowMonths;
+      const setpoint = 3.50;
+
+      if (hasHydroRange) {
+        const startYM = hFrom.slice(0, 7);
+        const endYM = hTo.slice(0, 7);
+        const ymList = [];
+        Object.keys(RAW_DB).sort().forEach(yr => {
+          for (let m = 1; m <= 12; m++) {
+            const ym = `${yr}-${String(m).padStart(2, '0')}`;
+            if (ym >= startYM && ym <= endYM) ymList.push({ yr, m, ym });
+          }
+        });
+        const dailyP = [];
+        const dailyR = [];
+        const dBuckets = {};
+        if (pKey === 'TOTAL') {
+          Object.keys(RAW_DB).sort().forEach(yr => {
+            (RAW_DB[yr].daily || []).forEach(r => {
+              if (r.d < hFrom || r.d > hTo) return;
+              const ym = r.d.slice(0, 7);
+              if (!dBuckets[ym]) dBuckets[ym] = { pSum: 0, pCnt: 0, rSum: 0, rCnt: 0 };
+              if (r.press !== null && r.press !== undefined) {
+                const pv = Number(r.press);
+                dailyP.push(pv);
+                dBuckets[ym].pSum += pv;
+                dBuckets[ym].pCnt += 1;
+              }
+              if (r.river !== null && r.river !== undefined) {
+                const rv = Number(r.river);
+                dailyR.push(rv);
+                dBuckets[ym].rSum += rv;
+                dBuckets[ym].rCnt += 1;
+              }
+            });
+          });
+        }
+        chartLabels = ymList.map(x => x.ym);
+        pressArr = ymList.map(({ yr, m, ym }) => {
+          if (dBuckets[ym] && dBuckets[ym].pCnt > 0) return Number((dBuckets[ym].pSum / dBuckets[ym].pCnt).toFixed(2));
+          const pm = RAW_DB[yr]?.monthly?.[pKey]?.[String(m)]?.press ?? RAW_DB[yr]?.monthly?.TOTAL?.[String(m)]?.press ?? null;
+          return pm !== null && pm !== undefined ? Number(pm) : null;
+        });
+        riverArr = ymList.map(({ yr, m, ym }) => {
+          if (dBuckets[ym] && dBuckets[ym].rCnt > 0) return Number((dBuckets[ym].rSum / dBuckets[ym].rCnt).toFixed(2));
+          const rm = RAW_DB[yr]?.monthly?.[pKey]?.[String(m)]?.river ?? RAW_DB[yr]?.monthly?.TOTAL?.[String(m)]?.river ?? null;
+          return rm !== null && rm !== undefined ? Number(rm) : null;
+        });
+        validP = pressArr.filter(v => v !== null);
+        validR = riverArr.filter(v => v !== null);
+        avgPVal = dailyP.length ? (dailyP.reduce((a, b) => a + b, 0) / dailyP.length).toFixed(2) : (validP.length ? (validP.reduce((a, b) => a + b, 0) / validP.length).toFixed(2) : null);
+        avgRVal = dailyR.length ? (dailyR.reduce((a, b) => a + b, 0) / dailyR.length).toFixed(2) : (validR.length ? (validR.reduce((a, b) => a + b, 0) / validR.length).toFixed(2) : null);
+        lowMonths = chartLabels.filter((lbl, i) => pressArr[i] !== null && pressArr[i] < setpoint);
+      } else {
+        chartLabels = qMonths.map(m => months[m - 1]);
+        pressArr = qMonths.map(m => mData[String(m)]?.press ?? null);
+        riverArr = qMonths.map(m => mData[String(m)]?.river ?? null);
+        validP = pressArr.filter(v => v !== null);
+        validR = riverArr.filter(v => v !== null);
+
+        const dayRec = state.day ? (yd.daily || []).find(r => r.d === state.day) : null;
+        avgPVal = (dayRec && dayRec.press !== null && dayRec.press !== undefined && pKey === 'TOTAL')
+          ? Number(dayRec.press).toFixed(2)
+          : (validP.length ? (validP.reduce((a,b) => a+b, 0) / validP.length).toFixed(2) : null);
+        avgRVal = (dayRec && dayRec.river !== null && dayRec.river !== undefined)
+          ? Number(dayRec.river).toFixed(2)
+          : (validR.length ? (validR.reduce((a,b) => a+b, 0) / validR.length).toFixed(2) : null);
+        lowMonths = qMonths.filter((m, i) => pressArr[i] !== null && pressArr[i] < setpoint).map(m => months[m - 1]);
+      }
+
+      document.getElementById('hydroPlantName').textContent = PLANT_NAMES[pKey]?.[state.lang] || pKey;
+      document.getElementById('hydroPressVal').textContent = avgPVal ? `${avgPVal} Bar` : 'N/A';
+      document.getElementById('hydroSetpointVal').textContent = `${setpoint.toFixed(2)} Bar`;
+      document.getElementById('hydroPressStatus').textContent = avgPVal
+        ? (Number(avgPVal) >= setpoint
+          ? (state.lang === 'km' ? `សំពាធល្អប្រសើរ (≥ ${setpoint.toFixed(2)} Bar)` : `Optimal Pressure (≥ ${setpoint.toFixed(2)} Bar)`)
+          : (state.lang === 'km' ? `សំពាធទាបជាង Setpoint (< ${setpoint.toFixed(2)} Bar)` : `Below Setpoint (< ${setpoint.toFixed(2)} Bar)`))
+        : '-';
+
+      const diffEl = document.getElementById('hydroPressDiffVal');
+      const diffSubEl = document.getElementById('hydroPressDiffSub');
+      const diffNoteEl = document.getElementById('hydroPressDiffNote');
+      if (avgPVal !== null) {
+        const diff = Number(avgPVal) - setpoint;
+        const sign = diff >= 0 ? '+' : '';
+        const pctDiff = ((diff / setpoint) * 100).toFixed(1);
+        diffEl.textContent = `${sign}${diff.toFixed(2)} Bar`;
+        diffEl.className = `text-2xl font-bold tabular-nums ${diff >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`;
+        diffSubEl.textContent = `${avgPVal} Bar − ${setpoint.toFixed(2)} Bar (${sign}${pctDiff}%)`;
+        diffNoteEl.textContent = diff >= 0
+          ? (state.lang === 'km' ? 'ខ្ពស់ជាង Setpoint' : 'At or above Setpoint')
+          : (state.lang === 'km' ? 'ទាបជាង Setpoint' : 'Below Setpoint');
+      } else {
+        diffEl.textContent = 'N/A';
+        diffEl.className = 'text-2xl font-bold tabular-nums text-slate-400';
+        diffSubEl.textContent = state.lang === 'km' ? 'គ្មានទិន្នន័យសំពាធ' : 'No pressure data';
+        diffNoteEl.textContent = '-';
+      }
+
+      document.getElementById('hydroRiverVal').textContent = avgRVal ? `${avgRVal} m` : 'N/A';
+      document.getElementById('hydroRiverRange').textContent = validR.length ? `Min ${Math.min(...validR)}m · Max ${Math.max(...validR)}m` : '-';
+
+      const yoyEl = document.getElementById('hydroRiverYoYVal');
+      const dodEl = document.getElementById('hydroRiverDoDVal');
+      const prevYear = PREV_YEAR[state.year];
+      const dailyWithRiver = (yd.daily || []).filter(r => r.river !== null && r.river !== undefined && qMonths.includes(r.m));
+      let curRiverRef = null;
+      let prevYearRiverRef = null;
+      let prevDayRiverRef = null;
+
+      if (state.day) {
+        const curDaily = (yd.daily || []).find(r => r.d === state.day && r.river !== null && r.river !== undefined);
+        const mNum = parseInt(state.day.split('-')[1], 10);
+        curRiverRef = curDaily ? Number(curDaily.river) : (mData[String(mNum)]?.river ?? null);
+        if (prevYear && RAW_DB[prevYear]) {
+          const pyDate = `${prevYear}-${state.day.slice(5)}`;
+          const pyDaily = (RAW_DB[prevYear].daily || []).find(r => r.d === pyDate && r.river !== null && r.river !== undefined);
+          const pyMData = RAW_DB[prevYear].monthly?.[pKey] || RAW_DB[prevYear].monthly?.TOTAL || {};
+          prevYearRiverRef = pyDaily ? Number(pyDaily.river) : (pyMData[String(mNum)]?.river ?? null);
+        }
+        const dt = new Date(state.day + 'T00:00:00');
+        dt.setDate(dt.getDate() - 1);
+        const yestStr = dt.toISOString().slice(0, 10);
+        const yestYr = yestStr.slice(0, 4);
+        const yestRec = (RAW_DB[yestYr]?.daily || []).find(r => r.d === yestStr && r.river !== null && r.river !== undefined);
+        prevDayRiverRef = yestRec ? Number(yestRec.river) : null;
+      } else {
+        if (dailyWithRiver.length > 0) {
+          const sortedD = [...dailyWithRiver].sort((a, b) => a.d.localeCompare(b.d));
+          const lastRec = sortedD[sortedD.length - 1];
+          const prevRec = sortedD.length > 1 ? sortedD[sortedD.length - 2] : null;
+          curRiverRef = Number(lastRec.river);
+          prevDayRiverRef = prevRec ? Number(prevRec.river) : null;
+          if (prevYear && RAW_DB[prevYear]) {
+            const pyDate = `${prevYear}-${lastRec.d.slice(5)}`;
+            const pyDaily = (RAW_DB[prevYear].daily || []).find(r => r.d === pyDate && r.river !== null && r.river !== undefined);
+            const pyMData = RAW_DB[prevYear].monthly?.[pKey] || RAW_DB[prevYear].monthly?.TOTAL || {};
+            prevYearRiverRef = pyDaily ? Number(pyDaily.river) : (pyMData[String(lastRec.m)]?.river ?? null);
+          }
+        } else {
+          const validMonths = qMonths.filter(m => mData[String(m)]?.river !== null && mData[String(m)]?.river !== undefined);
+          if (validMonths.length > 0) {
+            const lastM = validMonths[validMonths.length - 1];
+            curRiverRef = Number(mData[String(lastM)].river);
+            if (prevYear && RAW_DB[prevYear]) {
+              const pyMData = RAW_DB[prevYear].monthly?.[pKey] || RAW_DB[prevYear].monthly?.TOTAL || {};
+              if (pyMData[String(lastM)]?.river !== null && pyMData[String(lastM)]?.river !== undefined) {
+                prevYearRiverRef = Number(pyMData[String(lastM)].river);
+              }
+            }
+          }
+        }
+      }
+
+      if (curRiverRef !== null && prevYearRiverRef !== null) {
+        const dy = curRiverRef - prevYearRiverRef;
+        const s = dy >= 0 ? '+' : '';
+        yoyEl.textContent = `${s}${dy.toFixed(2)} m (${curRiverRef.toFixed(2)} vs ${prevYearRiverRef.toFixed(2)})`;
+        yoyEl.className = `font-bold tabular-nums ${dy >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`;
+      } else {
+        yoyEl.textContent = 'N/A';
+        yoyEl.className = 'font-bold tabular-nums text-slate-400';
+      }
+
+      if (curRiverRef !== null && prevDayRiverRef !== null) {
+        const dd = curRiverRef - prevDayRiverRef;
+        const s = dd >= 0 ? '+' : '';
+        dodEl.textContent = `${s}${dd.toFixed(2)} m (${curRiverRef.toFixed(2)} vs ${prevDayRiverRef.toFixed(2)})`;
+        dodEl.className = `font-bold tabular-nums ${dd >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`;
+      } else {
+        dodEl.textContent = 'N/A';
+        dodEl.className = 'font-bold tabular-nums text-slate-400';
+      }
+
+      const alertBox = document.getElementById('hydroAlertBox');
+      if (lowMonths.length > 0) {
+        alertBox.classList.remove('hidden');
+        document.getElementById('hydroAlertText').textContent = state.lang === 'km'
+          ? `សម្គាល់៖ សំពាធចែកចាយមធ្យមនៅ ${PLANT_NAMES[pKey]?.km || pKey} ធ្លាក់ក្រោម 3.5 Bar ក្នុងខែ៖ ${lowMonths.join(', ')}`
+          : `Alert: Average pressure at ${pKey} dropped below 3.5 Bar in: ${lowMonths.join(', ')}`;
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      destroyChart('pressChart');
+      state.charts.pressChart = new Chart(document.getElementById('pressChart').getContext('2d'), {
+        type: 'line',
+        data: { labels: chartLabels, datasets: [{ label: 'Pressure (Bar)', data: pressArr, borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.12)', fill: true, tension: 0.35 }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      destroyChart('riverChart');
+      state.charts.riverChart = new Chart(document.getElementById('riverChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels: chartLabels, datasets: [{ label: 'Water Level (m)', data: riverArr, backgroundColor: '#0ea5e9', borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    function renderComparePills() {
+      const yd = RAW_DB[state.year];
+      const keys = Object.keys(yd.plants).filter(k => k !== 'TOTAL');
+      const allActive = state.comparePlants.length === 0 || state.comparePlants.length === keys.length;
+      const allBtn = `<button type="button" data-cmp-pill="ALL" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${allActive ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">${state.lang === 'km' ? 'ទាំងអស់' : 'All'}</button>`;
+      const plantBtns = keys.map(k => {
+        const active = !allActive && state.comparePlants.includes(k);
+        return `<button type="button" data-cmp-pill="${k}" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${active ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">${k}</button>`;
+      }).join('');
+      const html = allBtn + plantBtns;
+      ['comparePlantPills'].forEach(id => {
+        const wrap = document.getElementById(id);
+        if (wrap) wrap.innerHTML = html;
+      });
+    }
+
+    function getComparePicks() {
+      const yd = RAW_DB[state.year];
+      const allKeys = Object.keys(yd.plants).filter(k => k !== 'TOTAL');
+      let uniquePicks = state.comparePlants.length > 0 ? state.comparePlants.filter(k => allKeys.includes(k)) : allKeys;
+      if (state.plant !== 'TOTAL' && allKeys.includes(state.plant) && state.comparePlants.length === 0) {
+        uniquePicks = [state.plant];
+      }
+      return { yd, uniquePicks };
+    }
+
+    function buildCompareChart(canvasId) {
+      const el = document.getElementById(canvasId);
+      if (!el) return;
+      const { yd, uniquePicks } = getComparePicks();
+      const cmpMetrics = uniquePicks.map(k => ({ k, m: getPlantPeriodMetrics(yd, k) || {} }));
+      const lossSeries = cmpMetrics.map(({ m }) => {
+        if (m.loss !== undefined && m.loss !== null) return Number(m.loss);
+        if (m.raw > 0) return Number((((m.raw - m.clean) / m.raw) * 100).toFixed(2));
+        return 0;
+      });
+      destroyChart(canvasId);
+      state.charts[canvasId] = new Chart(el.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: uniquePicks.map(k => PLANT_NAMES[k]?.[state.lang] || k),
+          datasets: [
+            { label: state.lang === 'km' ? 'ទឹកស្អាត (m³)' : 'Clean Water (m³)', data: cmpMetrics.map(({ m }) => m.clean || 0), backgroundColor: '#2563eb', borderRadius: 6, yAxisID: 'y', order: 2 },
+            { label: state.lang === 'km' ? 'ទឹកឆៅ (m³)' : 'Raw Water (m³)', data: cmpMetrics.map(({ m }) => m.raw || 0), backgroundColor: 'rgba(14,165,233,0.35)', borderRadius: 6, yAxisID: 'y', order: 2 },
+            { type: 'line', label: state.lang === 'km' ? 'បាត់បង់ (%)' : 'Water Loss (%)', data: lossSeries, borderColor: '#f59e0b', backgroundColor: 'rgba(245, 158, 11, 0.15)', borderWidth: 2.5, pointRadius: 4.5, pointHoverRadius: 6, pointBackgroundColor: '#f59e0b', pointBorderColor: '#ffffff', pointBorderWidth: 1.5, tension: 0.3, yAxisID: 'y1', order: 1 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            y: { position: 'left', ticks: { callback: v => (v / 1e6).toFixed(1) + 'M' } },
+            y1: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, ticks: { callback: v => v + '%' } }
+          }
+        }
+      });
+    }
+
+    function renderCompare() {
+      const { yd, uniquePicks } = getComparePicks();
+      renderComparePills();
+      buildCompareChart('compareChart');
+
+      document.getElementById('compareTableBody').innerHTML = uniquePicks.map(k => {
+        const p = getPlantPeriodMetrics(yd, k) || {};
+        const loss = p.loss !== undefined ? p.loss : (p.raw > 0 ? (((p.raw - p.clean) / p.raw) * 100).toFixed(2) : '-');
+        const pacG = (p.pac > 0 && p.clean > 0) ? ((p.pac * 1000) / p.clean).toFixed(2) : '-';
+        const elecWh = (p.elec > 0 && p.clean > 0) ? ((p.elec * 1000) / p.clean).toFixed(1) : '-';
+        return `
+          <tr>
+            <td class="px-5 py-3.5 font-semibold">${PLANT_NAMES[k]?.[state.lang] || k}</td>
+            <td class="px-5 py-3.5 text-right tabular-nums font-semibold">${fmt(p.clean)}</td>
+            <td class="px-5 py-3.5 text-right tabular-nums">${loss}%</td>
+            <td class="px-5 py-3.5 text-right tabular-nums">${pacG}</td>
+            <td class="px-5 py-3.5 text-right tabular-nums">${elecWh}</td>
+            <td class="px-5 py-3.5 text-right tabular-nums">${p.avg_press ? p.avg_press + ' Bar' : '-'}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function openPlantModal(pKey) {
+      const yd = RAW_DB[state.year];
+      const p = yd.plants[pKey];
+      if (!p) return;
+      document.getElementById('modalPlantTitle').textContent = PLANT_NAMES[pKey]?.[state.lang] || pKey;
+      document.getElementById('modalPlantSub').textContent = `${state.lang === 'km' ? 'ទិន្នន័យឆ្នាំ' : 'Year'} ${state.year}`;
+      document.getElementById('modalPlantMetrics').innerHTML = [
+        { l: state.lang === 'km' ? 'ទឹកស្អាត' : 'Clean Water', v: fmt(p.clean) + ' m³' },
+        { l: state.lang === 'km' ? 'ទឹកឆៅ' : 'Raw Water', v: fmt(p.raw) + ' m³' },
+        { l: 'PAC', v: p.pac ? fmt(p.pac) + ' Kg' : '-' },
+        { l: state.lang === 'km' ? 'សំពាធមធ្យម' : 'Avg Pressure', v: p.avg_press ? p.avg_press + ' Bar' : '-' }
+      ].map(m => `<div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><div class="text-[11px] text-slate-500">${m.l}</div><div class="text-sm font-bold tabular-nums mt-0.5">${m.v}</div></div>`).join('');
+
+      const mData = yd.monthly[pKey] || {};
+      const months = state.lang === 'km' ? MONTHS_KH : MONTHS_EN;
+      destroyChart('modalPlantChart');
+      state.charts.modalPlantChart = new Chart(document.getElementById('modalPlantChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels: months, datasets: [{ label: state.lang === 'km' ? 'ទឹកស្អាត (m³)' : 'Clean Water (m³)', data: Array.from({ length: 12 }, (_, i) => mData[String(i + 1)]?.clean || 0), backgroundColor: '#2563eb', borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      const modal = document.getElementById('plantModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function getFilteredDaily() {
+      const yd = RAW_DB[state.year];
+      const rows = yd.daily || [];
+      const mFilter = document.getElementById('dailyMonthFilter').value;
+      const fromD = document.getElementById('dailyFromDate').value;
+      const toD = document.getElementById('dailyToDate').value;
+      const q = (document.getElementById('dailySearch').value || '').toLowerCase();
+      const qMonths = getActiveMonths();
+      return rows.filter(r =>
+        qMonths.includes(r.m) &&
+        (mFilter === 'all' || String(r.m) === mFilter) &&
+        (!fromD || r.d >= fromD) &&
+        (!toD || r.d <= toD) &&
+        r.d.toLowerCase().includes(q)
+      );
+    }
+
+    function getDailyDisplayRows() {
+      const filtered = getFilteredDaily();
+      const yd = RAW_DB[state.year];
+      const modeEl = document.getElementById('dailyPlantMode');
+      const mode = modeEl ? modeEl.value : 'breakdown';
+      const activePlant = (state.plant !== 'TOTAL' && yd.plants[state.plant]) ? state.plant : 'TOTAL';
+      const rows = [];
+      filtered.forEach(r => {
+        if (activePlant !== 'TOTAL') {
+          if (r.by_plant && r.by_plant[activePlant]) {
+            const bp = r.by_plant[activePlant];
+            rows.push({ d: r.d, plant: activePlant, raw: bp.raw || 0, clean: bp.clean || 0, pac: bp.pac || 0, elec: bp.elec || 0 });
+          } else {
+            const mKey = String(r.m);
+            const totMClean = yd.monthly?.TOTAL?.[mKey]?.clean || 0;
+            const pMClean = yd.monthly?.[activePlant]?.[mKey]?.clean || 0;
+            const sh = totMClean > 0 ? pMClean / totMClean : 0;
+            rows.push({ d: r.d, plant: activePlant, raw: Math.round((r.raw || 0) * sh), clean: Math.round((r.clean || 0) * sh), pac: Math.round((r.pac || 0) * sh), elec: Math.round((r.elec || 0) * sh) });
+          }
+        } else if (mode === 'breakdown' && r.by_plant) {
+          Object.keys(r.by_plant).forEach(pk => {
+            const bp = r.by_plant[pk];
+            rows.push({ d: r.d, plant: pk, raw: bp.raw || 0, clean: bp.clean || 0, pac: bp.pac || 0, elec: bp.elec || 0 });
+          });
+        } else {
+          rows.push({ d: r.d, plant: 'TOTAL', raw: r.raw || 0, clean: r.clean || 0, pac: r.pac || 0, elec: r.elec || 0 });
+        }
+      });
+      return rows;
+    }
+
+    function renderDaily() {
+      const rows = getDailyDisplayRows();
+      const total = rows.length;
+      const totalPages = Math.max(1, Math.ceil(total / state.dailyPageSize));
+      if (state.dailyPage > totalPages) state.dailyPage = totalPages;
+      const start = (state.dailyPage - 1) * state.dailyPageSize;
+      const slice = rows.slice(start, start + state.dailyPageSize);
+      const tbody = document.getElementById('dailyTableBody');
+
+      if (total === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-8 text-center text-slate-500">${state.year === '2025' ? (state.lang === 'km' ? 'ឆ្នាំ ២០២៥ មានទិន្នន័យសង្ខេបប្រចាំខែ (សូមជ្រើសរើសឆ្នាំ ២០២០–២០២៣ ឬនាំចូល CSV ប្រចាំថ្ងៃ)' : '2025 has monthly summary data. Select 2020–2023 for daily logs or import CSV.') : 'No records found'}</td></tr>`;
+      } else {
+        tbody.innerHTML = slice.map(r => {
+          const loss = r.raw > 0 ? (((r.raw - r.clean) / r.raw) * 100).toFixed(2) + '%' : '-';
+          const pName = r.plant === 'TOTAL' ? (state.lang === 'km' ? 'សរុប (ALL)' : 'TOTAL') : r.plant;
+          return `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+              <td class="px-5 py-3 font-medium tabular-nums">${r.d}</td>
+              <td class="px-5 py-3 font-semibold text-xs"><span class="inline-flex items-center rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-slate-700 dark:text-slate-300">${pName}</span></td>
+              <td class="px-5 py-3 text-right tabular-nums">${fmt(r.raw)}</td>
+              <td class="px-5 py-3 text-right tabular-nums font-semibold text-blue-600 dark:text-blue-400">${fmt(r.clean)}</td>
+              <td class="px-5 py-3 text-right tabular-nums">${loss}</td>
+              <td class="px-5 py-3 text-right tabular-nums">${fmt(r.pac)}</td>
+              <td class="px-5 py-3 text-right tabular-nums">${fmt(r.elec)}</td>
+            </tr>`;
+        }).join('');
+      }
+      document.getElementById('dailyPaginationInfo').textContent = `${total} records — Page ${state.dailyPage} / ${totalPages}`;
+      document.getElementById('prevPageBtn').disabled = state.dailyPage <= 1;
+      document.getElementById('nextPageBtn').disabled = state.dailyPage >= totalPages;
+    }
+
+    const CHEM_META = {
+      pac: { km: 'PAC', en: 'PAC', bar: '#10b981', line: '#047857' },
+      cl_gas: { km: 'Chlorine Gas', en: 'Chlorine Gas', bar: '#0ea5e9', line: '#0369a1' },
+      naclo: { km: 'NaClO', en: 'NaClO', bar: '#8b5cf6', line: '#6d28d9' },
+      lime: { km: 'Lime', en: 'Lime', bar: '#f59e0b', line: '#b45309' },
+      cl_pow: { km: 'ក្ល័រ ម្សៅ', en: 'Chlorine Powder', bar: '#ec4899', line: '#be185d' }
+    };
+
+    function buildChemSingleChart(labels, rows, chemKey) {
+      const titleEl = document.getElementById('chemChartTitle');
+      if (titleEl) {
+        titleEl.textContent = state.lang === 'km'
+          ? 'បរិមាណវត្ថុធាតុដើម (Kg & g/m³)'
+          : 'Raw Material Usage (Kg & g/m³)';
+      }
+      document.querySelectorAll('.chem-pill-btn').forEach(btn => {
+        const active = btn.getAttribute('data-chem') === chemKey;
+        btn.className = active
+          ? 'chem-pill-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold bg-emerald-600 text-white shadow-sm transition-colors'
+          : 'chem-pill-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors';
+      });
+
+      destroyChart('pacChart');
+      const isAll = chemKey === 'all';
+      const keys = isAll ? ['pac', 'cl_gas', 'naclo', 'lime', 'cl_pow'] : [chemKey];
+      const legendBar = document.getElementById('chemLegendBar');
+      if (legendBar) {
+        if (isAll) {
+          const dots = keys.map(k => {
+            const m = CHEM_META[k];
+            const nm = state.lang === 'km' ? m.km : m.en;
+            return `<span class="inline-flex items-center gap-1 font-medium text-slate-700 dark:text-slate-300"><span class="h-2 w-2 rounded-full shrink-0" style="background:${m.bar}"></span>${nm}</span>`;
+          }).join('');
+          const guide = state.lang === 'km'
+            ? 'របារ: ជាក់ស្ដែង / ផែនការ (Kg) &nbsp;•&nbsp; ខ្សែជាប់: ជាក់ស្ដែង (g/m³) &nbsp;•&nbsp; ខ្សែដាច់: ផែនការ (g/m³)'
+            : 'Bars: Actual / Plan (Kg) &nbsp;•&nbsp; Solid line: Actual (g/m³) &nbsp;•&nbsp; Dashed: Plan (g/m³)';
+          legendBar.innerHTML = `<div class="flex flex-wrap items-center gap-x-3 gap-y-1">${dots}</div><div class="text-[10px] text-slate-500 dark:text-slate-400">${guide}</div>`;
+          legendBar.classList.remove('hidden');
+        } else {
+          legendBar.innerHTML = '';
+          legendBar.classList.add('hidden');
+        }
+      }
+
+      const datasets = [];
+      keys.forEach(k => {
+        const m = CHEM_META[k] || CHEM_META.pac;
+        const nm = state.lang === 'km' ? m.km : m.en;
+        const actKgLbl = isAll ? (state.lang === 'km' ? `${nm} ជាក់ស្ដែង (Kg)` : `${nm} Actual (Kg)`) : (state.lang === 'km' ? 'ជាក់ស្ដែង (Kg)' : 'Actual (Kg)');
+        const planKgLbl = isAll ? (state.lang === 'km' ? `${nm} ផែនការ (Kg)` : `${nm} Plan (Kg)`) : (state.lang === 'km' ? 'ផែនការ (Kg)' : 'Plan (Kg)');
+        const actGLbl = isAll ? (state.lang === 'km' ? `${nm} ជាក់ស្ដែង (g/m³)` : `${nm} Actual (g/m³)`) : (state.lang === 'km' ? 'ជាក់ស្ដែង (g/m³)' : 'Actual (g/m³)');
+        const planGLbl = isAll ? (state.lang === 'km' ? `${nm} ផែនការ (g/m³)` : `${nm} Plan (g/m³)`) : (state.lang === 'km' ? 'ផែនការ (g/m³)' : 'Plan (g/m³)');
+
+        datasets.push({
+          type: 'bar',
+          label: actKgLbl,
+          data: rows.map(r => r.byChem[k].actKg),
+          backgroundColor: m.bar + 'CC',
+          borderColor: m.bar,
+          borderWidth: 1,
+          borderRadius: 3,
+          yAxisID: 'y',
+          order: 2
+        });
+        datasets.push({
+          type: 'bar',
+          label: planKgLbl,
+          data: rows.map(r => r.byChem[k].planKg),
+          backgroundColor: m.bar + '3D',
+          borderColor: m.bar,
+          borderWidth: 1,
+          borderRadius: 3,
+          yAxisID: 'y',
+          order: 2
+        });
+        datasets.push({
+          type: 'line',
+          label: actGLbl,
+          data: rows.map(r => r.byChem[k].actG),
+          borderColor: m.line,
+          backgroundColor: m.line + '1A',
+          borderWidth: 2,
+          pointRadius: isAll ? 2.5 : 3.5,
+          pointHoverRadius: 5,
+          tension: 0.3,
+          yAxisID: 'y1',
+          order: 1
+        });
+        datasets.push({
+          type: 'line',
+          label: planGLbl,
+          data: rows.map(r => r.byChem[k].planG),
+          borderColor: m.bar,
+          borderDash: [4, 4],
+          borderWidth: 1.8,
+          pointRadius: isAll ? 2 : 3,
+          pointHoverRadius: 4.5,
+          tension: 0.3,
+          yAxisID: 'y1',
+          order: 1
+        });
+      });
+
+      state.charts.pacChart = new Chart(document.getElementById('pacChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              display: !isAll,
+              position: 'top',
+              labels: { boxWidth: 10, padding: 10, font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const v = ctx.parsed.y || 0;
+                  if (ctx.dataset.yAxisID === 'y1') {
+                    return `${ctx.dataset.label}: ${v.toFixed(2)} g/m³`;
+                  }
+                  return `${ctx.dataset.label}: ${fmt(Math.round(v))} Kg`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: false,
+              ticks: { font: { size: 10 }, maxRotation: 35 }
+            },
+            y: {
+              type: 'linear',
+              position: 'left',
+              stacked: false,
+              beginAtZero: true,
+              title: { display: true, text: 'Kg', font: { size: 10, weight: '600' } },
+              ticks: {
+                font: { size: 10 },
+                maxTicksLimit: 5,
+                callback: v => v >= 1000 ? (v / 1000).toFixed(0) + 'k' : fmt(v)
+              }
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              beginAtZero: true,
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: 'g/m³', font: { size: 10, weight: '600' } },
+              ticks: {
+                font: { size: 10 },
+                maxTicksLimit: 5,
+                callback: v => Number(v).toFixed(0)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function buildElecChart(labels, rows) {
+      destroyChart('elecChart');
+      const actKwhLbl = state.lang === 'km' ? 'អគ្គិសនីផ/ក ជាក់ស្ដែង (kWh)' : 'Actual Prod. Elec (kWh)';
+      const planKwhLbl = state.lang === 'km' ? 'ផែនការ អគ្គិសនីផ/ក (kWh)' : 'Plan Prod. Elec (kWh)';
+      const actWhLbl = state.lang === 'km' ? 'ជាក់ស្ដែង (Wh/m³)' : 'Actual (Wh/m³)';
+      const planWhLbl = state.lang === 'km' ? 'ផែនការ (Wh/m³)' : 'Plan (Wh/m³)';
+
+      const datasets = [
+        {
+          type: 'bar',
+          label: actKwhLbl,
+          data: rows.map(r => r.elec || 0),
+          backgroundColor: 'rgba(245, 158, 11, 0.78)',
+          borderColor: '#f59e0b',
+          borderWidth: 1,
+          borderRadius: 4,
+          yAxisID: 'y',
+          order: 2
+        },
+        {
+          type: 'bar',
+          label: planKwhLbl,
+          data: rows.map(r => r.elecPlan || 0),
+          backgroundColor: 'rgba(148, 163, 184, 0.45)',
+          borderColor: '#64748b',
+          borderWidth: 1,
+          borderRadius: 4,
+          yAxisID: 'y',
+          order: 2
+        },
+        {
+          type: 'line',
+          label: actWhLbl,
+          data: rows.map(r => r.wh || 0),
+          borderColor: '#d97706',
+          backgroundColor: 'rgba(217, 119, 6, 0.12)',
+          borderWidth: 2.2,
+          pointRadius: 3.5,
+          pointHoverRadius: 5.5,
+          pointBackgroundColor: '#d97706',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 1.5,
+          tension: 0.3,
+          yAxisID: 'y1',
+          order: 1
+        },
+        {
+          type: 'line',
+          label: planWhLbl,
+          data: rows.map(r => r.whPlan || 0),
+          borderColor: '#475569',
+          borderDash: [4, 4],
+          borderWidth: 2,
+          pointRadius: 2.5,
+          pointHoverRadius: 4.5,
+          tension: 0.3,
+          yAxisID: 'y1',
+          order: 1
+        }
+      ];
+
+      state.charts.elecChart = new Chart(document.getElementById('elecChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { boxWidth: 10, padding: 10, font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const v = ctx.parsed.y || 0;
+                  if (ctx.dataset.yAxisID === 'y1') {
+                    return `${ctx.dataset.label}: ${v.toFixed(1)} Wh/m³`;
+                  }
+                  return `${ctx.dataset.label}: ${fmt(Math.round(v))} kWh`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: false,
+              ticks: { font: { size: 10 }, maxRotation: 35 }
+            },
+            y: {
+              type: 'linear',
+              position: 'left',
+              stacked: false,
+              beginAtZero: true,
+              title: { display: true, text: 'kWh', font: { size: 10, weight: '600' } },
+              ticks: {
+                font: { size: 10 },
+                maxTicksLimit: 5,
+                callback: v => v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : (v >= 1000 ? (v / 1000).toFixed(0) + 'k' : fmt(v))
+              }
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              beginAtZero: true,
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: 'Wh/m³', font: { size: 10, weight: '600' } },
+              ticks: {
+                font: { size: 10 },
+                maxTicksLimit: 5,
+                callback: v => fmt(v)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderResources() {
+      const yd = RAW_DB[state.year];
+      let pKey = yd.plants[state.plant] ? state.plant : 'TOTAL';
+      const hasResRange = Boolean(state.resFromDate || state.resToDate);
+      const rFrom = state.resFromDate || '2020-01-01';
+      const rTo = state.resToDate || '2026-12-31';
+
+      const rBadge = document.getElementById('resRangeBadge');
+      const rClrBtn = document.getElementById('clearResRangeBtn');
+      if (rBadge) {
+        rBadge.classList.toggle('hidden', !hasResRange);
+        if (hasResRange) {
+          const dCnt = Object.keys(RAW_DB).reduce((s, yr) => s + (RAW_DB[yr].daily || []).filter(r => r.d >= rFrom && r.d <= rTo).length, 0);
+          rBadge.textContent = dCnt > 0 ? `${dCnt} ${state.lang === 'km' ? 'ថ្ងៃ' : 'days'} (${rFrom} → ${rTo})` : `${rFrom} → ${rTo}`;
+        }
+      }
+      if (rClrBtn) {
+        rClrBtn.classList.toggle('hidden', !hasResRange);
+        rClrBtn.classList.toggle('inline-flex', hasResRange);
+      }
+
+      if (hasResRange) {
+        let usedFallback = false;
+        const calcRange = (targetKey) => {
+          let clean = 0, planClean = 0, pac = 0, elec = 0, elecPlan = 0;
+          const buckets = {};
+          Object.keys(RAW_DB).sort().forEach(yr => {
+            const yObj = RAW_DB[yr];
+            (yObj.daily || []).forEach(r => {
+              if (r.d < rFrom || r.d > rTo) return;
+              const mKey = String(r.m);
+              const totMClean = yObj.monthly?.TOTAL?.[mKey]?.clean || 0;
+              let cVal, plCleanVal = 0, paVal, elVal, elPlanVal = 0;
+              if (targetKey !== 'TOTAL' && r.by_plant && r.by_plant[targetKey]) {
+                const bp = r.by_plant[targetKey];
+                cVal = bp.clean || 0;
+                plCleanVal = bp.plan || 0;
+                paVal = bp.pac || 0;
+                elVal = bp.elec || 0;
+                elPlanVal = bp.elec_plan || 0;
+              } else {
+                let share = 1;
+                if (targetKey !== 'TOTAL') {
+                  const pMClean = yObj.monthly?.[targetKey]?.[mKey]?.clean || 0;
+                  share = totMClean > 0 ? pMClean / totMClean : 0;
+                }
+                cVal = Math.round((r.clean || 0) * share);
+                plCleanVal = Math.round((r.plan || 0) * share);
+                paVal = Math.round((r.pac || 0) * share);
+                elVal = Math.round((r.elec || 0) * share);
+                elPlanVal = Math.round((r.elec_plan || 0) * share);
+              }
+              clean += cVal; planClean += plCleanVal; pac += paVal; elec += elVal; elecPlan += elPlanVal;
+              const ym = r.d.slice(0, 7);
+              if (!buckets[ym]) buckets[ym] = { clean: 0, planClean: 0, pac: 0, elec: 0, elecPlan: 0, yr };
+              buckets[ym].clean += cVal;
+              buckets[ym].planClean += plCleanVal;
+              buckets[ym].pac += paVal;
+              buckets[ym].elec += elVal;
+              buckets[ym].elecPlan += elPlanVal;
+            });
+          });
+          return { clean, planClean, pac, elec, elecPlan, buckets };
+        };
+
+        let res = calcRange(pKey);
+        if ((!(res.pac > 0) && !(res.elec > 0)) && pKey !== 'TOTAL') {
+          res = calcRange('TOTAL');
+          usedFallback = true;
+        }
+        const setCardMetrics = (prefix, totalVal, planVal, actualClean, planClean, unit, intensityUnit, decimals, rateId) => {
+          const totEl = document.getElementById(prefix + 'Val');
+          const planEl = document.getElementById(prefix + 'Plan');
+          const avgActEl = document.getElementById(prefix + 'AvgActual');
+          const avgPlanEl = document.getElementById(prefix + 'AvgPlan');
+          const rateEl = document.getElementById(rateId);
+          if (totEl) totEl.textContent = totalVal > 0 ? `${fmt(totalVal)} ${unit}` : 'N/A';
+          if (planEl) planEl.textContent = planVal > 0 ? `${fmt(planVal)} ${unit}` : 'N/A';
+          if (avgActEl) avgActEl.textContent = (totalVal > 0 && actualClean > 0) ? `${((totalVal * 1000) / actualClean).toFixed(decimals)} ${intensityUnit}` : 'N/A';
+          if (avgPlanEl) avgPlanEl.textContent = (planVal > 0 && planClean > 0) ? `${((planVal * 1000) / planClean).toFixed(decimals)} ${intensityUnit}` : 'N/A';
+          if (rateEl) rateEl.textContent = (totalVal > 0 && planVal > 0) ? `${((totalVal / planVal) * 100).toFixed(2)}%` : 'N/A';
+        };
+
+        const yStart = Number(rFrom.slice(0, 4));
+        const yEnd = Number(rTo.slice(0, 4));
+        let sysClean = 0, sysCleanPlan = 0, sysElec = 0, sysPac = 0, clGas = 0, naclo = 0, lime = 0, clPow = 0;
+        let sysElecPlan = 0, sysPacPlan = 0, clGasPlan = 0, nacloPlan = 0, limePlan = 0, clPowPlan = 0;
+        Object.keys(RAW_DB).forEach(yr => {
+          const yNum = Number(yr);
+          if (yNum >= yStart && yNum <= yEnd) {
+            const tp = RAW_DB[yr].plants?.TOTAL || {};
+            sysClean += tp.clean || 0;
+            sysCleanPlan += tp.plan || 0;
+            sysElec += tp.elec || 0;
+            sysPac += tp.pac || 0;
+            clGas += tp.cl_gas || 0;
+            naclo += tp.naclo || 0;
+            lime += tp.lime || 0;
+            clPow += tp.cl_pow || 0;
+            sysElecPlan += tp.elec_plan || 0;
+            sysPacPlan += tp.pac_plan || 0;
+            clGasPlan += tp.cl_gas_plan || 0;
+            nacloPlan += tp.naclo_plan || 0;
+            limePlan += tp.lime_plan || 0;
+            clPowPlan += tp.cl_pow_plan || 0;
+          }
+        });
+
+        setCardMetrics('resElec', res.elec || sysElec, res.elecPlan > 0 ? res.elecPlan : sysElecPlan, res.elec > 0 ? res.clean : sysClean, res.planClean > 0 ? res.planClean : sysCleanPlan, 'kWh', 'Wh/m³', 1, 'resElecIntensity');
+        setCardMetrics('resPac', res.pac || sysPac, sysPacPlan, res.pac > 0 ? res.clean : sysClean, sysCleanPlan, 'Kg', 'g/m³', 2, 'resPacIntensity');
+        setCardMetrics('resClGas', clGas, clGasPlan, sysClean, sysCleanPlan, 'Kg', 'g/m³', 2, 'resClGasRate');
+        setCardMetrics('resNaclo', naclo, nacloPlan, sysClean, sysCleanPlan, 'Kg', 'g/m³', 2, 'resNacloRate');
+        setCardMetrics('resLime', lime, limePlan, sysClean, sysCleanPlan, 'Kg', 'g/m³', 2, 'resLimeRate');
+        setCardMetrics('resClPow', clPow, clPowPlan, sysClean, sysCleanPlan, 'Kg', 'g/m³', 2, 'resClPowRate');
+
+        const ymKeys = Object.keys(res.buckets).sort();
+        const cKey = state.resChem || 'all';
+        const chemKeys = ['pac', 'cl_gas', 'naclo', 'lime', 'cl_pow'];
+        const rangeChemRows = ymKeys.map(k => {
+          const b = res.buckets[k];
+          const yObj = RAW_DB[b.yr] || {};
+          const yTp = yObj.plants?.TOTAL || {};
+          const yTotClean = yTp.clean || 0;
+          const share = yTotClean > 0 ? b.clean / yTotClean : 0;
+          const mNum = String(Number(k.slice(5, 7)));
+          const mPlanClean = yObj.monthly?.[usedFallback ? 'TOTAL' : pKey]?.[mNum]?.plan || yObj.monthly?.TOTAL?.[mNum]?.plan || 0;
+          const yTotPlanClean = yTp.plan || 0;
+          const planShare = yTotPlanClean > 0 ? mPlanClean / yTotPlanClean : 0;
+          const byChem = {};
+          let actKg = 0, planKg = 0;
+          chemKeys.forEach(ck => {
+            const aKg = ck === 'pac' ? (b.pac || 0) : Math.round((yTp[ck] || 0) * share);
+            const aG = b.clean > 0 ? Number(((aKg * 1000) / b.clean).toFixed(2)) : 0;
+            const pKg = Math.round((yTp[ck + '_plan'] || 0) * planShare);
+            const pG = mPlanClean > 0 ? Number(((pKg * 1000) / mPlanClean).toFixed(2)) : 0;
+            byChem[ck] = { actKg: aKg, actG: aG, planKg: pKg, planG: pG };
+            actKg += aKg; planKg += pKg;
+          });
+          const actG = b.clean > 0 ? Number(((actKg * 1000) / b.clean).toFixed(2)) : 0;
+          const planG = mPlanClean > 0 ? Number(((planKg * 1000) / mPlanClean).toFixed(2)) : 0;
+          return { byChem, actKg, actG, planKg, planG };
+        });
+        buildChemSingleChart(ymKeys, rangeChemRows, cKey);
+
+        const rangeElecRows = ymKeys.map(k => {
+          const b = res.buckets[k];
+          const elec = b.elec || 0;
+          const elecPlan = b.elecPlan || 0;
+          const clean = b.clean || 0;
+          const pClean = b.planClean || 0;
+          const wh = clean > 0 ? Number(((elec * 1000) / clean).toFixed(1)) : 0;
+          const whPlan = (elecPlan > 0 && pClean > 0) ? Number(((elecPlan * 1000) / pClean).toFixed(1)) : 0;
+          return { elec, elecPlan, clean, wh, whPlan };
+        });
+        buildElecChart(ymKeys, rangeElecRows);
+        return;
+      }
+
+      let t = getPlantPeriodMetrics(yd, pKey);
+      let usedFallback = false;
+      if ((!(t.pac > 0) && !(t.elec > 0)) && pKey !== 'TOTAL' && yd.plants.TOTAL) {
+        t = getPlantPeriodMetrics(yd, 'TOTAL');
+        usedFallback = true;
+      }
+      const setCardMetrics = (prefix, totalVal, planVal, actualClean, planClean, unit, intensityUnit, decimals, rateId) => {
+        const totEl = document.getElementById(prefix + 'Val');
+        const planEl = document.getElementById(prefix + 'Plan');
+        const avgActEl = document.getElementById(prefix + 'AvgActual');
+        const avgPlanEl = document.getElementById(prefix + 'AvgPlan');
+        const rateEl = document.getElementById(rateId);
+        if (totEl) totEl.textContent = totalVal > 0 ? `${fmt(totalVal)} ${unit}` : 'N/A';
+        if (planEl) planEl.textContent = planVal > 0 ? `${fmt(planVal)} ${unit}` : 'N/A';
+        if (avgActEl) avgActEl.textContent = (totalVal > 0 && actualClean > 0) ? `${((totalVal * 1000) / actualClean).toFixed(decimals)} ${intensityUnit}` : 'N/A';
+        if (avgPlanEl) avgPlanEl.textContent = (planVal > 0 && planClean > 0) ? `${((planVal * 1000) / planClean).toFixed(decimals)} ${intensityUnit}` : 'N/A';
+        if (rateEl) rateEl.textContent = (totalVal > 0 && planVal > 0) ? `${((totalVal / planVal) * 100).toFixed(2)}%` : 'N/A';
+      };
+
+      const totPlant = yd.plants.TOTAL || {};
+      const targetAnnual = yd.plants[usedFallback ? 'TOTAL' : pKey] || totPlant;
+      const elecActVal = t.elec || targetAnnual.elec || 0;
+      const elecPlanVal = t.elec_plan || targetAnnual.elec_plan || 0;
+      const elecActClean = t.elec > 0 ? (t.clean || 0) : (targetAnnual.clean || 0);
+      const elecPlanClean = t.elec_plan > 0 ? (t.plan || 0) : (targetAnnual.plan || 0);
+      setCardMetrics('resElec', elecActVal, elecPlanVal, elecActClean, elecPlanClean, 'kWh', 'Wh/m³', 1, 'resElecIntensity');
+
+      const pacActVal = t.pac || targetAnnual.pac || 0;
+      const pacPlanVal = t.pac_plan || targetAnnual.pac_plan || 0;
+      const pacActClean = t.pac > 0 ? (t.clean || 0) : (targetAnnual.clean || 0);
+      const pacPlanClean = t.pac_plan > 0 ? (t.plan || 0) : (targetAnnual.plan || 0);
+      setCardMetrics('resPac', pacActVal, pacPlanVal, pacActClean, pacPlanClean, 'Kg', 'g/m³', 2, 'resPacIntensity');
+
+      const hasPlantChemData = Boolean(
+        targetAnnual.cl_gas || targetAnnual.cl_gas_plan ||
+        targetAnnual.naclo || targetAnnual.naclo_plan ||
+        targetAnnual.lime || targetAnnual.lime_plan ||
+        targetAnnual.cl_pow || targetAnnual.cl_pow_plan
+      );
+      const chemSrc = (pKey !== 'TOTAL' && hasPlantChemData) ? t : totPlant;
+      const chemActClean = (pKey !== 'TOTAL' && hasPlantChemData) ? (t.clean || targetAnnual.clean || 0) : (t.clean || totPlant.clean || 0);
+      const chemPlanClean = (pKey !== 'TOTAL' && hasPlantChemData) ? (t.plan || targetAnnual.plan || 0) : (t.plan || totPlant.plan || 0);
+      setCardMetrics('resClGas', chemSrc.cl_gas ?? targetAnnual.cl_gas ?? 0, chemSrc.cl_gas_plan ?? targetAnnual.cl_gas_plan ?? 0, chemActClean, chemPlanClean, 'Kg', 'g/m³', 2, 'resClGasRate');
+      setCardMetrics('resNaclo', chemSrc.naclo ?? targetAnnual.naclo ?? 0, chemSrc.naclo_plan ?? targetAnnual.naclo_plan ?? 0, chemActClean, chemPlanClean, 'Kg', 'g/m³', 2, 'resNacloRate');
+      setCardMetrics('resLime', chemSrc.lime ?? targetAnnual.lime ?? 0, chemSrc.lime_plan ?? targetAnnual.lime_plan ?? 0, chemActClean, chemPlanClean, 'Kg', 'g/m³', 2, 'resLimeRate');
+      setCardMetrics('resClPow', chemSrc.cl_pow ?? targetAnnual.cl_pow ?? 0, chemSrc.cl_pow_plan ?? targetAnnual.cl_pow_plan ?? 0, chemActClean, chemPlanClean, 'Kg', 'g/m³', 2, 'resClPowRate');
+
+      const months = state.lang === 'km' ? MONTHS_KH : MONTHS_EN;
+      const mTotal = yd.monthly[usedFallback ? 'TOTAL' : pKey] || yd.monthly.TOTAL || {};
+      const qMonths = getActiveMonths();
+
+      const cKey = state.resChem || 'all';
+      const chemKeys = ['pac', 'cl_gas', 'naclo', 'lime', 'cl_pow'];
+      const totMonthly = yd.monthly.TOTAL || {};
+      const totAnnualClean = totPlant.clean || Object.values(totMonthly).reduce((s, mv) => s + (mv.clean || 0), 0);
+      const totAnnualPlanClean = totPlant.plan || Object.values(totMonthly).reduce((s, mv) => s + (mv.plan || 0), 0);
+      const stdChemRows = qMonths.map(m => {
+        const mObj = mTotal[String(m)] || {};
+        const mClean = mObj.clean || 0;
+        const mPlanClean = mObj.plan || 0;
+        const share = totAnnualClean > 0 ? mClean / totAnnualClean : 0;
+        const planShare = totAnnualPlanClean > 0 ? mPlanClean / totAnnualPlanClean : 0;
+        const byChem = {};
+        let actKg = 0, planKg = 0;
+        chemKeys.forEach(ck => {
+          const srcAct = ck === 'pac' ? (targetAnnual.pac || 0) : (totPlant[ck] || 0);
+          const srcPlan = ck === 'pac' ? (targetAnnual.pac_plan || totPlant.pac_plan || 0) : (totPlant[ck + '_plan'] || 0);
+          const aKg = ck === 'pac'
+            ? (mObj.pac || 0)
+            : (mObj[ck] !== undefined ? mObj[ck] : Math.round(srcAct * share));
+          const aG = mClean > 0 ? Number(((aKg * 1000) / mClean).toFixed(2)) : 0;
+          const pKg = mObj[ck + '_plan'] !== undefined ? mObj[ck + '_plan'] : Math.round(srcPlan * planShare);
+          const pG = mPlanClean > 0 ? Number(((pKg * 1000) / mPlanClean).toFixed(2)) : 0;
+          byChem[ck] = { actKg: aKg, actG: aG, planKg: pKg, planG: pG };
+          actKg += aKg; planKg += pKg;
+        });
+        const actG = mClean > 0 ? Number(((actKg * 1000) / mClean).toFixed(2)) : 0;
+        const planG = mPlanClean > 0 ? Number(((planKg * 1000) / mPlanClean).toFixed(2)) : 0;
+        return { byChem, actKg, actG, planKg, planG };
+      });
+      buildChemSingleChart(qMonths.map(m => months[m - 1]), stdChemRows, cKey);
+
+      const stdElecRows = qMonths.map(m => {
+        const mObj = mTotal[String(m)] || {};
+        const elec = mObj.elec || 0;
+        const elecPlan = mObj.elec_plan || 0;
+        const clean = mObj.clean || 0;
+        const pClean = mObj.plan || 0;
+        const wh = clean > 0 ? Number(((elec * 1000) / clean).toFixed(1)) : 0;
+        const whPlan = (elecPlan > 0 && pClean > 0) ? Number(((elecPlan * 1000) / pClean).toFixed(1)) : 0;
+        return { elec, elecPlan, clean, wh, whPlan };
+      });
+      buildElecChart(qMonths.map(m => months[m - 1]), stdElecRows);
+    }
+
+    function renderAll() {
+      renderOverview();
+      renderPlants();
+      renderHydro();
+      renderCompare();
+      renderDaily();
+      renderResources();
+    }
+
+    function downloadText(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tab = btn.getAttribute('data-tab');
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          const active = b === btn;
+          b.classList.toggle('bg-blue-600/90', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('shadow-lg', active);
+          b.classList.toggle('shadow-blue-500/30', active);
+          b.classList.toggle('text-slate-300', !active);
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${state.tab}`));
+        document.getElementById('pageTitle').textContent = btn.querySelector('span').textContent;
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.add('hidden');
+      });
+    });
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+    });
+    document.getElementById('sidebarBackdrop').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    });
+
+    function syncPeriodControls() {
+      const mSel = document.getElementById('monthSelect');
+      const pmSel = document.getElementById('plantMonthSelect');
+      const qSel = document.getElementById('quarterSelect');
+      const dInp = document.getElementById('plantDateInput');
+      const clrBtn = document.getElementById('clearPlantPeriodBtn');
+      if (mSel) mSel.value = state.month;
+      if (pmSel) pmSel.value = state.month;
+      if (qSel) qSel.value = state.quarter;
+      if (dInp) {
+        dInp.min = `${state.year}-01-01`;
+        dInp.max = `${state.year}-12-31`;
+        dInp.value = state.day || '';
+      }
+      if (clrBtn) {
+        const hasFilter = state.month !== 'ALL' || Boolean(state.day) || state.quarter !== 'ALL';
+        clrBtn.classList.toggle('hidden', !hasFilter);
+        clrBtn.classList.toggle('inline-flex', hasFilter);
+      }
+      const dm = document.getElementById('dailyMonthFilter');
+      if (dm) dm.value = state.month;
+    }
+
+    function onDashRangeChange() {
+      state.fromDate = document.getElementById('dashFromDate').value || '';
+      state.toDate = document.getElementById('dashToDate').value || '';
+      const df = document.getElementById('dailyFromDate');
+      const dt = document.getElementById('dailyToDate');
+      if (df) df.value = state.fromDate;
+      if (dt) dt.value = state.toDate;
+      renderOverview();
+      renderDaily();
+    }
+    document.getElementById('dashFromDate').addEventListener('change', onDashRangeChange);
+    document.getElementById('dashToDate').addEventListener('change', onDashRangeChange);
+    function onResRangeChange() {
+      state.resFromDate = document.getElementById('resFromDate').value || '';
+      state.resToDate = document.getElementById('resToDate').value || '';
+      renderResources();
+    }
+    document.querySelectorAll('.chem-pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.resChem = btn.getAttribute('data-chem') || 'pac';
+        renderResources();
+      });
+    });
+    document.getElementById('resFromDate').addEventListener('change', onResRangeChange);
+    document.getElementById('resToDate').addEventListener('change', onResRangeChange);
+    document.getElementById('clearResRangeBtn').addEventListener('click', () => {
+      state.resFromDate = '';
+      state.resToDate = '';
+      document.getElementById('resFromDate').value = '';
+      document.getElementById('resToDate').value = '';
+      renderResources();
+    });
+
+    function onHydroRangeChange() {
+      state.hydroFromDate = document.getElementById('hydroFromDate').value || '';
+      state.hydroToDate = document.getElementById('hydroToDate').value || '';
+      renderHydro();
+    }
+    document.getElementById('hydroFromDate').addEventListener('change', onHydroRangeChange);
+    document.getElementById('hydroToDate').addEventListener('change', onHydroRangeChange);
+    document.getElementById('clearHydroRangeBtn').addEventListener('click', () => {
+      state.hydroFromDate = '';
+      state.hydroToDate = '';
+      document.getElementById('hydroFromDate').value = '';
+      document.getElementById('hydroToDate').value = '';
+      renderHydro();
+    });
+
+    document.getElementById('clearDashRangeBtn').addEventListener('click', () => {
+      state.fromDate = '';
+      state.toDate = '';
+      document.getElementById('dashFromDate').value = '';
+      document.getElementById('dashToDate').value = '';
+      const df = document.getElementById('dailyFromDate');
+      const dt = document.getElementById('dailyToDate');
+      if (df) df.value = '';
+      if (dt) dt.value = '';
+      renderOverview();
+      renderDaily();
+    });
+
+    document.getElementById('yearSelect').addEventListener('change', (e) => {
+      state.year = e.target.value;
+      if (state.day) {
+        state.day = `${state.year}-${state.day.slice(5)}`;
+      }
+      state.dailyPage = 1;
+      populatePlantSelect();
+      syncPeriodControls();
+      renderAll();
+    });
+
+    document.getElementById('quarterSelect').addEventListener('change', (e) => {
+      state.quarter = e.target.value;
+      state.month = 'ALL';
+      state.day = '';
+      state.dailyPage = 1;
+      syncPeriodControls();
+      renderAll();
+    });
+
+    function onMonthChange(val) {
+      state.month = val;
+      state.day = '';
+      if (val !== 'ALL') {
+        const m = Number(val);
+        state.quarter = m <= 3 ? 'Q1' : m <= 6 ? 'Q2' : m <= 9 ? 'Q3' : 'Q4';
+      } else {
+        state.quarter = 'ALL';
+      }
+      state.dailyPage = 1;
+      syncPeriodControls();
+      renderAll();
+    }
+    document.getElementById('monthSelect').addEventListener('change', (e) => onMonthChange(e.target.value));
+    document.getElementById('plantMonthSelect').addEventListener('change', (e) => onMonthChange(e.target.value));
+
+    document.getElementById('plantDateInput').addEventListener('change', (e) => {
+      const val = e.target.value;
+      state.day = val;
+      if (val) {
+        const [yr, mo] = val.split('-');
+        if (RAW_DB[yr]) {
+          state.year = yr;
+          document.getElementById('yearSelect').value = yr;
+          populatePlantSelect();
+        }
+        const m = parseInt(mo, 10);
+        state.month = String(m);
+        state.quarter = m <= 3 ? 'Q1' : m <= 6 ? 'Q2' : m <= 9 ? 'Q3' : 'Q4';
+      }
+      state.dailyPage = 1;
+      syncPeriodControls();
+      renderAll();
+    });
+
+    document.getElementById('clearPlantPeriodBtn').addEventListener('click', () => {
+      state.quarter = 'ALL';
+      state.month = 'ALL';
+      state.day = '';
+      state.dailyPage = 1;
+      syncPeriodControls();
+      renderAll();
+    });
+
+    function setPlantFilter(pKey) {
+      state.plant = pKey;
+      document.getElementById('plantSelect').value = pKey;
+      renderPlantPills();
+      renderAll();
+    }
+    document.getElementById('plantSelect').addEventListener('change', (e) => setPlantFilter(e.target.value));
+
+
+    ['comparePlantPills'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cmp-pill]');
+        if (!btn) return;
+        const val = btn.getAttribute('data-cmp-pill');
+        if (val === 'ALL') {
+          state.comparePlants = [];
+        } else {
+          const idx = state.comparePlants.indexOf(val);
+          if (idx >= 0) {
+            state.comparePlants.splice(idx, 1);
+          } else {
+            state.comparePlants.push(val);
+          }
+        }
+        renderCompare();
+        renderOverview();
+      });
+    });
+
+    document.getElementById('printReportBtn').addEventListener('click', () => window.print());
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      state.lang = state.lang === 'km' ? 'en' : 'km';
+      applyLang();
+    });
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      applyTheme(!document.documentElement.classList.contains('dark'));
+    });
+
+    document.getElementById('chartTypeBar').addEventListener('click', () => {
+      state.chartType = 'bar';
+      document.getElementById('chartTypeBar').className = 'rounded-md px-2.5 py-1 text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm';
+      document.getElementById('chartTypeLine').className = 'rounded-md px-2.5 py-1 text-xs font-semibold text-slate-500 dark:text-slate-400';
+      renderOverview();
+    });
+    document.getElementById('chartTypeLine').addEventListener('click', () => {
+      state.chartType = 'line';
+      document.getElementById('chartTypeLine').className = 'rounded-md px-2.5 py-1 text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm';
+      document.getElementById('chartTypeBar').className = 'rounded-md px-2.5 py-1 text-xs font-semibold text-slate-500 dark:text-slate-400';
+      renderOverview();
+    });
+
+    document.getElementById('plantSearch').addEventListener('input', renderPlants);
+    document.getElementById('plantsTableBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-plant-detail]');
+      if (btn) openPlantModal(btn.getAttribute('data-plant-detail'));
+    });
+    document.getElementById('closePlantModal').addEventListener('click', () => {
+      document.getElementById('plantModal').classList.add('hidden');
+      document.getElementById('plantModal').classList.remove('flex');
+    });
+
+    document.getElementById('dailyMonthFilter').addEventListener('change', () => { state.dailyPage = 1; renderDaily(); });
+    document.getElementById('dailyFromDate').addEventListener('change', () => { state.dailyPage = 1; renderDaily(); });
+    document.getElementById('dailyToDate').addEventListener('change', () => { state.dailyPage = 1; renderDaily(); });
+    document.getElementById('dailySearch').addEventListener('input', () => { state.dailyPage = 1; renderDaily(); });
+    document.getElementById('prevPageBtn').addEventListener('click', () => { if (state.dailyPage > 1) { state.dailyPage--; renderDaily(); } });
+    document.getElementById('nextPageBtn').addEventListener('click', () => { state.dailyPage++; renderDaily(); });
+
+    document.getElementById('openAddDailyModal').addEventListener('click', () => {
+      document.getElementById('addDailyModal').classList.remove('hidden');
+      document.getElementById('addDailyModal').classList.add('flex');
+    });
+    const closeAddModal = () => {
+      document.getElementById('addDailyModal').classList.add('hidden');
+      document.getElementById('addDailyModal').classList.remove('flex');
+    };
+    document.getElementById('closeAddDailyModal').addEventListener('click', closeAddModal);
+    document.getElementById('cancelAddDaily').addEventListener('click', closeAddModal);
+    document.getElementById('addDailyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = document.getElementById('inpDate').value;
+      const raw = Number(document.getElementById('inpRaw').value) || 0;
+      const clean = Number(document.getElementById('inpClean').value) || 0;
+      const pac = Number(document.getElementById('inpPac').value) || 0;
+      const elec = Number(document.getElementById('inpElec').value) || 0;
+      const m = Number(d.split('-')[1]) || 1;
+      const yd = RAW_DB[state.year];
+      yd.daily.unshift({ d, m, raw, clean, pac, elec });
+      yd.plants.TOTAL.clean += clean;
+      yd.plants.TOTAL.raw += raw;
+      yd.plants.TOTAL.pac += pac;
+      yd.plants.TOTAL.elec += elec;
+      yd.plants.TOTAL.days += 1;
+      closeAddModal();
+      renderAll();
+      showToast(state.lang === 'km' ? 'បានបន្ថែមកំណត់ត្រាថ្មី!' : 'Record added!');
+    });
+
+    document.getElementById('exportPlantsCsv').addEventListener('click', () => {
+      const yd = RAW_DB[state.year];
+      const tag = state.day ? state.day : (state.month !== 'ALL' ? `${state.year}-M${state.month.padStart(2,'0')}` : `${state.year}_${state.quarter}`);
+      const rows = [['Plant', 'Period', 'Clean_m3', 'Raw_m3', 'Plan_m3', 'PAC_kg', 'Elec_kWh', 'Avg_Pressure_Bar']];
+      Object.keys(yd.plants).forEach(k => {
+        const v = getPlantPeriodMetrics(yd, k);
+        rows.push([k, tag, v.clean, v.raw, v.plan || 0, v.pac || 0, v.elec || 0, v.avg_press || '']);
+      });
+      downloadText(`PPWSA_Plants_${tag}.csv`, rows.map(r => r.join(',')).join('\n'), 'text/csv');
+    });
+
+    document.getElementById('dailyPlantMode')?.addEventListener('change', () => { state.dailyPage = 1; renderDaily(); });
+
+    document.getElementById('exportDailyCsv').addEventListener('click', () => {
+      const rows = [['Date', 'Plant', 'Raw_m3', 'Clean_m3', 'PAC_kg', 'Elec_kWh']];
+      getDailyDisplayRows().forEach(r => rows.push([r.d, r.plant, r.raw, r.clean, r.pac, r.elec]));
+      downloadText(`PPWSA_Daily_${state.year}.csv`, rows.map(r => r.join(',')).join('\n'), 'text/csv');
+    });
+
+    document.getElementById('exportSummaryJson').addEventListener('click', () => {
+      downloadText(`PPWSA_Summary_${state.year}.json`, JSON.stringify(RAW_DB[state.year], null, 2), 'application/json');
+    });
+    document.getElementById('exportSummaryCsvBtn').addEventListener('click', () => {
+      document.getElementById('exportPlantsCsv').click();
+    });
+
+    document.getElementById('csvFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result || '').trim().split(/\r?\n/).slice(1);
+        let added = 0;
+        lines.forEach(line => {
+          const cols = line.split(',');
+          if (cols.length >= 3) {
+            const d = cols[0].trim();
+            const raw = Number(cols[1]) || 0;
+            const clean = Number(cols[2]) || 0;
+            const pac = Number(cols[3]) || 0;
+            const elec = Number(cols[4]) || 0;
+            const m = Number((d.split('-')[1])) || 1;
+            RAW_DB[state.year].daily.unshift({ d, m, raw, clean, pac, elec });
+            added++;
+          }
+        });
+        document.getElementById('importStatus').textContent = `Loaded ${added} rows into ${state.year}.`;
+        renderDaily();
+        showToast(`Imported ${added} rows`);
+      };
+      reader.readAsText(file);
+    });
+
+    // ===== PSMD-Digital integration: live data from GAS (fallback: executive-data.json snapshot) =====
+    const EXEC_API = "https://script.google.com/macros/s/AKfycbzU9Shv_f8c5pAAa6woqYOoBV6kLmb9H0Id6wOWlnlr6T9YUgoo0gn43YdYyypDtq6A/exec";
+    const EXEC_SESSION = (() => {
+      try {
+        const m = /psmd_session=([^&]+)/.exec(location.hash);
+        if (m) { sessionStorage.setItem('chem_session', decodeURIComponent(m[1])); history.replaceState(null, '', location.pathname + location.search); }
+        return sessionStorage.getItem('chem_session') || '';
+      } catch { return ''; }
+    })();
+    async function execCall(action, payload) {
+      const r = await fetch(EXEC_API, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action, initData: '', browserSession: EXEC_SESSION, payload }) });
+      return r.json();
+    }
+    async function loadExecData() {
+      try {
+        const nowY = new Date().getFullYear(), years = [];
+        for (let y = 2020; y <= nowY; y++) years.push(y);
+        const res = await Promise.all(years.map(y => execCall('execData', { year: y })));
+        if (res.every(r => r && r.ok && r.data)) {
+          const db = {}; res.forEach((r, i) => { db[String(years[i])] = r.data; });
+          return { db, src: 'live' };
+        }
+        if (res.some(r => r && r.error === 'invalid_session')) return { db: null, src: 'session' };
+        if (res.some(r => r && r.error === 'permission_denied')) return { db: null, src: 'denied' };
+      } catch (e) { /* fall through to snapshot */ }
+      const r = await fetch('executive-data.json', { cache: 'no-cache' });
+      return { db: await r.json(), src: 'snapshot' };
+    }
+    function goTab(tab) {
+      if (!document.getElementById('tab-' + tab)) return;
+      const btn = document.querySelector('.nav-btn[data-tab="' + tab + '"]');
+      if (btn) { btn.click(); return; }
+      state.tab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
+    }
+    window.addEventListener('message', e => {
+      if (e.origin !== location.origin || !e.data || e.data.type !== 'exec-tab') return;
+      goTab(e.data.tab);
+    });
+    (async () => {
+      const { db, src } = await loadExecData();
+      const ld = document.getElementById('execLoading');
+      if (!db) { ld.textContent = src === 'denied' ? 'អ្នកមិនមានសិទ្ធិមើលទំព័រនេះទេ។' : 'Session ផុតកំណត់ — សូមចូលម្តងទៀតពីទំព័រដើម។'; return; }
+      RAW_DB = db;
+      const yrs = Object.keys(RAW_DB).sort();
+      state.year = yrs[yrs.length - 1];
+      const ys = document.getElementById('yearSelect');
+      if (ys) ys.value = state.year;
+      try { if (localStorage.getItem('ppwsa_theme') === 'dark') applyTheme(true); } catch {}
+      lucide.createIcons();
+      populatePlantSelect();
+      applyLang();
+      const qt = new URLSearchParams(location.search).get('tab');
+      if (qt) goTab(qt);
+      ld.remove();
+      if (src === 'snapshot') showToast('ប្រើទិន្នន័យ snapshot (មិនទាន់ភ្ជាប់ GAS)');
+    })();
+  </script>
+</body>
+</html>
