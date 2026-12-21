@@ -221,6 +221,11 @@ nav a .bd{background:rgba(245,166,35,.16);color:#F5C16B;border:1.5px solid #B889
 .pr b{font-size:.78rem;color:var(--muted);min-width:18px}.pr input[type=text]{width:66px;text-align:center;padding:5px 4px;font-variant-numeric:tabular-nums;font-weight:600}.pr input:disabled{opacity:.55}
 .pr .ib{padding:0;min-width:34px;min-height:34px}.pr .ib:first-of-type{margin-left:auto}.pr .ib:disabled{opacity:.35;cursor:default}
 td small.ov0{display:block;font-size:.7rem;color:var(--muted)}
+
+/* 3.1: KPI 5 cards */
+.k4.k5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1200px){.k4.k5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.k4.k5{grid-template-columns:repeat(2,minmax(0,1fr))}.k4.k5>:first-child{grid-column:1/-1}}
 </style></head>
 <body><div class="app">
 <aside id="side"><div class="brand"><div class="logo">PS</div><div><b>PSMD-Digital</b><small>PRD-Set-Point System</small></div><span class="pill">ADMIN</span><button class="cl" id="cl" type="button" aria-label="បិទ/បើក Sidebar" title="បិទ/បើក Sidebar">«</button></div>
@@ -658,8 +663,11 @@ function pdDraw(){const b=$("#pdb");if(!b)return;pdRep();
   k1=C("--river","Actual ចុងក្រោយ",a?f2(a.v)+" bar":"-",a?fd(pdT(R[a.i][0])):"");
   k2=C("--warn","Set Point ចុងក្រោយ",s?f2(s.v)+" bar":"-",a&&s?"Gap Actual − SP: "+gp(a.v-s.v):s?fd(pdT(R[s.i][0])):"")}
  else{k1=C("--river","Actual មធ្យម (ជួរដែលបានជ្រើស)",cnt?f2(sum/cnt)+" bar":"-","ជាមធ្យមគ្រប់រោងចក្រ");k2=C("--warn","ចំនួនថ្ងៃ",R.length,esc(f)+" → "+esc(t))}
+ const aa=SR[0].v.filter(v=>v!=null),aAvg=aa.length?aa.reduce((s,v)=>s+v,0)/aa.length:null,
+ sa=single?SR[1].v.filter(v=>v!=null):[],sAvg=sa.length?sa.reduce((s,v)=>s+v,0)/sa.length:null,
+ k5=single?C("--ok","Actual មធ្យម (ជួរដែលបានជ្រើស)",aAvg!=null?f2(aAvg)+" bar":"-",aAvg!=null?aa.length+" ថ្ងៃ"+(sAvg!=null?" · Gap vs SP មធ្យម: "+gp(aAvg-sAvg):""):""):"";
  const k3=C("--ind","Actual ខ្ពស់បំផុត",mx?f2(mx.v)+" bar":"-",mx?esc(mx.n)+" · "+fd(pdT(R[mx.i][0])):""),k4=C("--muted","Actual ទាបបំផុត",mn?f2(mn.v)+" bar":"-",mn?esc(mn.n)+" · "+fd(pdT(R[mn.i][0])):"");
- const stats=`<div class="k4">${k1}${k2}${k3}${k4}</div>`,ttl=PD.pl==="all"?"ទាំង ៧ រោងចក្រ":PD.pl==="avg"?"មធ្យម ៧ រោងចក្រ":PD.d.plants[+PD.pl];
+ const stats=`<div class="k4${single?" k5":""}">${k1}${k5}${k2}${k3}${k4}</div>`,ttl=PD.pl==="all"?"ទាំង ៧ រោងចក្រ":PD.pl==="avg"?"មធ្យម ៧ រោងចក្រ":PD.d.plants[+PD.pl];
  if(PD.v==="table"){let h,rows;
   if(single){h=["កាលបរិច្ឆេទ","Actual","Set Point","Gap"];rows=R.map((r,i)=>{const a=SR[0].v[i],s=SR[1].v[i],g=a!=null&&s!=null?a-s:null;return`<tr><td>${fd(pdT(r[0]))}</td><td>${a==null?"-":f2(a)}</td><td>${s==null?"-":f2(s)}</td><td class="${g==null?"":g>.004?"up":g<-.004?"dn":""}">${g==null?"-":gp(g)}</td></tr>`})}
   else{h=["កាលបរិច្ឆេទ",...SR.map(s=>s.n)];rows=R.map((r,i)=>`<tr><td>${fd(pdT(r[0]))}</td>${SR.map(s=>`<td>${s.v[i]==null?"-":f2(s.v[i])}</td>`).join("")}</tr>`)}
