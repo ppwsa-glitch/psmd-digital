@@ -13,6 +13,8 @@
   <script>try{var q=new URLSearchParams(location.search);if(q.get("embed")==="1")document.documentElement.classList.add("embed");var th=localStorage.getItem("psmd_theme")||localStorage.getItem("ppwsa_theme");if(th==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
   <style>
     .embed #sidebar,.embed #sidebarBackdrop,.embed #mobileMenuBtn,.embed #pageTitle{display:none!important}
+    .embed,.embed body,.embed body>div,.embed .glass-main{height:auto!important;min-height:0!important;overflow:visible!important}
+    .embed main{overflow:visible!important}
     .embed body{background:transparent!important;padding:0!important}
     .embed body>div{border:0!important;border-radius:0!important;box-shadow:none!important}
     #execLoading{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(241,245,255,.85);font-size:14px;font-weight:700;color:#1e3a8a}
@@ -2905,6 +2907,11 @@
       if (qt) goTab(qt);
       ld.remove();
       if (src === 'snapshot') showToast('ប្រើទិន្នន័យ snapshot (មិនទាន់ភ្ជាប់ GAS)');
+      if (document.documentElement.classList.contains('embed') && window.parent !== window) {
+        let last = 0;
+        const send = () => { const h = Math.ceil(document.body.getBoundingClientRect().height); if (h && Math.abs(h - last) > 1) { last = h; window.parent.postMessage({ type: 'exec-height', h }, location.origin); } };
+        new ResizeObserver(send).observe(document.body); send();
+      }
     })();
   </script>
 </body>
