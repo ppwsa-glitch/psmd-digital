@@ -306,8 +306,19 @@ async function api(action, payload){
   const q = encodeURIComponent(JSON.stringify({ action, initData: "", browserSession: getSession(), payload: payload || {} }));
   const d = await transport(API_URL + "?data=" + q);
   if (!d.ok) { const e = new Error(d.detail ? d.error + ": " + d.detail : (d.error || "api_error")); e.code = d.error; e.payload = d; throw e; }
+  if (WRITES.has(action)) RC.clear();
   return d;
 }
+const RC = new Map(), RC_TTL = 120000;
+function cached(key, loader, force){
+  const h = RC.get(key);
+  if (!force && h && (h.p || Date.now() - h.t < RC_TTL)) return h.p || Promise.resolve(h.v);
+  const p = loader().then(v => { RC.set(key, { t: Date.now(), v }); return v; }, e => { RC.delete(key); throw e; });
+  RC.set(key, { p, t: Date.now() }); return p;
+}
+const fetchRange = (from, to) => cached("R|" + from + "|" + to, async () => prepare(await api("adminGetCalendarData", { from, to })));
+const fetchSummary = (from, to) => cached("S|" + from + "|" + to, () => api("adminGetCalendarData", { from, to, summary: true }));
+const WRITES = new Set(["saveTask", "deleteTask", "toggleDone", "adminUpdateTask", "adminCancelTask", "adminDeleteTask"]);
 
 /* ===== helpers ===== */
 const $ = s => document.querySelector(s);
@@ -399,22 +410,25 @@ async function boot(){
   const m = location.hash.match(/psmd_session=([^&]+)/);
   if (m) { try { localStorage.setItem(SESSION_KEY, decodeURIComponent(m[1])); } catch (e) {} history.replaceState(null, "", location.pathname + location.search); }
   if (!getSession()) return showGate('<h2>សូមចូលប្រើជាមុន</h2><p>Please sign in through the Hub first.</p><p><a class="btn primary" href="./" style="display:inline-block;text-decoration:none;line-height:28px">ទៅ Hub / Open Hub</a></p>');
-  try { const w = await api("whoAmI"); S.me = w.me; S.must = !!w.mustChangePin; }
+  let w;
+  try { w = await api("whoAmI"); S.me = w.me; S.must = !!w.mustChangePin; if ("scope" in w) S.sc = w.scope; }
   catch (e) {
     return showGate(`<h2>⚠️</h2><p>${esc(errText(e))}</p><p><button class="btn primary" id="retry">ព្យាយាមម្តងទៀត / Retry</button> <a class="btn" href="./" style="display:inline-block;text-decoration:none;line-height:28px">Hub</a></p>`), $("#retry").addEventListener("click", boot);
   }
   if (S.must) { try { localStorage.setItem("psmd_digital_mustpin_v1", "1"); } catch (e) {}
     return showGate('<h2>🔑</h2><p>សូមកំណត់ពាក្យសម្ងាត់ផ្ទាល់ខ្លួនជាមុននៅ Hub។</p><p>Please set your own password in the Hub first.</p><p><a class="btn primary" href="./" style="display:inline-block;text-decoration:none;line-height:28px">ទៅ Hub / Open Hub</a></p>'); }
-  try { S.sc = (await api("adminGetScope")).scope || null; }
-  catch (e) {
-    if (e.code === "unknown_action" && portalRole(S.me.role)) S.sc = { level: "all", label: "" };   // backend not updated yet: keep the old admin-only behaviour
-    else return showGate(`<h2>⚠️</h2><p>${esc(errText(e))}</p><p><button class="btn primary" id="retry">ព្យាយាមម្តងទៀត / Retry</button> <a class="btn" href="./" style="display:inline-block;text-decoration:none;line-height:28px">Hub</a></p>`), $("#retry").addEventListener("click", boot);
+  if (!("scope" in w)) {
+    try { S.sc = (await api("adminGetScope")).scope || null; }
+    catch (e) {
+      if (e.code === "unknown_action" && portalRole(S.me.role)) S.sc = { level: "all", label: "" };   // backend not updated yet: keep the old admin-only behaviour
+      else return showGate(`<h2>⚠️</h2><p>${esc(errText(e))}</p><p><button class="btn primary" id="retry">ព្យាយាមម្តងទៀត / Retry</button> <a class="btn" href="./" style="display:inline-block;text-decoration:none;line-height:28px">Hub</a></p>`), $("#retry").addEventListener("click", boot);
+    }
   }
   if (!S.sc)
     return showGate('<h2>🔒</h2><p>គណនីនេះមិនមានសិទ្ធិចូល Admin Portal ទេ។ សូមប្រើកម្មវិធី PRD-Calendar ធម្មតា។</p><p>This account does not have Admin access. Please keep using the regular PRD-Calendar app.</p><p><a class="btn primary" href="./" style="display:inline-block;text-decoration:none;line-height:28px">Hub</a></p>');
   hideGate();
   $("#me").textContent = (S.me.khmer_name || S.me["khmer _name"] || S.me.name || "") + " · " + S.me.role;
-  buildNav(); route(); ntStart();
+  buildNav(); route(); setTimeout(ntStart, 4000);
 }
 
 /* ===== nav / routing ===== */
@@ -460,7 +474,7 @@ function showScope(sc){
   el.textContent = (S.me.khmer_name || S.me["khmer _name"] || S.me.name || "") + " · " + S.me.role + (sc.level === "all" ? "" : " · " + sc.label);
 }
 /* ===== data loading ===== */
-async function fetchRange(from, to){ return prepare(await api("adminGetCalendarData", { from, to })); }
+
 async function ensureCalendarData(force){
   const key = S.anchor.slice(0, 7);
   if (!force && D && S.loadedMonth === key) return true;
@@ -616,11 +630,12 @@ async function renderDashboard(){
   const my = ++S.tok;
   try {
     const span = Math.round((fromISO(dr.to) - fromISO(dr.from)) / 864e5);
-    const cur = await fetchRange(dr.from, dr.to);
-    let prev = null;
-    if (dr.cmp) prev = await fetchRange(addDays(dr.from, -(span + 1)), addDays(dr.from, -1));
+    const [cur, prev] = await Promise.all([
+      fetchSummary(dr.from, dr.to),
+      dr.cmp ? fetchSummary(addDays(dr.from, -(span + 1)), addDays(dr.from, -1)) : null
+    ]);
     if (my !== S.tok || S.view !== "dashboard") return;
-    showScope(cur.raw.scope); paintDashboard(cur, prev, span);
+    showScope(cur.scope); paintDashboard(cur, prev, span);
   } catch (e) {
     if (my !== S.tok) return;
     $("#view").innerHTML = `<div class="gate" style="margin:40px auto"><p>${esc(errText(e))}</p><p><button class="btn primary" id="retry3">ព្យាយាមម្តងទៀត / Retry</button></p></div>`;
@@ -632,15 +647,13 @@ function delta(c, p, suffix, goodUp){
   const up = d > 0, good = goodUp ? up : !up;
   return `<div class="d ${good ? "up" : "down"}">${up ? "▲" : "▼"} ${Math.abs(d).toFixed(suffix ? 1 : 0)}${suffix} · មុន ${p.toFixed(suffix ? 1 : 0)}${suffix}</div>`;
 }
+const fin = a => { a = Object.assign({ p:0, i:0, c:0, o:0, x:0 }, a); a.total = a.p + a.i + a.c + a.o; a.rate = a.total ? a.c / a.total * 100 : 0; return a; };
+const sumAgg = d => fin(Object.values(d.agg || {}).reduce((t, a) => { for (const k in a) t[k] = (t[k] || 0) + a[k]; return t; }, {}));
 function paintDashboard(cur, prev, span){
-  const dr = S.dash, s = stats(cur.occ), ps = prev ? stats(prev.occ) : null;
-  const plants = [...new Set(cur.staff.map(x => x.plant))];
+  const dr = S.dash, s = sumAgg(cur), ps = prev ? sumAgg(prev) : null;
+  const plants = Object.keys(cur.staffByPlant || {});
   const kp = (l, n, k, d) => `<div class="kpi" style="--c:var(--st-${k || "p"})"><div class="n">${n}</div><div class="l">${l}</div>${d || ""}</div>`;
-  const rows = plants.sort().map(p => {
-    const ss = cur.staff.filter(x => x.plant === p), st = stats(cur.occ.filter(o => o.s && o.s.plant === p));
-    const pst = prev ? stats(prev.occ.filter(o => o.s && o.s.plant === p)) : null;
-    return { p, n: ss.length, st, pst };
-  }).sort((a, b) => b.st.total - a.st.total);
+  const rows = plants.sort().map(p => ({ p, n: cur.staffByPlant[p], st: fin(cur.agg && cur.agg[p]), pst: prev ? fin(prev.agg && prev.agg[p]) : null })).sort((a, b) => b.st.total - a.st.total);
   const seg = k => s.total ? `<i style="width:${s[k] / s.total * 100}%;background:var(--st-${k})" title="${ST[k].en} ${s[k]}"></i>` : "";
   $("#view").innerHTML = `
   <div class="bar">
@@ -651,9 +664,9 @@ function paintDashboard(cur, prev, span){
     <span class="grow"></span>
     <span class="me" style="display:inline">${esc(fmtDay(dr.from))} → ${esc(fmtDay(dr.to))}</span>
   </div>
-  ${cur.raw.truncated ? '<div class="note">ទិន្នន័យត្រូវបានកាត់បន្ថយ / Truncated by server cap.</div>' : ""}
+  ${cur.truncated ? '<div class="note">ទិន្នន័យត្រូវបានកាត់បន្ថយ / Truncated by server cap.</div>' : ""}
   <div class="kpis">
-    ${kp("បុគ្គលិក · Staff", cur.staff.length, "p")}
+    ${kp("បុគ្គលិក · Staff", cur.staffTotal, "p")}
     ${kp("កិច្ចការសរុប · Total tasks", s.total, "p")}
     ${kp("ផែនការ · Planned", s.p, "p", delta(s.p, ps && ps.p, "", true))}
     ${kp("កំពុងធ្វើ · In progress", s.i, "i")}
@@ -681,7 +694,7 @@ document.addEventListener("click", e => {
   if (t.id === "burger") { document.body.classList.toggle("nav-open"); return; }
   if (t.id === "scrim") { document.body.classList.remove("nav-open"); return; }
   if (t.id === "theme") { const dark = document.documentElement.dataset.theme === "dark"; document.documentElement.dataset.theme = dark ? "light" : "dark"; try { localStorage.setItem(THEME_KEY, dark ? "light" : "dark"); } catch (x) {} return; }
-  if (t.id === "refresh") { if (S.view === "calendar") { closePanel(); renderCalendarForce(); } else if (S.view === "dashboard") renderDashboard(); else if (["staff", "tasks", "perf", "mytask"].includes(S.view)) loadP2(S.view); else if (S.view === "settings") renderSettings(true); else if (S.view === "notify") ntLoad(true); return; }
+  if (t.id === "refresh") { RC.clear(); if (S.view === "calendar") { closePanel(); renderCalendarForce(); } else if (S.view === "dashboard") renderDashboard(); else if (["staff", "tasks", "perf", "mytask"].includes(S.view)) loadP2(S.view); else if (S.view === "settings") renderSettings(true); else if (S.view === "notify") ntLoad(true); return; }
   if (t.id === "dApply") {
     const f = $("#dFrom").value, to = $("#dTo").value, span = f && to ? Math.round((fromISO(to) - fromISO(f)) / 864e5) : -1;
     if (span < 0 || span > 70) { alert("ជួរកាលបរិច្ឆេទមិនត្រឹមត្រូវ (១–៧១ ថ្ងៃ) / Invalid range (max 71 days)"); return; }
