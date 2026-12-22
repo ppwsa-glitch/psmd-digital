@@ -1498,7 +1498,7 @@
       let html = '';
       if (pKey === 'TOTAL') {
         const rows = keys.map(k => [k, soMetrics(yd, k)]);
-        [['prod', 'ផលិតកម្មខ្ពស់បំផុត', 'Top producer'], ['plan', 'សម្រេចផែនការខ្ពស់បំផុត', 'Best plan achievement'], ['loss', 'អត្រាទឹកបាត់បង់ទាបបំផុត', 'Lowest water loss']].forEach(([id, km, en]) => {
+        [['prod', 'ផលិតកម្មខ្ពស់បំផុត', 'Top producer'], ['plan', 'អត្រាធៀបផែនការខ្ពស់បំផុត', 'Best plan achievement'], ['loss', 'អត្រាទឹកបាត់បង់ទាបបំផុត', 'Lowest water loss']].forEach(([id, km, en]) => {
           const d = SO[id];
           const best = rows.map(([k, m]) => [k, d.val(m)]).filter(r => r[1] !== null).sort((a, b) => d.high ? b[1] - a[1] : a[1] - b[1])[0];
           if (best) html += card(id, 'good', soT(km, en), `${soName(best[0])}: ${soNum(best[1], d.dp)} ${d.unit}`);
