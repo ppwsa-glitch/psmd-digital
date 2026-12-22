@@ -1541,7 +1541,7 @@
       if (!el) { el = document.createElement('div'); el.id = 'soView'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el);
         document.addEventListener('keydown', e => { if (e.key === 'Escape') el.hidden = true; }); }
       el.innerHTML = `<header><div><h2>${soT(d.km, d.en)} (${d.unit})</h2><p>${all ? soT('ប្រៀបធៀបរោងចក្រទាំងអស់', 'All plants') + ': ' + periodTag : soName(pKey) + ': ' + soT('ប្រចាំខែ ឆ្នាំ ', 'monthly, ') + state.year}</p></div><button type="button">${soT('បិទ', 'Close')}</button></header>
-        <table><thead><tr><th>${all ? soT('រោងចក្រ', 'Plant') : soT('ខែ', 'Month')}</th><th>${soT('ជាក់ស្ដែង', 'Actual')}</th><th>${ref}</th><th>${soT('ចន្លោះខុស', 'Difference')}</th></tr></thead><tbody>${body || `<tr><td colspan="4">${soT('គ្មានទិន្នន័យ', 'No data')}</td></tr>`}</tbody></table>`;
+        <table><thead><tr><th>${all ? soT('រោងចក្រ', 'Plant') : soT('ខែ', 'Month')}</th><th>${soT('ជាក់ស្ដែង', 'Actual')}</th><th>${ref}</th><th>${soT('ភាពល្អៀង', 'Difference')}</th></tr></thead><tbody>${body || `<tr><td colspan="4">${soT('គ្មានទិន្នន័យ', 'No data')}</td></tr>`}</tbody></table>`;
       el.hidden = false;
       const close = el.querySelector('button'); close.onclick = () => { el.hidden = true; }; close.focus();
     }
