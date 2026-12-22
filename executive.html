@@ -42,6 +42,21 @@
       .tab-panel { break-inside: avoid; }
     }
   </style>
+<style>
+#standoutList h3{font-weight:700;margin-top:4px}
+.so-card{display:block;width:100%;text-align:left;border:1px solid;border-radius:12px;padding:10px;cursor:pointer}
+.so-card b,.so-card span{display:block}.so-card i{display:block;font-style:normal;font-size:10px;opacity:.6;margin-top:2px}
+.so-good{background:rgba(16,185,129,.09);border-color:rgba(16,185,129,.4)}.so-bad{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.4)}
+.so-card:hover{filter:brightness(.97)}.so-card:focus-visible{outline:2px solid #2563eb}.so-none{opacity:.6}
+#soView{position:fixed;inset:0;z-index:60;overflow:auto;background:#fff;color:#0f172a;padding:20px}
+#soView[hidden]{display:none}.dark #soView{background:#0f172a;color:#f1f5f9}
+#soView header{display:flex;justify-content:space-between;gap:12px;margin-bottom:16px}#soView h2{font-size:18px;font-weight:700}
+#soView button{border:1px solid #94a3b8;border-radius:8px;padding:6px 16px;align-self:start}
+#soView table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+#soView th,#soView td{padding:10px 8px;border-bottom:1px solid rgba(148,163,184,.35);text-align:right}
+#soView th:first-child,#soView td:first-child{text-align:left;width:40%}
+.so-bar{height:5px;border-radius:3px;background:#2563eb;margin-top:4px}.so-over{background:#dc2626}.so-ok{color:#059669}.so-no{color:#dc2626;font-weight:700}
+</style>
 </head>
 <body class="min-h-[100dvh] lg:h-[100dvh] glass-shell text-slate-900 dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white lg:p-3 overflow-x-hidden">
   <div class="flex min-h-[100dvh] lg:h-full overflow-hidden lg:rounded-3xl lg:border lg:border-white/15 lg:shadow-2xl">
@@ -1389,14 +1404,7 @@
         const lb = b[1].loss ?? ((b[1].raw - b[1].clean)/b[1].raw*100);
         return la - lb;
       })[0];
-      const insights = [];
-      if (topPlant) insights.push({ bg: 'bg-blue-50/90 dark:bg-blue-950/50 border-blue-200/70', title: state.lang === 'km' ? 'ផលិតកម្មខ្ពស់បំផុត' : 'Top Producer', desc: `${PLANT_NAMES[topPlant[0]]?.[state.lang] || topPlant[0]} — ${fmtM(topPlant[1].clean)} m³` });
-      if (bestPlan) insights.push({ bg: 'bg-emerald-50/90 dark:bg-emerald-950/50 border-emerald-200/70', title: state.lang === 'km' ? 'សម្រេចផែនការខ្ពស់បំផុត' : 'Best Plan Achievement', desc: `${PLANT_NAMES[bestPlan[0]]?.[state.lang] || bestPlan[0]} — ${bestPlan[1].progress}%` });
-      if (lowLoss) {
-        const lv = lowLoss[1].loss ?? (((lowLoss[1].raw - lowLoss[1].clean)/lowLoss[1].raw)*100).toFixed(2);
-        insights.push({ bg: 'bg-indigo-50/90 dark:bg-indigo-950/50 border-indigo-200/70', title: state.lang === 'km' ? 'អត្រាទឹកបាត់បង់ទាបបំផុត' : 'Lowest Water Loss', desc: `${PLANT_NAMES[lowLoss[0]]?.[state.lang] || lowLoss[0]} — ${lv}%` });
-      }
-      document.getElementById('standoutList').innerHTML = insights.map(it => `<div class="rounded-xl border ${it.bg} dark:border-white/10 p-2.5"><div class="font-bold text-slate-800 dark:text-white">${it.title}</div><div class="text-slate-600 dark:text-slate-300 mt-0.5">${it.desc}</div></div>`).join('');
+      renderStandouts(yd, pKey, periodTag);
       const sharePalette = ['#0284c7','#0d9488','#4f46e5','#d97706','#64748b','#ec4899','#14b8a6','#f97316','#3b82f6'];
       const sortedShare = [...plantEntries].sort((a, b) => (b[1].clean || 0) - (a[1].clean || 0));
       const shareTotal = sortedShare.reduce((s, [, v]) => s + (v.clean || 0), 0);
@@ -1467,6 +1475,75 @@
 
       renderComparePills();
       buildCompareChart('ovCompareChart');
+    }
+
+    // ===== ចំណុចលេចធ្លោ / ចំណុចខ្សោយ + Full View =====
+    const SO = {
+      prod: { km: 'ផលិតកម្មទឹកស្អាត', en: 'Clean water', unit: 'm³', dp: 0, high: true, val: m => m.clean || null, target: m => m.plan || null },
+      plan: { km: 'សម្រេចផែនការ', en: 'Plan achievement', unit: '%', dp: 2, high: true, val: m => m.plan > 0 ? m.clean / m.plan * 100 : null, target: () => 100 },
+      loss: { km: 'អត្រាទឹកបាត់បង់', en: 'Water loss', unit: '%', dp: 2, high: false, val: m => m.raw > 0 ? (m.raw - m.clean) / m.raw * 100 : null, target: (m, t) => SO.loss.val(t), ref: ['មធ្យមប្រព័ន្ធ', 'System average'] },
+      pac:  { km: 'ការប្រើ PAC', en: 'PAC dosage', unit: 'g/m³', dp: 2, high: false, val: m => m.clean > 0 && m.pac > 0 ? m.pac * 1000 / m.clean : null, target: m => m.plan > 0 && m.pac_plan > 0 ? m.pac_plan * 1000 / m.plan : null },
+      elec: { km: 'ការប្រើអគ្គិសនី', en: 'Electricity', unit: 'Wh/m³', dp: 1, high: false, val: m => m.clean > 0 && m.elec > 0 ? m.elec * 1000 / m.clean : null, target: m => m.plan > 0 && m.elec_plan > 0 ? m.elec_plan * 1000 / m.plan : null }
+    };
+    const soT = (km, en) => state.lang === 'km' ? km : en;
+    const soNum = (v, dp) => v === null || v === undefined ? '-' : Number(v).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+    const soName = k => PLANT_NAMES[k]?.[state.lang] || k;
+    const soMetrics = (yd, k) => (state.fromDate || state.toDate) ? getDateRangeSummary(k) : getPlantPeriodMetrics(yd, k);
+    const soGood = (d, v, t) => d.high ? v >= t : v <= t;
+
+    function renderStandouts(yd, pKey, periodTag) {
+      const box = document.getElementById('standoutList');
+      const keys = Object.keys(yd.plants).filter(k => k !== 'TOTAL');
+      const card = (id, kind, title, desc) => `<button type="button" class="so-card so-${kind}" data-so="${id}"><b>${title}</b><span>${desc}</span><i>${soT('ចុចមើលលម្អិត', 'View details')}</i></button>`;
+      let html = '';
+      if (pKey === 'TOTAL') {
+        const rows = keys.map(k => [k, soMetrics(yd, k)]);
+        [['prod', 'ផលិតកម្មខ្ពស់បំផុត', 'Top producer'], ['plan', 'សម្រេចផែនការខ្ពស់បំផុត', 'Best plan achievement'], ['loss', 'អត្រាទឹកបាត់បង់ទាបបំផុត', 'Lowest water loss']].forEach(([id, km, en]) => {
+          const d = SO[id];
+          const best = rows.map(([k, m]) => [k, d.val(m)]).filter(r => r[1] !== null).sort((a, b) => d.high ? b[1] - a[1] : a[1] - b[1])[0];
+          if (best) html += card(id, 'good', soT(km, en), `${soName(best[0])}: ${soNum(best[1], d.dp)} ${d.unit}`);
+        });
+      } else {
+        const m = soMetrics(yd, pKey), tot = soMetrics(yd, 'TOTAL'), good = [], bad = [];
+        ['plan', 'loss', 'pac', 'elec'].forEach(id => {
+          const d = SO[id], v = d.val(m), t = d.target(m, tot);
+          if (v === null || t === null) return;
+          const ok = soGood(d, v, t);
+          const ref = id === 'loss' ? soT(...d.ref) : soT('ផែនការ', 'Target');
+          (ok ? good : bad).push(card(id, ok ? 'good' : 'bad', soT(d.km, d.en), `${soNum(v, d.dp)} ${d.unit} (${ref} ${soNum(t, d.dp)})`));
+        });
+        const none = `<p class="so-none">${soT('គ្មានក្នុងរយៈពេលនេះ', 'None for this period')}</p>`;
+        html = `<h3>${soT('ចំណុចលេចធ្លោ', 'Strengths')}</h3>${good.join('') || none}<h3>${soT('ចំណុចខ្សោយ', 'Weaknesses')}</h3>${bad.join('') || none}`;
+      }
+      box.innerHTML = html;
+      box.onclick = e => { const b = e.target.closest('[data-so]'); if (b) openStandout(b.dataset.so, pKey, periodTag); };
+    }
+
+    function openStandout(id, pKey, periodTag) {
+      const yd = RAW_DB[state.year], d = SO[id], all = pKey === 'TOTAL';
+      const months = state.lang === 'km' ? MONTHS_KH : MONTHS_EN;
+      let rows;
+      if (all) {
+        const tot = soMetrics(yd, 'TOTAL');
+        rows = Object.keys(yd.plants).filter(k => k !== 'TOTAL').map(k => { const m = soMetrics(yd, k); return { name: soName(k), v: d.val(m), t: d.target(m, tot) }; })
+          .filter(r => r.v !== null).sort((a, b) => d.high ? b.v - a.v : a.v - b.v);
+      } else {
+        rows = months.map((name, i) => { const m = yd.monthly[pKey]?.[String(i + 1)] || {}, t = yd.monthly.TOTAL?.[String(i + 1)] || {}; return { name, v: d.val(m), t: d.target(m, t) }; })
+          .filter(r => r.v !== null);
+      }
+      const max = Math.max(1e-9, ...rows.map(r => Math.abs(r.v)));
+      const ref = id === 'loss' ? soT(...d.ref) : soT('ផែនការ', 'Target');
+      const body = rows.map(r => {
+        const has = r.t !== null, diff = has ? r.v - r.t : null, ok = !has || soGood(d, r.v, r.t);
+        return `<tr><td>${r.name}<div class="so-bar ${ok ? '' : 'so-over'}" style="width:${Math.abs(r.v) / max * 100}%"></div></td><td>${soNum(r.v, d.dp)}</td><td>${soNum(r.t, d.dp)}</td><td class="${ok ? 'so-ok' : 'so-no'}">${has ? (diff > 0 ? '+' : '') + soNum(diff, d.dp) : '-'}</td></tr>`;
+      }).join('');
+      let el = document.getElementById('soView');
+      if (!el) { el = document.createElement('div'); el.id = 'soView'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') el.hidden = true; }); }
+      el.innerHTML = `<header><div><h2>${soT(d.km, d.en)} (${d.unit})</h2><p>${all ? soT('ប្រៀបធៀបរោងចក្រទាំងអស់', 'All plants') + ': ' + periodTag : soName(pKey) + ': ' + soT('ប្រចាំខែ ឆ្នាំ ', 'monthly, ') + state.year}</p></div><button type="button">${soT('បិទ', 'Close')}</button></header>
+        <table><thead><tr><th>${all ? soT('រោងចក្រ', 'Plant') : soT('ខែ', 'Month')}</th><th>${soT('ជាក់ស្ដែង', 'Actual')}</th><th>${ref}</th><th>${soT('ចន្លោះខុស', 'Difference')}</th></tr></thead><tbody>${body || `<tr><td colspan="4">${soT('គ្មានទិន្នន័យ', 'No data')}</td></tr>`}</tbody></table>`;
+      el.hidden = false;
+      const close = el.querySelector('button'); close.onclick = () => { el.hidden = true; }; close.focus();
     }
 
     function renderPlants() {
