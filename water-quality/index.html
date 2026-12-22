@@ -1842,7 +1842,7 @@ const PLANTS=["PPR","CCW","CCM","NRD","MLE","TBK","BKG","BTH","TKM"];
 const WT=[["Raw","ទឹកឆៅ"],["Treated","ទឹកស្អាត"]];
 const RD=[["R1","8:30"],["R2","11:00"],["R3","14:00"]];
 const PM=[["Temperature","˚C"],["pH","-",6.5,8.5],["Turbidity","NTU",null,5],["Conductivity","µS/cm",null,1600],["Suspended solids","mg/l"],["FAC","mg/l",0.1,1],["Total coliform","cfu/100ml",null,0],["E.Coli","cfu/100ml",null,0],["Color","TCU",null,5],["Total hardness","mgCaCO3/l",null,300],["Alkalinity","mgCaCO3/l"],["Ammonia","mg/l",null,1.5],["Iron","mg/l",null,.3],["Manganese","mg/l",null,.1],["Aluminium","mg/l",null,.2],["Chloride","mg/l",null,250]];
-const TABS=[["form","📝 ទម្រង់រោងចក្រ"],["entry","✏️ បញ្ចូលទិន្នន័យ"],["board","📋 ក្តារតាមដាន"],["results","📊 លទ្ធផល"]];
+const TABS=[["form","📝 ទម្រង់រោងចក្រ"],["board","📋 ក្តារតាមដាន"],["results","📊 លទ្ធផល"]];
 const root=document.getElementById("labroot"),$=s=>root.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -1882,7 +1882,7 @@ function rBoard(v){
  h+=`<div class="kpis"><div class="k"><b>${done}/${tot}</b><span>សំណាកបានបញ្ចូល</span></div><div class="k"><b class="${out?"bad":""}">${out}</b><span>តម្លៃហួសស្តង់ដារ</span></div></div>
  <div class="card wrap"><table><tr><th></th>${WT.map(w=>`<th colspan="3">${w[1]}</th>`).join("")}</tr><tr><th></th>${WT.map(()=>RD.map(r=>`<th>${r[1]}</th>`).join("")).join("")}</tr>${rows}</table><p style="color:var(--mu);font-size:12px">ចុចក្រឡាដើម្បីបញ្ចូល ឬកែ · ✓ រួចរាល់ · ⚠ មានតម្លៃហួសស្តង់ដារ</p></div>`;
  v.innerHTML=h;$("#d").onchange=e=>{sel.date=e.target.value;rBoard(v)};
- v.querySelectorAll(".c").forEach(c=>c.onclick=()=>{Object.assign(sel,{plant:c.dataset.p,wt:c.dataset.w,rd:c.dataset.r});tab="entry";nav();render()})}
+ v.querySelectorAll(".c").forEach(c=>c.onclick=()=>{Object.assign(sel,{plant:c.dataset.p,wt:c.dataset.w,rd:c.dataset.r});if(FORMS[sel.plant]){fsel={plant:sel.plant,date:sel.date};tab="form"}else tab="entry";nav();render()})}
 function rResults(v){
  const list=Object.entries(E).map(([k,e])=>Object.assign({k},e)).sort((a,b)=>b.date.localeCompare(a.date)||a.rd.localeCompare(b.rd));
  const pm=PM.find(p=>p[0]===flt.param)||PM[1];
