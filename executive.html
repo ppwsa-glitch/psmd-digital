@@ -956,7 +956,7 @@
         chartTrendSub: 'Annual clean water output (Million m³)',
         exportCsv: 'Export CSV',
         colPlant: 'Treatment Plant',
-        colClean: 'Clean Water (m³)',
+        colClean: 'Treated Water (m³)',
         colRawPlan: 'Raw / Plan',
         colRate: 'Progress / Loss',
         colPress: 'Pressure (Bar)',
@@ -1386,7 +1386,7 @@
         data: {
           labels: chartLabels,
           datasets: [
-            { label: state.lang === 'km' ? 'ទឹកស្អាត (m³)' : 'Clean Water (m³)', data: cleanSeries, backgroundColor: 'rgba(37, 99, 235, 0.85)', borderColor: '#2563eb', borderWidth: 2, borderRadius: 6, tension: 0.35 },
+            { label: state.lang === 'km' ? 'ទឹកស្អាត (m³)' : 'Treated Water (m³)', data: cleanSeries, backgroundColor: 'rgba(37, 99, 235, 0.85)', borderColor: '#2563eb', borderWidth: 2, borderRadius: 6, tension: 0.35 },
             { label: secondaryLabel, data: rawOrPlanSeries, backgroundColor: 'rgba(14, 165, 233, 0.28)', borderColor: '#0ea5e9', borderWidth: 2, borderRadius: 6, tension: 0.35 }
           ]
         },
@@ -1468,7 +1468,7 @@
         type: 'line',
         data: {
           labels: years,
-          datasets: [{ label: state.lang === 'km' ? 'ទឹកស្អាតសរុប (m³)' : 'Total Clean Water (m³)', data: years.map(y => RAW_DB[y]?.plants?.TOTAL?.clean || 0), borderColor: '#2563eb', backgroundColor: 'rgba(37, 99, 235, 0.14)', fill: true, tension: 0.35, pointRadius: 5, pointBackgroundColor: '#2563eb' }]
+          datasets: [{ label: state.lang === 'km' ? 'ទឹកស្អាតសរុប (m³)' : 'Total Treated Water (m³)', data: years.map(y => RAW_DB[y]?.plants?.TOTAL?.clean || 0), borderColor: '#2563eb', backgroundColor: 'rgba(37, 99, 235, 0.14)', fill: true, tension: 0.35, pointRadius: 5, pointBackgroundColor: '#2563eb' }]
         },
         options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { callback: v => (v / 1e6).toFixed(0) + 'M' } } } }
       });
@@ -1896,7 +1896,7 @@
         data: {
           labels: uniquePicks.map(k => PLANT_NAMES[k]?.[state.lang] || k),
           datasets: [
-            { label: state.lang === 'km' ? 'ទឹកស្អាត (m³)' : 'Clean Water (m³)', data: cmpMetrics.map(({ m }) => m.clean || 0), backgroundColor: '#2563eb', borderRadius: 6, yAxisID: 'y', order: 2 },
+            { label: state.lang === 'km' ? 'ទឹកស្អាត (m³)' : 'Treated Water (m³)', data: cmpMetrics.map(({ m }) => m.clean || 0), backgroundColor: '#2563eb', borderRadius: 6, yAxisID: 'y', order: 2 },
             { label: state.lang === 'km' ? 'ទឹកឆៅ (m³)' : 'Raw Water (m³)', data: cmpMetrics.map(({ m }) => m.raw || 0), backgroundColor: 'rgba(14,165,233,0.35)', borderRadius: 6, yAxisID: 'y', order: 2 },
             { type: 'line', label: state.lang === 'km' ? 'បាត់បង់ (%)' : 'Water Loss (%)', data: lossSeries, borderColor: '#f59e0b', backgroundColor: 'rgba(245, 158, 11, 0.15)', borderWidth: 2.5, pointRadius: 4.5, pointHoverRadius: 6, pointBackgroundColor: '#f59e0b', pointBorderColor: '#ffffff', pointBorderWidth: 1.5, tension: 0.3, yAxisID: 'y1', order: 1 }
           ]
@@ -1953,7 +1953,7 @@
       destroyChart('modalPlantChart');
       state.charts.modalPlantChart = new Chart(document.getElementById('modalPlantChart').getContext('2d'), {
         type: 'bar',
-        data: { labels: months, datasets: [{ label: state.lang === 'km' ? 'ទឹកស្អាត (m³)' : 'Clean Water (m³)', data: Array.from({ length: 12 }, (_, i) => mData[String(i + 1)]?.clean || 0), backgroundColor: '#2563eb', borderRadius: 6 }] },
+        data: { labels: months, datasets: [{ label: state.lang === 'km' ? 'ទឹកស្អាត (m³)' : 'Treated Water (m³)', data: Array.from({ length: 12 }, (_, i) => mData[String(i + 1)]?.clean || 0), backgroundColor: '#2563eb', borderRadius: 6 }] },
         options: { responsive: true, maintainAspectRatio: false }
       });
 
