@@ -1,0 +1,63 @@
+// រោងចក្រដែលគ្មានទិន្នន័យក្នុងរយៈពេលដែលជ្រើស ត្រូវបង្ហាញ "គ្មានទិន្នន័យ" (មិនប្រើតម្លៃសរុបជំនួស)
+// ដាក់ក្រោយ <script> ធំ មុន </body>
+(function () {
+  const css = document.createElement('style');
+  css.textContent = '.tab-panel.nd > :not(.no-print):not(.nd-msg){display:none!important}.nd-msg{padding:40px 16px;text-align:center;font-weight:700;opacity:.7}';
+  document.head.appendChild(css);
+
+  const has = y => Boolean(RAW_DB[y]?.plants?.[state.plant]);
+  const missing = () => state.plant !== 'TOTAL' && !has(state.year);
+
+  function mark(tab, on) {
+    const panel = document.getElementById('tab-' + tab);
+    let msg = panel.querySelector('.nd-msg');
+    if (!msg) { msg = document.createElement('p'); msg.className = 'nd-msg'; panel.appendChild(msg); }
+    panel.classList.toggle('nd', on);
+    msg.hidden = !on;
+    const name = PLANT_NAMES[state.plant]?.[state.lang] || state.plant;
+    msg.textContent = state.lang === 'km' ? `គ្មានទិន្នន័យសម្រាប់ ${name} ក្នុងរយៈពេលនេះ` : `No data for ${name} in this period`;
+  }
+
+  // រក្សារោងចក្រដែលបានជ្រើស ទោះឆ្នាំនោះគ្មានវាក៏ដោយ
+  const fillSelect = populatePlantSelect;
+  populatePlantSelect = function () {
+    const want = state.plant;
+    fillSelect();
+    const sel = document.getElementById('plantSelect');
+    const listed = new Set([...sel.options].map(o => o.value));
+    const all = new Set(Object.values(RAW_DB).flatMap(y => Object.keys(y.plants)));
+    all.forEach(k => { if (!listed.has(k)) sel.add(new Option(PLANT_NAMES[k]?.[state.lang] || k, k)); });
+    sel.value = state.plant = want;
+  };
+
+  function guard(render, tab, range) {
+    return function () {
+      const [from, to] = range();
+      const ranged = Boolean(from || to);
+      if (state.plant === 'TOTAL') { mark(tab, false); return render(); }
+      const years = Object.keys(RAW_DB).sort().filter(y => has(y) && (ranged
+        ? y >= (from || '0000').slice(0, 4) && y <= (to || '9999').slice(0, 4)
+        : y === state.year));
+      mark(tab, !years.length);
+      if (!years.length) return;
+      if (!ranged) return render();
+      // ចន្លោះច្រើនឆ្នាំ៖ លាក់ឆ្នាំដែលគ្មានរោងចក្រនេះ ដើម្បីកុំឱ្យតម្លៃសរុបលេចចូល
+      const db = RAW_DB, year = state.year;
+      RAW_DB = Object.fromEntries(Object.entries(db).map(([y, v]) =>
+        [y, years.includes(y) ? v : { plants: { TOTAL: {} }, monthly: {}, daily: [] }]));
+      state.year = years[years.length - 1];
+      try { return render(); } finally { RAW_DB = db; state.year = year; }
+    };
+  }
+
+  const none = () => ['', ''];
+  renderOverview = guard(renderOverview, 'overview', () => [state.fromDate, state.toDate]);
+  renderHydro = guard(renderHydro, 'hydro', () => [state.hydroFromDate, state.hydroToDate]);
+  renderResources = guard(renderResources, 'resources', () => [state.resFromDate, state.resToDate]);
+  renderPlants = guard(renderPlants, 'plants', none);
+  renderCompare = guard(renderCompare, 'compare', none);
+  renderDaily = guard(renderDaily, 'daily', none);
+
+  const daily = getFilteredDaily;   // ការពារ CSV export ផង
+  getFilteredDaily = () => missing() ? [] : daily();
+})();
