@@ -2970,7 +2970,8 @@
     (async () => {
       const { db, src } = await loadExecData();
       const ld = document.getElementById('execLoading');
-      if (!db) { ld.textContent = src === 'denied' ? 'អ្នកមិនមានសិទ្ធិមើលទំព័រនេះទេ។' : 'Session ផុតកំណត់ — សូមចូលម្តងទៀតពីទំព័រដើម។'; return; }
+      const ready = () => window.parent !== window && window.parent.postMessage({ type: 'exec-ready' }, location.origin);
+      if (!db) { ready(); ld.textContent = src === 'denied' ? 'អ្នកមិនមានសិទ្ធិមើលទំព័រនេះទេ។' : 'Session ផុតកំណត់ — សូមចូលម្តងទៀតពីទំព័រដើម។'; return; }
       RAW_DB = db;
       const yrs = Object.keys(RAW_DB).sort();
       state.year = yrs[yrs.length - 1];
@@ -2982,7 +2983,7 @@
       applyLang();
       const qt = new URLSearchParams(location.search).get('tab');
       if (qt) goTab(qt);
-      ld.remove();
+      ld.remove(); ready();
       if (src === 'snapshot') showToast('ប្រើទិន្នន័យ snapshot (មិនទាន់ភ្ជាប់ GAS)');
       if (document.documentElement.classList.contains('embed') && window.parent !== window) {
         let last = 0;
