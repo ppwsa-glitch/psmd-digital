@@ -9,6 +9,29 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;500;600;700&family=Moul&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="vendor/executive.css">
   <script src="vendor/chart.umd.js"></script>
+  <script>
+    // Legend: ទិន្នន័យប្រភេទ Line បង្ហាញជារូបបន្ទាត់ · Bar បង្ហាញជាប្រអប់
+    (() => {
+      if (!window.Chart) return;
+      const labels = Chart.defaults.plugins.legend.labels, base = labels.generateLabels;
+      labels.usePointStyle = true;
+      labels.pointStyleWidth = 24;
+      labels.generateLabels = function (chart) {
+        return base.call(this, chart).map(item => {
+          const ds = chart.data.datasets[item.datasetIndex];
+          if (ds && (ds.type || chart.config.type) === 'line') {
+            item.pointStyle = 'line';
+            item.lineWidth = 3;
+            item.lineDash = ds.borderDash || [];
+            if (typeof ds.borderColor === 'string') item.strokeStyle = ds.borderColor;
+          } else {
+            item.pointStyle = 'rect';
+          }
+          return item;
+        });
+      };
+    })();
+  </script>
   <script src="vendor/lucide.min.js"></script>
   <script>try{var q=new URLSearchParams(location.search);if(q.get("embed")==="1")document.documentElement.classList.add("embed");var th=localStorage.getItem("psmd_theme")||localStorage.getItem("ppwsa_theme");if(th==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
   <style>
@@ -565,15 +588,15 @@
                 </div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-slate-600 dark:text-slate-300">ថាមពលអគ្គិសនីផែនការ</span>
-                  <span id="resElecPlan" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">-</span>
+                  <span id="resElecPlan" class="font-bold tabular-nums text-blue-700 dark:text-blue-400">-</span>
                 </div>
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
                   <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ជាក់ស្ដែង</span>
-                  <span id="resElecAvgActual" class="font-bold tabular-nums text-blue-600 dark:text-blue-400">-</span>
+                  <span id="resElecAvgActual" class="font-bold tabular-nums text-slate-900 dark:text-white">-</span>
                 </div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ផែនការ</span>
-                  <span id="resElecAvgPlan" class="font-bold tabular-nums text-indigo-600 dark:text-indigo-400">-</span>
+                  <span id="resElecAvgPlan" class="font-bold tabular-nums text-blue-700 dark:text-blue-400">-</span>
                 </div>
               </div>
             </div>
@@ -594,15 +617,15 @@
                 </div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-slate-600 dark:text-slate-300">បរិមាណ PAC ផែនការ</span>
-                  <span id="resPacPlan" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">-</span>
+                  <span id="resPacPlan" class="font-bold tabular-nums text-blue-700 dark:text-blue-400">-</span>
                 </div>
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
                   <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ជាក់ស្ដែង</span>
-                  <span id="resPacAvgActual" class="font-bold tabular-nums text-blue-600 dark:text-blue-400">-</span>
+                  <span id="resPacAvgActual" class="font-bold tabular-nums text-slate-900 dark:text-white">-</span>
                 </div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ផែនការ</span>
-                  <span id="resPacAvgPlan" class="font-bold tabular-nums text-indigo-600 dark:text-indigo-400">-</span>
+                  <span id="resPacAvgPlan" class="font-bold tabular-nums text-blue-700 dark:text-blue-400">-</span>
                 </div>
               </div>
             </div>
@@ -622,15 +645,15 @@
                 </div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-slate-600 dark:text-slate-300">បរិមាណ Chlorine Gas ផែនការ</span>
-                  <span id="resClGasPlan" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">-</span>
+                  <span id="resClGasPlan" class="font-bold tabular-nums text-blue-700 dark:text-blue-400">-</span>
                 </div>
                 <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-white/10">
                   <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ជាក់ស្ដែង</span>
-                  <span id="resClGasAvgActual" class="font-bold tabular-nums text-blue-600 dark:text-blue-400">-</span>
+                  <span id="resClGasAvgActual" class="font-bold tabular-nums text-slate-900 dark:text-white">-</span>
                 </div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ផែនការ</span>
-                  <span id="resClGasAvgPlan" class="font-bold tabular-nums text-indigo-600 dark:text-indigo-400">-</span>
+                  <span id="resClGasAvgPlan" class="font-bold tabular-nums text-blue-700 dark:text-blue-400">-</span>
                 </div>
               </div>
             </div>
@@ -648,15 +671,15 @@
                 </div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-slate-600 dark:text-slate-300">បរិមាណ NaClo ផែនការ</span>
-                  <span id="resNacloPlan" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">-</span>
+                  <span id="resNacloPlan" class="font-bold tabular-nums text-blue-700 dark:text-blue-400">-</span>
                 </div>
                 <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-white/10">
                   <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ជាក់ស្ដែង</span>
-                  <span id="resNacloAvgActual" class="font-bold tabular-nums text-blue-600 dark:text-blue-400">-</span>
+                  <span id="resNacloAvgActual" class="font-bold tabular-nums text-slate-900 dark:text-white">-</span>
                 </div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ផែនការ</span>
-                  <span id="resNacloAvgPlan" class="font-bold tabular-nums text-indigo-600 dark:text-indigo-400">-</span>
+                  <span id="resNacloAvgPlan" class="font-bold tabular-nums text-blue-700 dark:text-blue-400">-</span>
                 </div>
               </div>
             </div>
@@ -674,15 +697,15 @@
                 </div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-slate-600 dark:text-slate-300">បរិមាណ Lime ផែនការ</span>
-                  <span id="resLimePlan" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">-</span>
+                  <span id="resLimePlan" class="font-bold tabular-nums text-blue-700 dark:text-blue-400">-</span>
                 </div>
                 <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-white/10">
                   <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ជាក់ស្ដែង</span>
-                  <span id="resLimeAvgActual" class="font-bold tabular-nums text-blue-600 dark:text-blue-400">-</span>
+                  <span id="resLimeAvgActual" class="font-bold tabular-nums text-slate-900 dark:text-white">-</span>
                 </div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ផែនការ</span>
-                  <span id="resLimeAvgPlan" class="font-bold tabular-nums text-indigo-600 dark:text-indigo-400">-</span>
+                  <span id="resLimeAvgPlan" class="font-bold tabular-nums text-blue-700 dark:text-blue-400">-</span>
                 </div>
               </div>
             </div>
@@ -700,15 +723,15 @@
                 </div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-slate-600 dark:text-slate-300">បរិមាណ ក្ល័រ ម្សៅ ផែនការ</span>
-                  <span id="resClPowPlan" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">-</span>
+                  <span id="resClPowPlan" class="font-bold tabular-nums text-blue-700 dark:text-blue-400">-</span>
                 </div>
                 <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-white/10">
                   <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ជាក់ស្ដែង</span>
-                  <span id="resClPowAvgActual" class="font-bold tabular-nums text-blue-600 dark:text-blue-400">-</span>
+                  <span id="resClPowAvgActual" class="font-bold tabular-nums text-slate-900 dark:text-white">-</span>
                 </div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-slate-600 dark:text-slate-300">ឯកតាប្រើប្រាស់ផែនការ</span>
-                  <span id="resClPowAvgPlan" class="font-bold tabular-nums text-indigo-600 dark:text-indigo-400">-</span>
+                  <span id="resClPowAvgPlan" class="font-bold tabular-nums text-blue-700 dark:text-blue-400">-</span>
                 </div>
               </div>
             </div>
