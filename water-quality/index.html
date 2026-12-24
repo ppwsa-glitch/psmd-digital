@@ -202,6 +202,11 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const fmtNum=v=>{if(v==null||!isFinite(v))return '–';const a=Math.abs(v);if(a>=10000)return Math.round(v).toLocaleString('en-US');if(a>=100)return (+v.toFixed(1)).toString();if(a>=1)return (+v.toFixed(2)).toString();if(a===0)return '0';return (+v.toPrecision(3)).toString();};
+/* ចំនួនខ្ទង់ទសភាគថេរតាមប៉ារ៉ាម៉ែត្រ (ផ្អែកលើ 99% នៃទិន្នន័យដើម អតិបរមា ៣ ខ្ទង់) */
+const DEC_C=new WeakMap();
+function decOf(name){let m=DEC_C.get(D.res);if(!m){const cnt=new Map();for(let i=0;i<D.n;i++){const v=D.res[i];if(!isFinite(v))continue;let d=0;while(d<3&&Math.abs(v*10**d-Math.round(v*10**d))>1e-6)d++;let a=cnt.get(D.cp[i]);if(!a)cnt.set(D.cp[i],a=[0,0,0,0]);a[d]++;}
+  m=new Map();for(const[c,a]of cnt){const tot=a[0]+a[1]+a[2]+a[3];let s=0,d=0;for(;d<3;d++){s+=a[d];if(s>=tot*.99)break;}m.set(D.cparams[c],d);}DEC_C.set(D.res,m);}return m.get(name);}
+const fmtDec=(name,v)=>{if(v==null||v===''||!isFinite(v))return '–';const d=decOf(name);if(d==null||(v!==0&&Math.abs(v)<.5*10**-d))return fmtNum(+v);return (+v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});};
 const fmtInt=v=>v==null?'–':Math.round(v).toLocaleString('en-US');
 const fmtPct=v=>v==null?'–':(v<100&&v>=99.95?v.toFixed(2):v.toFixed(1))+'%';
 const dayStr=d=>new Date(d*864e5).toISOString().slice(0,10);
@@ -409,7 +414,7 @@ function mkTable(cols,rows,o={}){
   if(!o.noCsv&&o.csv)tools.append(el('button',{class:'btn sm',onclick:()=>saveCSV(o.csv,cols.map(c=>c.h),(o.csvRows?o.csvRows():view))},'Download CSV'));
   if(tools.childNodes.length)wrap.append(tools);
   wrap.append(tb,foot);
-  const F=o.fmt||(v=>v==null?'–':v);
+  const F=o.fmt||(v=>v==null?'–':Number.isInteger(v)?v:fmtNum(v));
   const cmpV=(x,y)=>{if(x==null||x==='')return y==null||y===''?0:1;if(y==null||y==='')return -1;return typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),undefined,{numeric:true});};
   function apply(){view=q?rows.filter(r=>r.some(v=>v!=null&&String(v).toLowerCase().includes(q))):rows;if(o.sort&&sc>=0){const k=sc,d=sd;view=view.map((r,i)=>[r,i]).sort((a,b)=>{const c=cmpV(a[0][k],b[0][k]);return c?c*d:a[1]-b[1];}).map(p=>p[0]);}draw();}
   function draw(){const pages=Math.max(1,Math.ceil(view.length/ps));pg=Math.min(pg,pages-1);const sl=view.slice(pg*ps,pg*ps+ps);
@@ -753,7 +758,7 @@ card('mo-heat','rtc','Monthly-only: plant × month heat map','Monthly records on
     for(const [w,r2] of [...g.entries()].sort()){const yms=[...new Set(r2.map(i=>D.ym[i]))].sort((a,b)=>a-b);const pls=plantsIn(r2);const acc=new Map();for(const i of r2){const kk=D.plant[i]*1e5+D.ym[i];const e=acc.get(kk)||[0,0];e[0]+=D.res[i];e[1]++;acc.set(kk,e);}
       cell.append(el('div',{class:'note',style:'margin:6px 0 3px'},D.wts[w]));cell.append(heatTable(pls.map(p=>D.plants[p]),yms.map(monLabel),(r,c)=>{const e=acc.get(pls[r]*1e5+yms[c]);return e?e[0]/e[1]:null;},{corner:'Plant'}));}});
 });
-card('mo-std','cpa','Monthly results against standards (Monthly CPA)','Monthly records only, Treated Water only; uses the global filters on the left, except Frequency. Raw Water has no drinking-water standard applied.',b=>{
+card('mo-std','cpa','Monthly results against standards (Monthly CPA)','Monthly records only, Treated Water only; uses the filters at the top, except Frequency. Raw Water has no drinking-water standard applied.',b=>{
   const S=MROWS();const rows=S.rows;if(!rows.length)return noMonthly(b);
   const out=[];const g=groupBy(rows.filter(i=>D.wt[i]===D.iTreated),i=>D.cp[i]*100+D.plant[i]);
   for(const [k,rs] of g){const cp=Math.floor(k/100),p=k%100;const s=D.STD.get(cp);if(!s)continue;let vals=rs.map(i=>D.res[i]);const mx=Math.max(...vals),mn=Math.min(...vals),mean=vals.reduce((a,c)=>a+c,0)/vals.length;
@@ -761,7 +766,7 @@ card('mo-std','cpa','Monthly results against standards (Monthly CPA)','Monthly r
       const l=std==='cn'?[s.cn.min!=null?'min '+fmtNum(s.cn.min):'',s.cn.max!=null?'max '+fmtNum(s.cn.max):''].filter(Boolean).join(' / '):'max '+fmtNum(s.who.max);
       out.push([pName(cp),pUnitS(cp)||'–',D.plants[p],STDL[std],l,n,mean,mn,mx,n-ok,n?ok/n*100:null]);}}
   out.sort((a,z)=>a[0].localeCompare(z[0])||a[2].localeCompare(z[2]));
-  b.append(mkTable([{h:'Parameter'},{h:'Unit'},{h:'Plant'},{h:'Standard'},{h:'Limit'},{h:'Months',num:1,f:fmtInt},{h:'Mean',num:1},{h:'Min',num:1},{h:'Max',num:1},{h:'Non-compliant months',num:1,f:fmtInt},{h:'Monthly CPA %',num:1,f:fmtPct}],out,{search:true,csv:'monthly_vs_standards',page:20}));
+  b.append(mkTable([{h:'Parameter'},{h:'Unit'},{h:'Plant'},{h:'Standard'},{h:'Limit'},{h:'Months',num:1,f:fmtInt},{h:'Mean',num:1,f:(v,r)=>fmtDec(r[0],v)},{h:'Min',num:1,f:(v,r)=>fmtDec(r[0],v)},{h:'Max',num:1,f:(v,r)=>fmtDec(r[0],v)},{h:'Non-compliant months',num:1,f:fmtInt},{h:'Monthly CPA %',num:1,f:fmtPct}],out,{search:true,csv:'monthly_vs_standards',page:20}));
 });
 
 /* ---- Data quality ---- */
@@ -1366,7 +1371,7 @@ card('cpa-inv','cpa',CP_TITLE,'Every individual test that failed an applicable s
       dr.push([D.plants[D.plant[i]],pName(c),dayStr(D.day[i]),D.times[D.time[i]]||'Not recorded',D.freqs[D.freq[i]],D.res[i],pUnitS(c)||'–',STDL[s],tsLim(c,s),r.dir==='above'?'Above maximum':'Below minimum','Non-compliant',D.src[i]]);}
     dr.sort((a,c)=>a[2]<c[2]?1:a[2]>c[2]?-1:a[0].localeCompare(c[0])||a[1].localeCompare(c[1]));
     if(!dr.length)out.append(el('div',{class:'empty'},'No non-compliant tests with the current filters.'));
-    else out.append(mkTable([{h:'Plant'},{h:'Parameter'},{h:'Test date'},{h:'Sampling time'},{h:'Source frequency'},{h:'Test result',num:1,f:v=>fmtNum(v)},{h:'Unit'},{h:'Applicable standard'},{h:'Standard limit'},{h:'Direction of failure'},{h:'Compliance status',f:pill},{h:'Source cell'}],dr,{search:true,sort:true,csv:'non_compliant_test_records',page:20}));
+    else out.append(mkTable([{h:'Plant'},{h:'Parameter'},{h:'Test date'},{h:'Sampling time'},{h:'Source frequency'},{h:'Test result',num:1,f:(v,r)=>fmtDec(r[1],v)},{h:'Unit'},{h:'Applicable standard'},{h:'Standard limit'},{h:'Direction of failure'},{h:'Compliance status',f:pill},{h:'Source cell'}],dr,{search:true,sort:true,csv:'non_compliant_test_records',page:20}));
     out.append(el('p',{class:'note'},`${fmtInt(dr.length)} non-compliant test record(s) listed = ${fmtInt(ncl.length)} non-compliant tests counted above ${dr.length===ncl.length&&!missing?'✓':'✗ mismatch'}. “Download CSV” exports all rows that match the search box, in the current sort order.`));
   }
   update();
@@ -2148,7 +2153,7 @@ boot();
 'Parameter (one at a time)':'ប៉ារ៉ាម៉ែត្រ (ម្តងមួយ)','Parameter (chart)':'ប៉ារ៉ាម៉ែត្រ (ក្រាហ្វ)','Parameter (applicable only)':'ប៉ារ៉ាម៉ែត្រ (ដែលមានស្តង់ដារ)','Parameter (all parameters in the data; select all or specific ones)':'ប៉ារ៉ាម៉ែត្រ','Date selection':'ការជ្រើសកាលបរិច្ឆេទ','All dates':'គ្រប់កាលបរិច្ឆេទ','Date range':'ចន្លោះកាលបរិច្ឆេទ','Specific date':'ថ្ងៃជាក់លាក់','Specific day':'ថ្ងៃជាក់លាក់','Custom date range':'ចន្លោះកាលបរិច្ឆេទ','Years and months':'ឆ្នាំ និងខែ','Date (one testing date)':'ថ្ងៃយកសំណាក','Start date':'ថ្ងៃចាប់ផ្តើម','End date':'ថ្ងៃបញ្ចប់','Date':'កាលបរិច្ឆេទ','Source frequency (as recorded in the workbook)':'ប្រេកង់ទិន្នន័យ','Source frequency':'ប្រេកង់ទិន្នន័យ','Frequency (source records)':'ប្រេកង់ទិន្នន័យ','Frequency basis':'មូលដ្ឋានប្រេកង់','Frequency':'ប្រេកង់','Both (shown separately)':'ទាំងពីរ (ដាច់ពីគ្នា)','Both (separate)':'ទាំងពីរ (ដាច់ពីគ្នា)','Both (Raw + Treated)':'ទាំងពីរ','Both':'ទាំងពីរ','Both (All records)':'ទាំងពីរ','Raw Water only':'ទឹកឆៅ','Treated Water only':'ទឹកស្អាត','Daily/Weekly only':'ថ្ងៃ/សប្តាហ៍','Monthly only':'ប្រចាំខែ','Daily/Weekly and Monthly, shown separately':'ថ្ងៃ/សប្តាហ៍ និងខែ (ដាច់ពីគ្នា)',
 'Chart type':'ប្រភេទក្រាហ្វ','Line chart':'ខ្សែ','Column chart':'ជួរឈរ','Area chart':'ផ្ទៃ','Scatter plot':'ចំណុច','Grouped column chart':'ជួរឈរជាក្រុម','Grouped horizontal bar chart':'ជួរដេកជាក្រុម','Dot plot':'ចំណុច','Statistic to display':'តម្លៃស្ថិតិ','Mean':'មធ្យម','Minimum':'អប្បបរមា','Maximum':'អតិបរមា','All (Min + Mean + Max)':'ទាំងអស់','Time resolution (Daily/Weekly data)':'កម្រិតពេលវេលា','Selected plants combined':'បូករួមរោងចក្រ','Each plant separately':'រោងចក្រនីមួយៗ','Analysis view':'ទម្រង់វិភាគ','All plants combined':'រោងចក្រទាំងអស់រួមគ្នា','By plant':'តាមរោងចក្រ','Period':'រយៈពេល','Compare by':'ប្រៀបធៀបតាម','Show':'បង្ហាញ','Number of tests':'ចំនួនការវិភាគ','Share of tests (%)':'ភាគរយ (%)','All (Combined)':'ទាំងអស់រួម','Compare separately':'ប្រៀបធៀបដាច់ពីគ្នា','Standard':'ស្តង់ដារ','Applicable standard':'ស្តង់ដារ',
 'Treated Water results in chart':'លទ្ធផលទឹកស្អាតក្នុងក្រាហ្វ','Chart parameter':'ប៉ារ៉ាម៉ែត្រក្នុងក្រាហ្វ','Results interpretation':'ការបកស្រាយលទ្ធផល','Open CPA & compliance →':'បើកផ្ទាំងអត្រាអនុលោម →','‹ Prev':'‹ មុន','Next ›':'បន្ទាប់ ›',
-'Unit':'ឯកតា','Time':'ម៉ោង','Test date':'ថ្ងៃវិភាគ','Sampling time':'ម៉ោងយកសំណាក','Test result':'លទ្ធផល','Result':'លទ្ធផល','Standard limit':'កម្រិតស្តង់ដារ','Compliance status':'ស្ថានភាពអនុលោម','Status':'ស្ថានភាព','Limit':'កម្រិត','Months':'ចំនួនខែ','Min':'អប្បបរមា','Max':'អតិបរមា','Compliant tests':'អនុលោម','CPA by parameter group and plant':'អត្រាអនុលោម (CPA) តាមក្រុម និងរោងចក្រ','Treated Water only. The filters at the top apply.':'តែទឹកស្អាត។ អនុវត្តតាមតម្រងខាងលើ។','Microbiological':'មីក្រូជីវសាស្ត្រ','Physico-chemical':'រូប-គីមី','Chlorine':'ក្លរ','All groups':'គ្រប់ក្រុម','Show details ▾':'មើលលម្អិត ▾','Hide details ▴':'លាក់ព័ត៌មានលម្អិត ▴','More filters ▾':'តម្រងបន្ថែម ▾','Fewer filters ▴':'បង្រួមតម្រង ▴','Overall CPA':'អត្រាអនុលោមរួម (CPA)','Non-compliant tests':'ការវិភាគមិនអនុលោម','Main problem parameter':'ប៉ារ៉ាម៉ែត្រមានបញ្ហាជាងគេ','Latest data':'ទិន្នន័យចុងក្រោយ','in the current selection':'តាមតម្រងបច្ចុប្បន្ន','no non-compliant tests':'គ្មានការវិភាគមិនអនុលោម','no standard selected':'មិនបានជ្រើសស្តង់ដារ','Non-compliant tests':'មិនអនុលោម','Applicable tests':'ការវិភាគអនុវត្តបាន'
+'Unit':'ឯកតា','Time':'ម៉ោង','Test date':'ថ្ងៃវិភាគ','Sampling time':'ម៉ោងយកសំណាក','Test result':'លទ្ធផល','Result':'លទ្ធផល','Standard limit':'កម្រិតស្តង់ដារ','Compliance status':'ស្ថានភាពអនុលោម','Status':'ស្ថានភាព','Limit':'កម្រិត','Months':'ចំនួនខែ','Min':'អប្បបរមា','Max':'អតិបរមា','Compliant tests':'អនុលោម','CPA by parameter group and plant':'អត្រាអនុលោម (CPA) តាមក្រុម និងរោងចក្រ','Treated Water only. The filters at the top apply.':'តែទឹកស្អាត។ អនុវត្តតាមតម្រងខាងលើ។','Microbiological':'មីក្រូជីវសាស្ត្រ','Physico-chemical':'រូប-គីមី','Chlorine':'ក្លរ','All groups':'គ្រប់ក្រុម','Non-compliant months':'ខែមិនអនុលោម','Monthly CPA %':'CPA ប្រចាំខែ %','Show details ▾':'មើលលម្អិត ▾','Hide details ▴':'លាក់ព័ត៌មានលម្អិត ▴','More filters ▾':'តម្រងបន្ថែម ▾','Fewer filters ▴':'បង្រួមតម្រង ▴','Overall CPA':'អត្រាអនុលោមរួម (CPA)','Non-compliant tests':'ការវិភាគមិនអនុលោម','Main problem parameter':'ប៉ារ៉ាម៉ែត្រមានបញ្ហាជាងគេ','Latest data':'ទិន្នន័យចុងក្រោយ','in the current selection':'តាមតម្រងបច្ចុប្បន្ន','no non-compliant tests':'គ្មានការវិភាគមិនអនុលោម','no standard selected':'មិនបានជ្រើសស្តង់ដារ','Non-compliant tests':'មិនអនុលោម','Applicable tests':'ការវិភាគអនុវត្តបាន'
   };
   const MON={Jan:'មករា',Feb:'កុម្ភៈ',Mar:'មីនា',Apr:'មេសា',May:'ឧសភា',Jun:'មិថុនា',Jul:'កក្កដា',Aug:'សីហា',Sep:'កញ្ញា',Oct:'តុលា',Nov:'វិច្ឆិកា',Dec:'ធ្នូ'};
   const ST={Mean:'មធ្យម',Minimum:'អប្បបរមា',Maximum:'អតិបរមា'};
@@ -2231,4 +2236,8 @@ body:not(.can-upload) #rail>.fgroup{display:none!important}
   (async()=>{try{const u=window.claude&&await window.claude.use('user');if(u&&await u.canEdit())document.body.classList.add('can-upload')}catch(e){}})();
 })();
 </script>
+<style>/* តារាងលេខ៖ ខ្ទង់ស្មើគ្នា តម្រឹមស្តាំ */
+.tscroll td,.tscroll th{font-variant-numeric:tabular-nums}.tscroll td.n,.tscroll th.n{text-align:right;white-space:nowrap}
+.tscroll table:not(.heat) tbody tr:nth-child(even) td{background-color:color-mix(in srgb,var(--line) 25%,transparent)}
+</style>
 </body></html>
