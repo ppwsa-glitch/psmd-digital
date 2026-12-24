@@ -1693,15 +1693,29 @@
       }).join('');
 
       if (tfoot) {
-        tfoot.innerHTML = entries.length ? `
+        // ២ ជួរសរុប៖ រោងចក្រក្នុងរាជធានីភ្នំពេញ និងសរុបទាំងអស់ (រាជធានី + ខេត្ត)
+        const PROVINCE = ['MLE', 'TBK'];   // រោងចក្រតាមខេត្ត
+        const city = entries.filter(([k]) => !PROVINCE.includes(k));
+        const sumOf = (list, f) => list.reduce((s, [, v]) => s + (f(v) || 0), 0);
+        const press = city.map(([, v]) => v.avg_press).filter(x => x).map(Number);
+        const cityPress = press.length ? (press.reduce((s, x) => s + x, 0) / press.length).toFixed(2) : null;
+        const footRow = (label, clean, sec, bar) => `
           <tr>
-            <td class="px-5 py-3 text-slate-800 dark:text-white">${state.lang === 'km' ? 'សរុបរួម' : 'Total'} (${entries.length})</td>
-            <td class="px-5 py-3 text-right tabular-nums text-blue-600 dark:text-blue-400">${fmt(sumClean)}</td>
-            <td class="px-5 py-3 text-right tabular-nums text-slate-600 dark:text-slate-300">${fmt(sumSec)}</td>
+            <td class="px-5 py-3 text-slate-800 dark:text-white">${label}</td>
+            <td class="px-5 py-3 text-right tabular-nums text-blue-600 dark:text-blue-400">${fmt(clean)}</td>
+            <td class="px-5 py-3 text-right tabular-nums text-slate-600 dark:text-slate-300">${fmt(sec)}</td>
             <td class="px-5 py-3 text-right">-</td>
-            <td class="px-5 py-3 text-right tabular-nums text-slate-600 dark:text-slate-300">${totMetrics.avg_press ? totMetrics.avg_press + ' Bar' : '-'}</td>
+            <td class="px-5 py-3 text-right tabular-nums text-slate-600 dark:text-slate-300">${bar ? bar + ' Bar' : '-'}</td>
             <td class="no-print px-5 py-3"></td>
-          </tr>` : '';
+          </tr>`;
+        const km = state.lang === 'km';
+        const cityRow = city.length ? footRow(
+          km ? `សរុបរួម (${city.length} រោងចក្រ រាជធានីភ្នំពេញ)` : `Total (${city.length} plants, Phnom Penh)`,
+          sumOf(city, v => v.clean), sumOf(city, v => v.plan > 0 ? v.plan : v.raw), cityPress) : '';
+        const allRow = footRow(
+          km ? `សរុបរួម (${entries.length} រាជធានី + ខេត្ត)` : `Total (${entries.length}, Phnom Penh + provinces)`,
+          sumClean, sumSec, totMetrics.avg_press);
+        tfoot.innerHTML = entries.length ? cityRow + allRow : '';
       }
     }
 
