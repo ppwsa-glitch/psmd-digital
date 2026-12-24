@@ -143,7 +143,7 @@ tr:hover td{background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
 <main id="main">
   <div id="topbar">
     <div><h2>Water Quality Analysis</h2><div class="note" id="subtitle"></div></div>
-    <button class="btn fbtn" id="openRail">☰ Filters</button><button class="btn pri" id="labBtn">🧪 Lab Team · បញ្ចូលទិន្នន័យ</button>
+    <button class="btn fbtn" id="openRail">☰ Filters</button><button type="button" class="btn langBtn" id="uiLang" style="margin-left:auto">KH / EN</button><button class="btn pri" id="labBtn">🧪 Lab Team · បញ្ចូលទិន្នន័យ</button>
   </div>
   <div id="chips" aria-live="polite"></div>
   <nav id="tabs" role="tablist"></nav>
@@ -1964,7 +1964,7 @@ let lang="km";
 const EN={"បញ្ចូលទិន្នន័យ":"Data entry","ក្តារតាមដាន":"Tracking board","លទ្ធផល":"Results","ទឹកឆៅ":"Raw water","ទឹកស្អាត":"Treated water","កាលបរិច្ឆេទ":"Date","រោងចក្រ":"Plant","ប្រភេទទឹក":"Water type","ម៉ោងយកសំណាក":"Sampling time","បានរក្សាទុកដោយ":"Saved by","រក្សាទុក":"Save","សំណាកបានបញ្ចូល":"Samples entered","តម្លៃហួសស្តង់ដារ":"Out-of-standard values","ចុចក្រឡាដើម្បីបញ្ចូល ឬកែ":"Click a cell to enter or edit","រួចរាល់":"done","មានតម្លៃហួសស្តង់ដារ":"out of standard","ប៉ារ៉ាម៉ែត្រ":"Parameter","គ្មានទិន្នន័យទឹកស្អាតគ្រប់គ្រាន់សម្រាប់ក្រាហ្វ":"Not enough treated-water data for a chart","មិនទាន់មានទិន្នន័យ":"No data yet","អ្នកបញ្ចូល":"Entered by","ត្រួតពិនិត្យ":"Review","អនុម័ត":"Approve","ម៉ោង":"Time","ហួស":"Over","ទឹក":"Water","សូមបញ្ចូលតម្លៃយ៉ាងហោចណាស់មួយ":"Enter at least one value","ត្រូវចូលគណនីដើម្បីរក្សាទុក":"Sign in to save","បានរក្សាទុក":"Saved","រក្សាទុកមិនបាន":"Could not save","ពុំទាន់ចូលគណនី":"Not signed in","មើលបានតែប៉ុណ្ណោះ":"view only","ទាញទិន្នន័យមិនបាន":"Could not load data","គ្មានសិទ្ធិ":"No permission","មិនអាចទាញយក":"Download unavailable"};
 const PH=Object.keys(EN).filter(k=>k.length>6).sort((a,b)=>b.length-a.length);
 let busy=false;
-function tr(){if(lang!=="en"||busy)return;busy=true;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){let s=n.nodeValue;if(!/[\u1780-\u17FF]/.test(s))continue;const t=s.trim();if(EN[t]){n.nodeValue=s.replace(t,EN[t]);continue}for(const k of PH)if(s.includes(k))s=s.split(k).join(EN[k]);n.nodeValue=s.replace(/៖/g,":")}busy=false}
+function tr(){if(lang!=="en"||busy)return;busy=true;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){let s=n.nodeValue;if(!/[\u1780-\u17FF]/.test(s))continue;const t=s.trim();if(EN[t]){n.nodeValue=s.replace(t,EN[t]);continue}for(const k of PH)if(s.includes(k))s=s.split(k).join(EN[k]);const v=s.replace(/៖/g,":");if(v!==n.nodeValue)n.nodeValue=v}busy=false}
 new MutationObserver(()=>{if(!busy)tr()}).observe(root,{childList:true,subtree:true,characterData:true});
 function paint(){document.getElementById("labBtn").textContent="🧪 Lab Team · "+(lang==="en"?"Data entry":"បញ្ចូលទិន្នន័យ");document.querySelectorAll(".langBtn").forEach(x=>x.textContent=lang==="en"?"ខ្មែរ":"EN")}
 function setLang(l){lang=l;try{localStorage.setItem("wqlang",l)}catch(e){}paint();nav();render()}
@@ -2097,4 +2097,54 @@ boot();
   });
 })();
 </script>
+<script>
+/* ភាសា KH / EN សម្រាប់ផ្នែកសំខាន់ (ម៉ឺនុយ, filter, ចំណងជើង, KPI)។ អត្ថបទវិភាគ និងទិន្នន័យក្នុងតារាងនៅជាភាសាអង់គ្លេស */
+(function(){
+  const D_={
+'Water Quality Analysis':'ការវិភាគគុណភាពទឹក','☰ Filters':'☰ តម្រង','Filters':'តម្រង','Plant':'រោងចក្រ','Plants':'រោងចក្រ','Parameter':'ប៉ារ៉ាម៉ែត្រ','Parameters':'ប៉ារ៉ាម៉ែត្រ','Year':'ឆ្នាំ','Month':'ខែ','Water type':'ប្រភេទទឹក','Frequency group':'ប្រេកង់យកសំណាក','Drinking-water standard':'ស្តង់ដារទឹកផឹក','Flagged outliers':'តម្លៃខុសប្រក្រតី','Exclude suspect values (default)':'ដកតម្លៃគួរសង្ស័យចេញ','Exclude suspect + extreme values':'ដកតម្លៃគួរសង្ស័យ + ខ្ពស់ខ្លាំង','Include all flagged values':'រាប់បញ្ចូលទាំងអស់','Day (specific date)':'ថ្ងៃជាក់លាក់','Standard reference lines':'ខ្សែបន្ទាត់ស្តង់ដារ','Show reference lines':'បង្ហាញខ្សែស្តង់ដារ','Minimum limits':'កម្រិតអប្បបរមា','Maximum limits / guideline values':'កម្រិតអតិបរមា','Chart view':'ទម្រង់ក្រាហ្វ','By Plant':'តាមរោងចក្រ','Over Time':'តាមពេលវេលា','Analysis period (time grouping, Over Time view)':'រយៈពេលវិភាគ (សម្រាប់ទម្រង់តាមពេលវេលា)','Analysis period (time grouping)':'រយៈពេលវិភាគ','Analysis period':'រយៈពេលវិភាគ','Daily':'ប្រចាំថ្ងៃ','Weekly':'ប្រចាំសប្តាហ៍','Monthly':'ប្រចាំខែ','Yearly':'ប្រចាំឆ្នាំ','Daily/Weekly':'ថ្ងៃ/សប្តាហ៍','Reset filters':'កំណត់តម្រងឡើងវិញ','Reset this chart’s filters':'កំណត់តម្រងក្រាហ្វនេះឡើងវិញ','Close':'បិទ','Update data':'ធ្វើបច្ចុប្បន្នភាពទិន្នន័យ','Upload refreshed workbook…':'បញ្ចូលឯកសារ Excel ថ្មី…','Select all':'ជ្រើសទាំងអស់','Clear selection':'ដកការជ្រើស','Search…':'ស្វែងរក…',
+'Overview':'ទិដ្ឋភាពទូទៅ','Trends & Plant Comparison':'និន្នាការ និងប្រៀបធៀបរោងចក្រ','Treated vs Standards':'ទឹកស្អាត ធៀបស្តង់ដារ','CPA & Compliance':'អត្រាអនុលោម (CPA)','Data Export':'នាំចេញទិន្នន័យ','View':'បង្ហាញ','All charts together':'ក្រាហ្វទាំងអស់','One chart at a time':'ម្តងមួយក្រាហ្វ','Parameters per page':'ប៉ារ៉ាម៉ែត្រក្នុងមួយទំព័រ',
+'Overall water-quality overview':'ទិដ្ឋភាពទូទៅនៃគុណភាពទឹក','Records (results)':'ចំនួនលទ្ធផល','standardized names':'ឈ្មោះស្តង់ដារ','Sampling periods':'រយៈពេលយកសំណាក','Sampling days':'ថ្ងៃយកសំណាក','plant-days with Daily/Weekly results':'ថ្ងៃ-រោងចក្រដែលមានលទ្ធផល','Raw Water':'ទឹកឆៅ','Treated Water':'ទឹកស្អាត','Flagged values excluded':'តម្លៃដែលបានដកចេញ','original values are never altered':'តម្លៃដើមមិនត្រូវបានកែប្រែ','Compliance (CPA) of applicable Treated Water tests':'អត្រាអនុលោម (CPA) នៃការវិភាគទឹកស្អាត',
+'Number of Water Quality Test Result Records':'ចំនួនលទ្ធផលវិភាគគុណភាពទឹក','Number of Test Result Records':'ចំនួនលទ្ធផលវិភាគ','Total records':'សរុប','Download CSV':'ទាញយក CSV','Table':'តារាង','About this dashboard: data coverage, rules and limitations':'អំពីផ្ទាំងនេះ៖ ទិន្នន័យ វិធាន និងដែនកំណត់',
+'Raw vs Treated Water Trend':'និន្នាការទឹកឆៅ ធៀបទឹកស្អាត','Raw vs Treated Water by Plant':'ទឹកឆៅ ធៀបទឹកស្អាត តាមរោងចក្រ','Measurements by plant: one chart per parameter (Daily/Weekly and Monthly)':'លទ្ធផលតាមរោងចក្រ៖ មួយក្រាហ្វក្នុងមួយប៉ារ៉ាម៉ែត្រ','Monthly-only: plant comparison':'ទិន្នន័យប្រចាំខែ៖ ប្រៀបធៀបរោងចក្រ','Monthly-only: plant × month heat map':'ទិន្នន័យប្រចាំខែ៖ តារាងពណ៌ រោងចក្រ × ខែ','Treated Water Quality vs Standards':'គុណភាពទឹកស្អាត ធៀបស្តង់ដារ','Standards used and how parameters were matched':'ស្តង់ដារដែលប្រើ','Compliance summary and interpretation':'សង្ខេបអត្រាអនុលោម និងការបកស្រាយ','Compliance comparison':'ប្រៀបធៀបអត្រាអនុលោម','Non-compliance details':'ព័ត៌មានលម្អិតមិនអនុលោម','Monthly results against standards (Monthly CPA)':'លទ្ធផលប្រចាំខែ ធៀបស្តង់ដារ','Filtered records':'ទិន្នន័យតាមតម្រង',
+'Parameter (one at a time)':'ប៉ារ៉ាម៉ែត្រ (ម្តងមួយ)','Parameter (chart)':'ប៉ារ៉ាម៉ែត្រ (ក្រាហ្វ)','Parameter (applicable only)':'ប៉ារ៉ាម៉ែត្រ (ដែលមានស្តង់ដារ)','Parameter (all parameters in the data; select all or specific ones)':'ប៉ារ៉ាម៉ែត្រ','Date selection':'ការជ្រើសកាលបរិច្ឆេទ','All dates':'គ្រប់កាលបរិច្ឆេទ','Date range':'ចន្លោះកាលបរិច្ឆេទ','Specific date':'ថ្ងៃជាក់លាក់','Specific day':'ថ្ងៃជាក់លាក់','Custom date range':'ចន្លោះកាលបរិច្ឆេទ','Years and months':'ឆ្នាំ និងខែ','Date (one testing date)':'ថ្ងៃយកសំណាក','Start date':'ថ្ងៃចាប់ផ្តើម','End date':'ថ្ងៃបញ្ចប់','Date':'កាលបរិច្ឆេទ','Source frequency (as recorded in the workbook)':'ប្រេកង់ទិន្នន័យ','Source frequency':'ប្រេកង់ទិន្នន័យ','Frequency (source records)':'ប្រេកង់ទិន្នន័យ','Frequency basis':'មូលដ្ឋានប្រេកង់','Frequency':'ប្រេកង់','Both (shown separately)':'ទាំងពីរ (ដាច់ពីគ្នា)','Both (separate)':'ទាំងពីរ (ដាច់ពីគ្នា)','Both (Raw + Treated)':'ទាំងពីរ','Both':'ទាំងពីរ','Both (All records)':'ទាំងពីរ','Raw Water only':'ទឹកឆៅ','Treated Water only':'ទឹកស្អាត','Daily/Weekly only':'ថ្ងៃ/សប្តាហ៍','Monthly only':'ប្រចាំខែ','Daily/Weekly and Monthly, shown separately':'ថ្ងៃ/សប្តាហ៍ និងខែ (ដាច់ពីគ្នា)',
+'Chart type':'ប្រភេទក្រាហ្វ','Line chart':'ខ្សែ','Column chart':'ជួរឈរ','Area chart':'ផ្ទៃ','Scatter plot':'ចំណុច','Grouped column chart':'ជួរឈរជាក្រុម','Grouped horizontal bar chart':'ជួរដេកជាក្រុម','Dot plot':'ចំណុច','Statistic to display':'តម្លៃស្ថិតិ','Mean':'មធ្យម','Minimum':'អប្បបរមា','Maximum':'អតិបរមា','All (Min + Mean + Max)':'ទាំងអស់','Time resolution (Daily/Weekly data)':'កម្រិតពេលវេលា','Selected plants combined':'បូករួមរោងចក្រ','Each plant separately':'រោងចក្រនីមួយៗ','Analysis view':'ទម្រង់វិភាគ','All plants combined':'រោងចក្រទាំងអស់រួមគ្នា','By plant':'តាមរោងចក្រ','Period':'រយៈពេល','Compare by':'ប្រៀបធៀបតាម','Show':'បង្ហាញ','Number of tests':'ចំនួនការវិភាគ','Share of tests (%)':'ភាគរយ (%)','All (Combined)':'ទាំងអស់រួម','Compare separately':'ប្រៀបធៀបដាច់ពីគ្នា','Standard':'ស្តង់ដារ','Applicable standard':'ស្តង់ដារ',
+'Treated Water results in chart':'លទ្ធផលទឹកស្អាតក្នុងក្រាហ្វ','Chart parameter':'ប៉ារ៉ាម៉ែត្រក្នុងក្រាហ្វ','Results interpretation':'ការបកស្រាយលទ្ធផល','Open CPA & compliance →':'បើកផ្ទាំងអត្រាអនុលោម →','‹ Prev':'‹ មុន','Next ›':'បន្ទាប់ ›',
+'Unit':'ឯកតា','Time':'ម៉ោង','Test date':'ថ្ងៃវិភាគ','Sampling time':'ម៉ោងយកសំណាក','Test result':'លទ្ធផល','Result':'លទ្ធផល','Standard limit':'កម្រិតស្តង់ដារ','Compliance status':'ស្ថានភាពអនុលោម','Status':'ស្ថានភាព','Limit':'កម្រិត','Months':'ចំនួនខែ','Min':'អប្បបរមា','Max':'អតិបរមា','Compliant tests':'អនុលោម','Non-compliant tests':'មិនអនុលោម','Applicable tests':'ការវិភាគអនុវត្តបាន'
+  };
+  const MON={Jan:'មករា',Feb:'កុម្ភៈ',Mar:'មីនា',Apr:'មេសា',May:'ឧសភា',Jun:'មិថុនា',Jul:'កក្កដា',Aug:'សីហា',Sep:'កញ្ញា',Oct:'តុលា',Nov:'វិច្ឆិកា',Dec:'ធ្នូ'};
+  const ST={Mean:'មធ្យម',Minimum:'អប្បបរមា',Maximum:'អតិបរមា'};
+  const RX=[
+    [/^All \((\d+)\)$/,'ទាំងអស់ ($1)'],[/^Charts \((.+)\) ▾$/,'ក្រាហ្វ ($1) ▾'],[/^([\d–]+) of (\d+) parameters$/,'$1 នៃ $2 ប៉ារ៉ាម៉ែត្រ'],
+    [/^(\d+) of (\d+)$/,'$1 នៃ $2'],[/^(\d+) months$/,'$1 ខែ'],[/^([\d,]+) rows$/,'$1 ជួរ'],[/^Page (\d+) \/ (\d+)$/,'ទំព័រ $1 / $2'],
+    [/^Daily\/Weekly ([\d,]+) · Monthly ([\d,]+)$/,'ថ្ងៃ/សប្តាហ៍ $1 · ខែ $2'],[/^([\d.]+)% of records$/,'$1% នៃលទ្ធផល'],
+    [/^([\d,]+) compliant of ([\d,]+) tests$/,'អនុលោម $1 នៃ $2'],[/^(CNDWQS \(2015\)|WHO \(2022\)) · (Daily\/Weekly|Monthly)$/,(m,a,b)=>a+' · '+(b==='Monthly'?'ប្រចាំខែ':'ថ្ងៃ/សប្តាហ៍')],
+    [/^Export filtered records \(CSV, ([\d,]+) rows\)$/,'ទាញយកទិន្នន័យតាមតម្រង (CSV, $1 ជួរ)'],[/^Download all ([\d,]+) filtered rows \(CSV\)$/,'ទាញយកទាំង $1 ជួរ (CSV)'],
+    [/^By Plant · stacked columns of Raw and Treated Water records$/,'តាមរោងចក្រ · ទឹកឆៅ និងទឹកស្អាត'],[/^Over Time · (\w+) grouping, .*$/,(m,g)=>'តាមពេលវេលា · '+({daily:'ប្រចាំថ្ងៃ',weekly:'ប្រចាំសប្តាហ៍',monthly:'ប្រចាំខែ',yearly:'ប្រចាំឆ្នាំ'}[g]||g)],
+    [/^(Daily\/Weekly|Monthly): (.+) — Raw vs Treated( by plant)?, (Mean|Minimum|Maximum) \(.+\)$/,(m,f,p,bp,s)=>(f==='Monthly'?'ប្រចាំខែ':'ថ្ងៃ/សប្តាហ៍')+'៖ '+p+' — ទឹកឆៅ ធៀបទឹកស្អាត'+(bp?' តាមរោងចក្រ':'')+' ('+ST[s]+')'],
+    [/^(.+) — Treated Water results and applicable standard limits$/,'$1 — លទ្ធផលទឹកស្អាត ធៀបកម្រិតស្តង់ដារ'],
+    [/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)( \d\d)?$/,(m,a,y)=>MON[a]+(y||'')]
+  ];
+  const tx=s=>{const t=s.trim();if(!t)return null;let r=Object.prototype.hasOwnProperty.call(D_,t)?D_[t]:null;
+    if(r===null)for(const [re,to] of RX)if(re.test(t)){r=t.replace(re,to);break;}
+    return r===null?null:s.replace(t,()=>r);};
+  const app=document.getElementById('app'),seen=new WeakMap();
+  let lang='km',saved='km';try{saved=localStorage.getItem('wqlang')||'km'}catch(e){}
+  function node(n){
+    const p=n.parentElement;if(!p||p.closest('.interp,.about,tbody,.tip,script,style,#labBtn,.langBtn')||(p.tagName==='OPTION'&&!p.hasAttribute('value')))return;
+    const v=n.nodeValue,rec=seen.get(n),en=rec&&v===rec.km?rec.en:v,km=tx(en);if(km===null)return;
+    seen.set(n,{en,km});const to=lang==='km'?km:en;if(to!==v)n.nodeValue=to;
+  }
+  function walk(x){
+    if(x.nodeType===3)return node(x);if(x.nodeType!==1)return;
+    const w=document.createTreeWalker(x,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())node(n);
+    x.querySelectorAll('input[placeholder]').forEach(i=>{if(!i.dataset.en)i.dataset.en=i.placeholder;i.placeholder=lang==='km'?(tx(i.dataset.en)||i.dataset.en):i.dataset.en;});
+  }
+  new MutationObserver(list=>list.forEach(m=>m.type==='characterData'?node(m.target):m.addedNodes.forEach(walk))).observe(app,{childList:true,subtree:true,characterData:true});
+  document.querySelectorAll('.langBtn').forEach(b=>b.addEventListener('click',()=>{lang=b.textContent==='EN'?'km':'en';walk(app);}));
+  walk(app);
+  if(saved==='en')document.getElementById('uiLang').click();
+})();
+</script>
+<style>:root{--font:'Inter','Noto Sans Khmer',system-ui,sans-serif;--font-h:'Space Grotesk','Inter','Noto Sans Khmer',sans-serif}
+.flabel,.kpi span,.interp h4{letter-spacing:0}</style>
 </body></html>
