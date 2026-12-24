@@ -1292,6 +1292,30 @@ function cpvTests(V){
   }
   return {T,excl,stds};
 }
+/* CPA តាមក្រុមប៉ារ៉ាម៉ែត្រ និងតារាងពណ៌ រោងចក្រ × ក្រុម */
+// កម្រិតពណ៌ (%) បណ្តោះអាសន្ន — ផ្នែក Lab ត្រូវកំណត់ រួចប្តូរតម្លៃនៅបន្ទាត់នេះ
+const GRP_LIMIT={green:95,yellow:90};
+const GRP_NAMES=['Microbiological','Physico-chemical','Chlorine'];
+const grpOf=c=>{const n=D.cparams[c];return /coliform|e\. ?coli|bacteria|plate count/i.test(n)?0:/chlorine/i.test(n)?2:1};
+card('cpa-group','cpa','CPA by parameter group and plant','Treated Water only. The filters at the top apply.',b=>{
+  const S=SEL,std=F.stds.has('cn')?'cn':F.stds.has('who')?'who':null;
+  const fs=[...new Set(combos().filter(c=>c.std===std).map(c=>c.f))];
+  if(!std||!fs.length){b.append(el('p',{class:'note'},'no applicable tests'));return;}
+  const m=new Map();const add=(k,o)=>{let x=m.get(k);if(!x){x={c:0,n:0};m.set(k,x);}x.c+=o.c;x.n+=o.n;};
+  for(const f of fs)for(const[k,o]of cpaCalc(S.rows,std,f,i=>D.plant[i]*4+grpOf(D.cp[i]))){const pl=Math.floor(k/4),g=k%4;add(pl+'|'+g,o);add(pl+'|3',o);add('all|'+g,o);add('all|3',o);}
+  if(!m.size){b.append(el('p',{class:'note'},'no applicable tests'));return;}
+  const col=v=>v>=GRP_LIMIT.green?['rgba(22,163,74,.22)','●']:v>=GRP_LIMIT.yellow?['rgba(234,179,8,.30)','▲']:['rgba(220,38,38,.25)','✖'];
+  const cell=o=>{if(!o)return el('td',{style:'text-align:center;color:var(--muted)'},'–');const v=cpaPct(o),[bg,ic]=col(v);
+    const td=el('td',{style:'text-align:center;background:'+bg});td.append(el('b',{},ic+' '+fmtPct(v)),el('div',{style:'font-size:11px;opacity:.75'},fmtInt(o.c)+' / '+fmtInt(o.n)));return td;};
+  const t=el('table',{style:'width:100%;border-collapse:separate;border-spacing:3px'}),th=el('thead'),tb=el('tbody'),hr=el('tr');
+  for(const h of ['Plant',...GRP_NAMES,'All groups'])hr.append(el('th',{style:'text-align:center'},h));
+  th.append(hr);
+  const row=(name,key)=>{const tr=el('tr');tr.append(el('td',{style:'font-weight:600;text-align:center'},name));for(let g=0;g<4;g++)tr.append(cell(m.get(key+'|'+g)));return tr;};
+  D.plants.forEach((n,i)=>{if(m.has(i+'|3'))tb.append(row(n,i));});
+  const tot=row('All','all');tot.style.outline='2px solid var(--line)';tb.append(tot);
+  t.append(th,tb);const sc=el('div',{style:'overflow-x:auto'});sc.append(t);b.append(sc);
+  b.append(el('p',{class:'note'},`${STDL[std]} · ● ≥ ${GRP_LIMIT.green}% · ▲ ${GRP_LIMIT.yellow}% to < ${GRP_LIMIT.green}% · ✖ < ${GRP_LIMIT.yellow}% (provisional colour limits, to be confirmed by the Lab)`));
+});
 card('cpa-inv','cpa',CP_TITLE,'Every individual test that failed an applicable standard: plant, parameter, date, time, result, limit and standard. The filters at the top apply. CPA = compliant ÷ applicable × 100 (unchanged).',function(b){
   const V=cpvState(),TP=tsTreatedParams();const wrap=el('div');b.append(wrap);
   const seg=(label,opts,key,onset)=>{const g=el('div',{class:'seg',role:'group','aria-label':label});const bs=opts.map(([k,l])=>{const bt=el('button',{type:'button','aria-pressed':V[key]===k,onclick:()=>{V[key]=k;bs.forEach(([kk,bb])=>bb.setAttribute('aria-pressed',V[key]===kk));(onset||update)();}},l);g.append(bt);return [k,bt];});return el('div',{style:'min-width:0'},el('div',{class:'flabel',style:'margin:2px 0 4px'},label),g);};
@@ -2124,11 +2148,12 @@ boot();
 'Parameter (one at a time)':'ប៉ារ៉ាម៉ែត្រ (ម្តងមួយ)','Parameter (chart)':'ប៉ារ៉ាម៉ែត្រ (ក្រាហ្វ)','Parameter (applicable only)':'ប៉ារ៉ាម៉ែត្រ (ដែលមានស្តង់ដារ)','Parameter (all parameters in the data; select all or specific ones)':'ប៉ារ៉ាម៉ែត្រ','Date selection':'ការជ្រើសកាលបរិច្ឆេទ','All dates':'គ្រប់កាលបរិច្ឆេទ','Date range':'ចន្លោះកាលបរិច្ឆេទ','Specific date':'ថ្ងៃជាក់លាក់','Specific day':'ថ្ងៃជាក់លាក់','Custom date range':'ចន្លោះកាលបរិច្ឆេទ','Years and months':'ឆ្នាំ និងខែ','Date (one testing date)':'ថ្ងៃយកសំណាក','Start date':'ថ្ងៃចាប់ផ្តើម','End date':'ថ្ងៃបញ្ចប់','Date':'កាលបរិច្ឆេទ','Source frequency (as recorded in the workbook)':'ប្រេកង់ទិន្នន័យ','Source frequency':'ប្រេកង់ទិន្នន័យ','Frequency (source records)':'ប្រេកង់ទិន្នន័យ','Frequency basis':'មូលដ្ឋានប្រេកង់','Frequency':'ប្រេកង់','Both (shown separately)':'ទាំងពីរ (ដាច់ពីគ្នា)','Both (separate)':'ទាំងពីរ (ដាច់ពីគ្នា)','Both (Raw + Treated)':'ទាំងពីរ','Both':'ទាំងពីរ','Both (All records)':'ទាំងពីរ','Raw Water only':'ទឹកឆៅ','Treated Water only':'ទឹកស្អាត','Daily/Weekly only':'ថ្ងៃ/សប្តាហ៍','Monthly only':'ប្រចាំខែ','Daily/Weekly and Monthly, shown separately':'ថ្ងៃ/សប្តាហ៍ និងខែ (ដាច់ពីគ្នា)',
 'Chart type':'ប្រភេទក្រាហ្វ','Line chart':'ខ្សែ','Column chart':'ជួរឈរ','Area chart':'ផ្ទៃ','Scatter plot':'ចំណុច','Grouped column chart':'ជួរឈរជាក្រុម','Grouped horizontal bar chart':'ជួរដេកជាក្រុម','Dot plot':'ចំណុច','Statistic to display':'តម្លៃស្ថិតិ','Mean':'មធ្យម','Minimum':'អប្បបរមា','Maximum':'អតិបរមា','All (Min + Mean + Max)':'ទាំងអស់','Time resolution (Daily/Weekly data)':'កម្រិតពេលវេលា','Selected plants combined':'បូករួមរោងចក្រ','Each plant separately':'រោងចក្រនីមួយៗ','Analysis view':'ទម្រង់វិភាគ','All plants combined':'រោងចក្រទាំងអស់រួមគ្នា','By plant':'តាមរោងចក្រ','Period':'រយៈពេល','Compare by':'ប្រៀបធៀបតាម','Show':'បង្ហាញ','Number of tests':'ចំនួនការវិភាគ','Share of tests (%)':'ភាគរយ (%)','All (Combined)':'ទាំងអស់រួម','Compare separately':'ប្រៀបធៀបដាច់ពីគ្នា','Standard':'ស្តង់ដារ','Applicable standard':'ស្តង់ដារ',
 'Treated Water results in chart':'លទ្ធផលទឹកស្អាតក្នុងក្រាហ្វ','Chart parameter':'ប៉ារ៉ាម៉ែត្រក្នុងក្រាហ្វ','Results interpretation':'ការបកស្រាយលទ្ធផល','Open CPA & compliance →':'បើកផ្ទាំងអត្រាអនុលោម →','‹ Prev':'‹ មុន','Next ›':'បន្ទាប់ ›',
-'Unit':'ឯកតា','Time':'ម៉ោង','Test date':'ថ្ងៃវិភាគ','Sampling time':'ម៉ោងយកសំណាក','Test result':'លទ្ធផល','Result':'លទ្ធផល','Standard limit':'កម្រិតស្តង់ដារ','Compliance status':'ស្ថានភាពអនុលោម','Status':'ស្ថានភាព','Limit':'កម្រិត','Months':'ចំនួនខែ','Min':'អប្បបរមា','Max':'អតិបរមា','Compliant tests':'អនុលោម','Show details ▾':'មើលលម្អិត ▾','Hide details ▴':'លាក់ព័ត៌មានលម្អិត ▴','More filters ▾':'តម្រងបន្ថែម ▾','Fewer filters ▴':'បង្រួមតម្រង ▴','Overall CPA':'អត្រាអនុលោមរួម (CPA)','Non-compliant tests':'ការវិភាគមិនអនុលោម','Main problem parameter':'ប៉ារ៉ាម៉ែត្រមានបញ្ហាជាងគេ','Latest data':'ទិន្នន័យចុងក្រោយ','in the current selection':'តាមតម្រងបច្ចុប្បន្ន','no non-compliant tests':'គ្មានការវិភាគមិនអនុលោម','no standard selected':'មិនបានជ្រើសស្តង់ដារ','Non-compliant tests':'មិនអនុលោម','Applicable tests':'ការវិភាគអនុវត្តបាន'
+'Unit':'ឯកតា','Time':'ម៉ោង','Test date':'ថ្ងៃវិភាគ','Sampling time':'ម៉ោងយកសំណាក','Test result':'លទ្ធផល','Result':'លទ្ធផល','Standard limit':'កម្រិតស្តង់ដារ','Compliance status':'ស្ថានភាពអនុលោម','Status':'ស្ថានភាព','Limit':'កម្រិត','Months':'ចំនួនខែ','Min':'អប្បបរមា','Max':'អតិបរមា','Compliant tests':'អនុលោម','CPA by parameter group and plant':'អត្រាអនុលោម (CPA) តាមក្រុម និងរោងចក្រ','Treated Water only. The filters at the top apply.':'តែទឹកស្អាត។ អនុវត្តតាមតម្រងខាងលើ។','Microbiological':'មីក្រូជីវសាស្ត្រ','Physico-chemical':'រូប-គីមី','Chlorine':'ក្លរ','All groups':'គ្រប់ក្រុម','Show details ▾':'មើលលម្អិត ▾','Hide details ▴':'លាក់ព័ត៌មានលម្អិត ▴','More filters ▾':'តម្រងបន្ថែម ▾','Fewer filters ▴':'បង្រួមតម្រង ▴','Overall CPA':'អត្រាអនុលោមរួម (CPA)','Non-compliant tests':'ការវិភាគមិនអនុលោម','Main problem parameter':'ប៉ារ៉ាម៉ែត្រមានបញ្ហាជាងគេ','Latest data':'ទិន្នន័យចុងក្រោយ','in the current selection':'តាមតម្រងបច្ចុប្បន្ន','no non-compliant tests':'គ្មានការវិភាគមិនអនុលោម','no standard selected':'មិនបានជ្រើសស្តង់ដារ','Non-compliant tests':'មិនអនុលោម','Applicable tests':'ការវិភាគអនុវត្តបាន'
   };
   const MON={Jan:'មករា',Feb:'កុម្ភៈ',Mar:'មីនា',Apr:'មេសា',May:'ឧសភា',Jun:'មិថុនា',Jul:'កក្កដា',Aug:'សីហា',Sep:'កញ្ញា',Oct:'តុលា',Nov:'វិច្ឆិកា',Dec:'ធ្នូ'};
   const ST={Mean:'មធ្យម',Minimum:'អប្បបរមា',Maximum:'អតិបរមា'};
   const RX=[
+    [/^(.+) \(provisional colour limits, to be confirmed by the Lab\)$/,'$1 (កម្រិតពណ៌បណ្តោះអាសន្ន ត្រូវឱ្យផ្នែក Lab បញ្ជាក់)'],
     [/^(More filters ▾|Fewer filters ▴) \((\d+)\)$/,(m,a,n)=>(a[0]==='M'?'តម្រងបន្ថែម ▾':'បង្រួមតម្រង ▴')+' ('+n+')'],
     [/^(.+) · ([\d,]+) of ([\d,]+) tests comply$/,'$1 · អនុលោម $2 នៃ $3'],
     [/^([\d,]+) non-compliant · ([\d,]+) above max · ([\d,]+) below min$/,'មិនអនុលោម $1 · លើសកម្រិត $2 · ក្រោមកម្រិត $3'],
