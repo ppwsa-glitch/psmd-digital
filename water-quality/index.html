@@ -583,7 +583,7 @@ async function readWorkbook(file,setMsg){
 }
 
 /* ============ state & selection ============ */
-const F={plants:new Set(),params:new Set(),years:new Set(),months:new Set(),wts:new Set(),freqs:new Set(),stds:new Set(['cn','who']),outl:'excl1',ref:true,refMin:true,refMax:true};
+const F={plants:new Set(),params:new Set(),years:new Set(),months:new Set(),wts:new Set(),freqs:new Set(),stds:new Set(['cn','who']),outl:'excl1',ref:true,refMin:true,refMax:true,day:''};
 const PP={page:0,size:4,count:0};
 let RES='month',BASIS='sep',SEL=null,activeTab='overview';
 const VIEW={mode:'all',idx:{}},HID=new Set(),DIRTY=new Set();
@@ -601,11 +601,11 @@ function resetFilters(){F.plants=new Set(D.plants.map((p,i)=>i));F.params=new Se
 const look=(set,n,off=0)=>{const a=new Uint8Array(n);for(const v of set){const k=v-off;if(k>=0&&k<n)a[k]=1;}return a;};
 const MEMO=new Map();
 function select(freqOverride){
-  const key=JSON.stringify([[...F.plants],[...F.params],[...F.years],[...F.months],[...F.wts],freqOverride||[...F.freqs],F.outl,D.n,[...F.fg]]);
+  const key=JSON.stringify([[...F.plants],[...F.params],[...F.years],[...F.months],[...F.wts],freqOverride||[...F.freqs],F.outl,D.n,[...F.fg],F.day]);
   if(MEMO.has(key))return MEMO.get(key);
   const y0=D.years[0],pl=look(F.plants,D.plants.length),pa=look(F.params,D.cparams.length),yr=look(F.years,D.years[D.years.length-1]-y0+1,y0),mo=look(F.months,12),wt=look(F.wts,D.wts.length),fr=look(freqOverride||F.freqs,D.freqs.length),sb=freqOverride?[1,1,1]:look(F.fg,3);
   const base=[],rows=[];const o=F.outl;
-  for(let i=0;i<D.n;i++){if(!(pl[D.plant[i]]&&wt[D.wt[i]]&&fr[D.freq[i]]&&sb[D.fsub[i]]&&pa[D.cp[i]]&&mo[D.mon[i]]&&yr[D.year[i]-y0]))continue;base.push(i);const f=D.flv[i];if(o==='incl'||(o==='excl1'&&f!==1)||(o==='excl2'&&f===0))rows.push(i);}
+  for(let i=0;i<D.n;i++){if(!(pl[D.plant[i]]&&wt[D.wt[i]]&&fr[D.freq[i]]&&sb[D.fsub[i]]&&pa[D.cp[i]]&&(F.day?D.day[i]===Date.parse(F.day)/864e5:mo[D.mon[i]]&&yr[D.year[i]-y0])))continue;base.push(i);const f=D.flv[i];if(o==='incl'||(o==='excl1'&&f!==1)||(o==='excl2'&&f===0))rows.push(i);}
   const r={base:Int32Array.from(base),rows:Int32Array.from(rows)};r.excl=r.base.length-r.rows.length;
   if(MEMO.size>6)MEMO.clear();MEMO.set(key,r);return r;
 }
@@ -702,12 +702,12 @@ card('st-table','standards','Standards used and how parameters were matched','Va
 /* ---- CPA ---- */
 
 /* ---- Monthly ---- */
-const MROWS=()=>select([D.iMonthly]);
+const MROWS=()=>select(F.freqs.has(D.iMonthly)?[D.iMonthly]:[]);
 const noMonthly=b=>b.append(el('div',{class:'empty'},'No Monthly records for the current filters. This card ignores the Frequency filter and always uses Monthly records only.'));
 let MT=null;
-card('mo-trend','rtc','Measurements by plant: one chart per parameter (Daily/Weekly and Monthly)','Every parameter in the data has its own chart (several per page; change “Parameters per page” in the toolbar). Choose parameters, water type, plants, source frequency, dates, months, years, chart type and statistic. Daily/Weekly and Monthly records are drawn in separate, labelled charts and are never mixed; Monthly values keep their monthly meaning (dated on the 1st). Standard limit lines apply to Treated Water only. This section has its own filters.',b=>{
-  const mk=()=>{const S=rcNew('multi');S.params=new Set(rcParamsAny());S.view='plant';S.std=true;return S;};
-  if(!MT)MT=mk();
+card('mo-trend','rtc','Measurements by plant: one chart per parameter (Daily/Weekly and Monthly)','Every parameter in the data has its own chart (several per page; change “Parameters per page” in the toolbar). Choose parameters, water type, plants, source frequency, dates, months, years, chart type and statistic. Daily/Weekly and Monthly records are drawn in separate, labelled charts and are never mixed; Monthly values keep their monthly meaning (dated on the 1st). Standard limit lines apply to Treated Water only. The filters at the top apply; the controls below refine this section.',b=>{
+  const mk=()=>{const S=rcNew('multi');S.params=new Set(rcParamsAny());S.view='plant';S.std=true;S._g=null;return syncG(S,'rc');};
+  if(!MT)MT=mk();syncG(MT,'rc');
   const wrap=el('div');b.append(wrap);
   function build(){wrap.innerHTML='';const out=el('div'),sub=el('div',{class:'csub',style:'font-weight:600;margin:4px 0 8px'});
     const ctrl=rcControls(MT,{trend:true,upd:()=>update(),reset:()=>{MT=mk();build();}});wrap.append(ctrl,sub,out);
@@ -846,24 +846,50 @@ card('nt-data','export','Filtered records','Every result behind the charts for t
 });
 
 /* ============ Overview: Number of Water Quality Test Result Records (data-volume chart, one chart / two views) ============ */
+/* filter ខាងលើ → ស្ថានភាពរបស់ KPI Card និងក្រាហ្វនីមួយៗ (អនុវត្តឡើងវិញពេល filter ខាងលើប្ដូរ) */
+function fgOk(i){return !F.fg||F.fg.has(D.freq[i]===D.iMonthly?2:D.fsub[i]);}
+function syncG(S,kind){
+  const sig=JSON.stringify([[...F.plants],[...F.params],[...F.years],[...F.months],[...F.wts],[...F.freqs],[...F.fg],[...F.stds],F.day,D.n]);
+  if(S._g===sig)return S;S._g=sig;
+  const all=[...Array(12).keys()],day=F.day,y=day?+day.slice(0,4):0;
+  const years=()=>new Set(day?[y]:F.years),months=()=>new Set(day?[+day.slice(5,7)-1]:F.months);
+  const dm=day?'day':F.months.size<12?'month':F.years.size<D.years.length?'year':'all';
+  const fq=F.freqs.size===1?(F.freqs.has(D.iDaily)?'dw':'mo'):'both';
+  const std=F.stds.size===1?[...F.stds][0]:'both';
+  S.plants=new Set(F.freqs.size&&F.wts.size?F.plants:[]);
+  const inF=l=>l.filter(c=>F.params.has(c));
+  const one=(cur,l)=>{const a=inF(l);return a.includes(cur)?cur:a[0];};
+  if(kind==='ts'){const tp=tsTreatedParams();S.years=years();S.months=months();S.dm=dm;if(day)S.day=day;S.freq=fq;S.std=std;S.param=one(S.param,tp.all);S.tparams=new Set(inF(tp.all));}
+  else if(kind==='rc'){S.years=years();S.months=months();S.dm=dm;if(day)S.day=day;S.freq=fq;S.wt=F.wts.size===1?(F.wts.has(D.iRaw)?'raw':'tr'):'both';
+    if(S.multi)S.params=new Set(inF(rcParamsAny()));else{const c=one([...S.params][0],rcParams());S.params=new Set(c==null?[]:[c]);}S.pg=0;}
+  else{const tp=tsTreatedParams();S.params=new Set(inF(tp.std));
+    if(kind==='cpv'){S.years=years();S.months=months();S.freqs=new Set(F.freqs);S.wts=new Set(F.wts);S.stds=new Set(F.stds);S.d0=S.d1=day;}
+    if(kind==='mn'){S.freqs=new Set(F.freqs);S.wts=new Set(F.wts);S.ys=new Set(F.years);S.ms=new Set(F.months);S.std=std;S.mode=day?'day':'ym';if(day)S.day=day;}
+    if(kind==='cm'){S.years=years();S.months=months();S.fm=fq==='dw'?'dw':fq==='mo'?'mon':S.fm==='cmp'?'cmp':'all';if(F.stds.size===1)S.std=std;S.per=day?'range':'ym';if(day)S.d0=S.d1=day;}
+    if(!F.stds.size)S.plants=new Set();}
+  return S;
+}
 let VT=null;
 function volState(){if(!VT)VT={plants:new Set(D.plants.map((x,i)=>i)),years:new Set(D.years),months:new Set([...Array(12).keys()]),day:'',wt:'both',freq:'both',per:'month',view:'plant'};return VT;}
 const VOL_TITLE='Number of Water Quality Test Result Records';
 const VOL_PER=[['day','Daily'],['week','Weekly'],['month','Monthly'],['year','Yearly']];
 card('ov-tests','overview',VOL_TITLE,'Distribution of Raw Water and Treated Water test-result records across the 9 water treatment plants and over time.',function(b){
   const V=volState();const wrap=el('div');b.append(wrap);
+  // ប្រើ filter ខាងលើរួមគ្នា (គ្មាន filter ស្ទួនក្នុងក្រាហ្វ)
+  const noSel=!F.wts.size||!F.freqs.size;
+  V.plants=new Set(noSel?[]:F.plants);V.years=new Set(F.years);V.months=new Set(F.months);
+  V.day=F.day;if(V.day)V.years.add(+V.day.slice(0,4));
+  V.wt=F.wts.size===1?(F.wts.has(D.iRaw)?'raw':'treated'):'both';
+  V.freq=F.freqs.size===1?(F.freqs.has(D.iDaily)?'dw':'mo'):'both';
   const segOf=(label,opts,key,extra)=>{const g=el('div',{class:'seg',role:'group','aria-label':label});const bs=opts.map(([k,l])=>{const bt=el('button',{type:'button','aria-pressed':V[key]===k,onclick:()=>{V[key]=k;bs.forEach(([kk,bb])=>bb.setAttribute('aria-pressed',V[key]===kk));update();}},l);g.append(bt);return [k,bt];});const box=el('div',{},el('div',{class:'flabel',style:'margin:2px 0 4px'},label),g);box.seg=g;return box;};
-  const ctl=el('div',{class:'tctl'});
-  ctl.append(MS('Plant',D.plants.map((t,v)=>({v,t})),V.plants,()=>update()),MS('Year',D.years.map(v=>({v,t:String(v)})),V.years,()=>update()),MS('Month',MON.map((t,v)=>({v,t})),V.months,()=>update()),el('div',{class:'fgroup'},el('span',{class:'flabel'},'Day (specific date)'),el('input',{type:'date',value:V.day,min:dayStr(D.dmin),max:dayStr(D.dmax),'aria-label':'Day',style:'width:100%;min-height:34px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)',onchange:e=>{V.day=e.target.value;if(V.day)V.years.add(+V.day.slice(0,4));renderTab('overview');}}),V.day?el('button',{class:'btn',type:'button',style:'margin-top:4px',onclick:()=>{V.day='';renderTab('overview');}},'Clear day'):null));
-  const reset=el('button',{class:'btn',type:'button',style:'align-self:end',onclick:()=>{VT=null;renderTab('overview');}},'Reset chart filters');
-  ctl.append(el('div',{style:'display:flex;align-items:flex-end'},reset));
-  wrap.append(ctl);
+  // របារខាងលើ៖ Chart view / Analysis period
+  let top=document.getElementById('volCtl');
+  if(!top){top=el('div',{id:'volCtl'});document.getElementById('filters').after(top);}
+  top.innerHTML='';
   const rowSegs=el('div',{style:'display:flex;flex-wrap:wrap;gap:10px 26px;margin-bottom:8px'});
   const sView=segOf('Chart view',[['plant','By Plant'],['time','Over Time']],'view');
-  const sWt=segOf('Water type',[['raw','Raw Water'],['treated','Treated Water'],['both','Both']],'wt');
-  const sFq=segOf('Source frequency (as recorded in the workbook)',[['dw','Daily/Weekly'],['mo','Monthly'],['both','Both (All records)']],'freq');
   const sPer=segOf('Analysis period (time grouping, Over Time view)',VOL_PER,'per');
-  rowSegs.append(sView,sWt,sFq,sPer);wrap.append(rowSegs);
+  rowSegs.append(sView,sPer);top.append(rowSegs);
   const out=el('div');wrap.append(out);
 
   function update(){
@@ -875,7 +901,7 @@ card('ov-tests','overview',VOL_TITLE,'Distribution of Raw Water and Treated Wate
     const y0=D.years[0],pl=look(V.plants,D.plants.length),yr=look(V.years,D.years[D.years.length-1]-y0+1,y0),wl=look(new Set(wts),D.wts.length),fr=look(new Set(fs),D.freqs.length);
     const vmo=look(V.months,12),vds=V.day?Date.parse(V.day)/864e5:-1;
     const idx=[];let d0=1e9,d1=0;
-    for(let i=0;i<D.n;i++){if(!pl[D.plant[i]]||!yr[D.year[i]-y0]||!wl[D.wt[i]]||!fr[D.freq[i]]||(vds>=0?D.day[i]!==vds:!vmo[D.mon[i]]))continue;idx.push(i);const d=D.day[i];if(d<d0)d0=d;if(d>d1)d1=d;}
+    for(let i=0;i<D.n;i++){if(!pl[D.plant[i]]||!yr[D.year[i]-y0]||!wl[D.wt[i]]||!fr[D.freq[i]]||(vds>=0?D.day[i]!==vds:!vmo[D.mon[i]])||!F.params.has(D.cp[i])||!fgOk(i))continue;const f=D.flv[i];if(!(F.outl==='incl'||(F.outl==='excl1'&&f!==1)||(F.outl==='excl2'&&f===0)))continue;idx.push(i);const d=D.day[i];if(d<d0)d0=d;if(d>d1)d1=d;}
     const total=idx.length;
     // single pass tallies (each record counted exactly once)
     const T={wt:{},fq:{},yr:{},pl:{}};for(const w of wts)T.wt[w]=0;for(const f of fs)T.fq[f]=0;
@@ -892,19 +918,8 @@ card('ov-tests','overview',VOL_TITLE,'Distribution of Raw Water and Treated Wate
     const fqTxt={dw:'Daily/Weekly',mo:'Monthly',both:'Both (All records)'}[V.freq];
     const perTxt=VOL_PER.find(x=>x[0]===V.per)[1];
 
-    // ---- summary indicators ----
-    const k=(l,v,s)=>el('div',{class:'kpi'},el('span',{},l),el('b',{},v),el('small',{},s||' '));
-    const kp=el('div',{class:'kpis',style:'margin:6px 0 8px'});
-    kp.append(k('Total test result records',fmtInt(total),V.wt==='both'&&total?`Raw ${fmtInt(raw)} + Treated ${fmtInt(tre)} = ${fmtInt(raw+tre)}${raw+tre===total?' ✓':' ✗'}`:'each record counted once'),
-      k('Raw Water records',V.wt==='treated'?'Not selected':fmtInt(raw),V.wt==='treated'?'':pct(raw,total)+' of selected records'),
-      k('Treated Water records',V.wt==='raw'?'Not selected':fmtInt(tre),V.wt==='raw'?'':pct(tre,total)+' of selected records'),
-      k('Selected plants',`${V.plants.size} of ${D.plants.length}`,V.plants.size&&V.plants.size<D.plants.length?plTxt:''),
-      k('Selected year(s)',yrTxt,yrSel.includes(D.years[D.years.length-1])?`${D.years[D.years.length-1]} data end ${dayStr(D.dmax)}`:''),
-      k('Source frequency',fqTxt,V.freq==='both'?`Daily/Weekly ${fmtInt(T.fq[D.iDaily]||0)} · Monthly ${fmtInt(T.fq[D.iMonthly]||0)}`:''));
-    out.append(kp);
-
     // ---- empty selection ----
-    if(!total){out.append(el('div',{class:'empty'},V.plants.size===0||V.years.size===0?'Nothing is selected. Choose at least one plant and one year, or press “Reset chart filters”.':'No records match this combination of plant, year, water type and source frequency. Missing records are not shown as zero.'));out.append(interp());return;}
+    if(!total){out.append(el('div',{class:'empty'},V.plants.size===0||V.years.size===0?'Nothing is selected. Choose at least one plant and one year, or press “Reset filters”.':'No records match this combination of plant, year, water type and source frequency. Missing records are not shown as zero.'));out.append(interp());return;}
 
     // ---- chart ----
     const lastMon=(()=>{const t=new Date(D.dmax*864e5);return {y:t.getUTCFullYear(),m:t.getUTCMonth(),ym:t.getUTCFullYear()*12+t.getUTCMonth(),end:Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)/864e5};})();
@@ -1027,7 +1042,7 @@ const TS_BY=[['day','Daily'],['week','Weekly'],['month','Monthly'],['year','Year
 function isoOf(d){const ws=d-((d+3)%7),thu=ws+3,y=new Date(thu*864e5).getUTCFullYear(),j1=Date.UTC(y,0,1)/864e5;return {lab:y+'-W'+String(Math.floor((thu-j1)/7)+1).padStart(2,'0'),start:ws,end:ws+6};}
 let TS_TP=null;
 function tsTreatedParams(){if(TS_TP&&TS_TP.n===D.n)return TS_TP;const s=new Set();for(let i=0;i<D.n;i++)if(D.wt[i]===D.iTreated)s.add(D.cp[i]);const all=[...s].sort((a,b)=>a-b);TS_TP={n:D.n,all,std:all.filter(c=>D.STD.has(c))};return TS_TP;}
-function tsState(){if(!TSV){const tp=tsTreatedParams(),ph=D.cparams.indexOf('pH');TSV={plants:new Set(D.plants.map((x,i)=>i)),years:new Set(D.years),param:tp.all.includes(ph)?ph:(tp.std[0]??tp.all[0]),tparams:new Set(tp.all),std:'both',freq:'both',per:'month',by:'overall',scope:'chart',dm:'year',months:new Set([...Array(12).keys()]),day:dayStr(D.dmax),d0:dayStr(D.dmin),d1:dayStr(D.dmax)};}return TSV;}
+function tsState(){if(!TSV){const tp=tsTreatedParams(),ph=D.cparams.indexOf('pH');TSV={plants:new Set(D.plants.map((x,i)=>i)),years:new Set(D.years),param:tp.all.includes(ph)?ph:(tp.std[0]??tp.all[0]),tparams:new Set(tp.all),std:'both',freq:'both',per:'month',by:'overall',scope:'chart',dm:'year',months:new Set([...Array(12).keys()]),day:dayStr(D.dmax),d0:dayStr(D.dmin),d1:dayStr(D.dmax)};}return syncG(TSV,'ts');}
 const tsHas=(cp,std)=>{const s=D.STD.get(cp);return !!s&&(std==='cn'?s.hasCN:s.hasW);};
 function tsLim(cp,std){const s=D.STD.get(cp),u=pUnitS(cp),U=u?' '+u:'';if(std==='cn'){const {min,max}=s.cn;if(min!=null&&max!=null)return `${fmtNum(min)} to ${fmtNum(max)}${U} (min–max)`;if(max!=null)return `max ${fmtNum(max)}${U}`;return `min ${fmtNum(min)}${U}`;}return `max ${fmtNum(s.who.max)}${U}`;}
 function tsReason(cp,std,v){const s=D.STD.get(cp);if(std==='cn'){const {min,max}=s.cn;if(max!=null&&v>max)return {r:min!=null?'Outside permitted range (above maximum)':'Above maximum limit',d:v-max,lim:max,dir:'above'};if(min!=null&&v<min)return {r:max!=null?'Outside permitted range (below minimum)':'Below minimum limit',d:v-min,lim:min,dir:'below'};return null;}
@@ -1151,7 +1166,7 @@ card('ts-main','standards',TS_TITLE,'Compare selected Treated Water results with
     const dm=V.dm,dayMode=dm==='day',dA=dm==='day'?Date.parse(V.day)/864e5:dm==='range'?Date.parse(V.d0)/864e5:-1e9,dZ=dm==='day'?dA:dm==='range'?Date.parse(V.d1)/864e5:1e9;
     const okDate=i=>dm==='all'?true:dm==='year'?!!yr[D.year[i]-y0]:dm==='month'?(!!yr[D.year[i]-y0]&&!!mo[D.mon[i]]):(D.day[i]>=dA&&D.day[i]<=dZ);
     const o=F.outl,rec=[];let excl=0,exclP=0;
-    for(let i=0;i<D.n;i++){if(D.wt[i]!==D.iTreated||!pl[D.plant[i]]||!okDate(i)||!fr[D.freq[i]])continue;const f=D.flv[i];
+    for(let i=0;i<D.n;i++){if(D.wt[i]!==D.iTreated||!pl[D.plant[i]]||!okDate(i)||!fr[D.freq[i]]||!fgOk(i))continue;const f=D.flv[i];
       if(!(o==='incl'||(o==='excl1'&&f!==1)||(o==='excl2'&&f===0))){excl++;if(D.cp[i]===V.param)exclP++;continue;}rec.push(i);}
     const cp=V.param,pn=cp!=null?pName(cp):'–',pu=cp!=null?pUnitS(cp):'';
     const plSel=[...V.plants].sort((a,c)=>a-c),yrSel=[...V.years].sort();
@@ -1249,14 +1264,14 @@ card('ts-main','standards',TS_TITLE,'Compare selected Treated Water results with
 let CPV=null;
 const CP_PER=[['day','Daily'],['week','Weekly'],['month','Monthly'],['year','Yearly']];
 const CP_TITLE='Non-compliance details';
-function cpvState(){if(!CPV){const tp=tsTreatedParams();CPV={plants:new Set(D.plants.map((x,i)=>i)),freqs:new Set(D.freqs.map((x,i)=>i)),years:new Set(D.years),months:new Set([...Array(12).keys()]),wts:new Set(D.wts.map((x,i)=>i)),params:new Set(tp.std),stds:new Set(['cn','who']),d0:'',d1:'',per:'month',by:'month',grp:'pp',only:'all'};}return CPV;}
+function cpvState(){if(!CPV){const tp=tsTreatedParams();CPV={plants:new Set(D.plants.map((x,i)=>i)),freqs:new Set(D.freqs.map((x,i)=>i)),years:new Set(D.years),months:new Set([...Array(12).keys()]),wts:new Set(D.wts.map((x,i)=>i)),params:new Set(tp.std),stds:new Set(['cn','who']),d0:'',d1:'',per:'month',by:'month',grp:'pp',only:'all'};}return syncG(CPV,'cpv');}
 /* every test = one (record, standard) pair with an applicable limit (comp 0/1); records without a limit (comp -1) are never counted */
 function cpvTests(V){
   const y0=D.years[0],pl=look(V.plants,D.plants.length),yr=look(V.years,D.years[D.years.length-1]-y0+1,y0),fr=look(V.freqs,D.freqs.length),mo=look(V.months,12),wt=look(V.wts,D.wts.length);
   const o=F.outl,d0=V.d0?Date.parse(V.d0)/864e5:-1e9,d1=V.d1?Date.parse(V.d1)/864e5:1e9,stds=['cn','who'].filter(s=>V.stds.has(s));
   const T=[];let excl=0;
   for(let i=0;i<D.n;i++){
-    if(!wt[D.wt[i]]||!pl[D.plant[i]]||!yr[D.year[i]-y0]||!fr[D.freq[i]]||!mo[D.mon[i]]||!V.params.has(D.cp[i]))continue;
+    if(!wt[D.wt[i]]||!pl[D.plant[i]]||!yr[D.year[i]-y0]||!fr[D.freq[i]]||!mo[D.mon[i]]||!V.params.has(D.cp[i])||!fgOk(i))continue;
     const d=D.day[i];if(d<d0||d>d1)continue;
     let any=false;for(const s of stds)if(D.comp[s][i]>=0){any=true;break;}
     if(!any)continue;
@@ -1265,7 +1280,7 @@ function cpvTests(V){
   }
   return {T,excl,stds};
 }
-card('cpa-inv','cpa',CP_TITLE,'Every individual test that failed an applicable standard: plant, parameter, date, time, result, limit and standard. This card has its own filters. CPA = compliant ÷ applicable × 100 (unchanged).',function(b){
+card('cpa-inv','cpa',CP_TITLE,'Every individual test that failed an applicable standard: plant, parameter, date, time, result, limit and standard. The filters at the top apply. CPA = compliant ÷ applicable × 100 (unchanged).',function(b){
   const V=cpvState(),TP=tsTreatedParams();const wrap=el('div');b.append(wrap);
   const seg=(label,opts,key,onset)=>{const g=el('div',{class:'seg',role:'group','aria-label':label});const bs=opts.map(([k,l])=>{const bt=el('button',{type:'button','aria-pressed':V[key]===k,onclick:()=>{V[key]=k;bs.forEach(([kk,bb])=>bb.setAttribute('aria-pressed',V[key]===kk));(onset||update)();}},l);g.append(bt);return [k,bt];});return el('div',{style:'min-width:0'},el('div',{class:'flabel',style:'margin:2px 0 4px'},label),g);};
   const ctl=el('div',{class:'tctl'});
@@ -1328,7 +1343,7 @@ const MN_TITLE='Compliance summary and interpretation';
 function mnDefault(){ // latest complete month in the data
   const L=new Date(D.dmax*864e5),y=L.getUTCFullYear(),m=L.getUTCMonth();const last=new Date(Date.UTC(y,m+1,0)).getUTCDate();
   if(L.getUTCDate()===last)return {y,m};return m===0?{y:y-1,m:11}:{y,m:m-1};}
-function mnState(){if(!MNV){const tp=tsTreatedParams(),d=mnDefault();MNV={plants:new Set(D.plants.map((x,i)=>i)),freqs:new Set(D.freqs.map((x,i)=>i)),params:new Set(tp.std),wts:new Set([D.iTreated]),ys:new Set([d.y]),ms:new Set([d.m]),mode:'ym',day:dayStr(D.dmax),d0:dayStr(D.dmin),d1:dayStr(D.dmax),std:'both',grp:'pp'};}return MNV;}
+function mnState(){if(!MNV){const tp=tsTreatedParams(),d=mnDefault();MNV={plants:new Set(D.plants.map((x,i)=>i)),freqs:new Set(D.freqs.map((x,i)=>i)),params:new Set(tp.std),wts:new Set([D.iTreated]),ys:new Set([d.y]),ms:new Set([d.m]),mode:'ym',day:dayStr(D.dmax),d0:dayStr(D.dmin),d1:dayStr(D.dmax),std:'both',grp:'pp'};}return syncG(MNV,'mn');}
 const mnPct=v=>v==null?'–':v===0?'0%':v===100?'100%':(v<0.05||v>=99.95)?v.toFixed(2)+'%':v.toFixed(1)+'%';
 /* analysis period: a specific day, month, year or custom date range (actual source dates; Monthly records carry the 1st of their month) */
 function mnPeriod(V){
@@ -1447,7 +1462,7 @@ card('cpa-month','cpa',MN_TITLE,'Choose the source frequencies and a period: any
    ONE comparison chart (by plant, parameter, standard or frequency).
    The underlying CPA calculation (cpaCalc, comp arrays) and all data are untouched. ============ */
 let CMV=null;
-function cmState(){if(!CMV){const tp=tsTreatedParams();CMV={plants:new Set(D.plants.map((x,i)=>i)),years:new Set(D.years),months:new Set([...Array(12).keys()]),params:new Set(tp.std),fm:'dw',std:'cn',dim:'plant',show:'counts',view:'plants',per:'ym',d0:dayStr(D.dmin),d1:dayStr(D.dmax)};}return CMV;}
+function cmState(){if(!CMV){const tp=tsTreatedParams();CMV={plants:new Set(D.plants.map((x,i)=>i)),years:new Set(D.years),months:new Set([...Array(12).keys()]),params:new Set(tp.std),fm:'dw',std:'cn',dim:'plant',show:'counts',view:'plants',per:'ym',d0:dayStr(D.dmin),d1:dayStr(D.dmax)};}return syncG(CMV,'cm');}
 const ctMk=()=>({n:0,k:0,par:new Set(),pl:new Set()});
 const ctAdd=(q,i,v)=>{q.n++;q.k+=v;q.par.add(D.cp[i]);q.pl.add(D.plant[i]);};
 const ctMerge=(a,q)=>{a.n+=q.n;a.k+=q.k;q.par.forEach(x=>a.par.add(x));q.pl.forEach(x=>a.pl.add(x));};
@@ -1534,7 +1549,7 @@ const RC_PAGE=2;
 let RCP=null,RC1=null,RC2=null;
 function rcParams(){if(RCP&&RCP.n===D.n)return RCP.l;const r=new Uint8Array(D.cparams.length);for(let i=0;i<D.n;i++){if(D.wt[i]===D.iRaw)r[D.cp[i]]|=1;else if(D.wt[i]===D.iTreated)r[D.cp[i]]|=2;}const l=[];r.forEach((v,c)=>{if(v===3)l.push(c);});RCP={n:D.n,l};return l;}
 const rcParamsAny=()=>{const u=new Uint8Array(D.cparams.length);for(let i=0;i<D.n;i++)u[D.cp[i]]=1;return [...u.keys()].filter(c=>u[c]);};
-function rcNew(kind){const l=rcParams(),ph=D.cparams.indexOf('pH');return {plants:new Set(D.plants.map((x,i)=>i)),params:new Set([l.includes(ph)?ph:l[0]]),freq:'both',dm:'all',years:new Set(D.years),months:new Set([...Array(12).keys()]),day:dayStr(D.dmax),d0:dayStr(D.dmin),d1:dayStr(D.dmax),res:'month',view:'comb',stat:'mean',wt:'both',ctype:kind==='plants'?'col':'line',pg:0,multi:kind==='multi'};}
+function rcNew(kind){const l=rcParams(),ph=D.cparams.indexOf('pH');return syncG({plants:new Set(D.plants.map((x,i)=>i)),params:new Set([l.includes(ph)?ph:l[0]]),freq:'both',dm:'all',years:new Set(D.years),months:new Set([...Array(12).keys()]),day:dayStr(D.dmax),d0:dayStr(D.dmin),d1:dayStr(D.dmax),res:'month',view:'comb',stat:'mean',wt:'both',ctype:kind==='plants'?'col':'line',pg:0,multi:kind==='multi'},'rc');}
 function rcWts(S){return S.wt==='raw'?[D.iRaw]:S.wt==='tr'?[D.iTreated]:[D.iRaw,D.iTreated];}
 const rcWtTitle=S=>S.wt==='raw'?'Raw Water':S.wt==='tr'?'Treated Water':'Raw vs Treated';
 function rcFl(S){return S.freq==='dw'?[D.iDaily]:S.freq==='mo'?[D.iMonthly]:[D.iDaily,D.iMonthly];}
@@ -1542,14 +1557,14 @@ function rcRows(S){ // Raw + Treated rows for this chart's own filters (same out
   const y0=D.years[0],pl=look(S.plants,D.plants.length),pa=look(S.params,D.cparams.length),yr=look(S.years,D.years[D.years.length-1]-y0+1,y0),mo=look(S.months,12),fl=rcFl(S),fr=look(new Set(fl),D.freqs.length);
   const dm=S.dm,dA=dm==='day'?Date.parse(S.day)/864e5:dm==='range'?Date.parse(S.d0)/864e5:-1e9,dZ=dm==='day'?dA:dm==='range'?Date.parse(S.d1)/864e5:1e9;
   const rows=[],o=F.outl,wok=rcWts(S);let excl=0;
-  for(let i=0;i<D.n;i++){if(!wok.includes(D.wt[i])||!pl[D.plant[i]]||!pa[D.cp[i]]||!fr[D.freq[i]])continue;
+  for(let i=0;i<D.n;i++){if(!wok.includes(D.wt[i])||!pl[D.plant[i]]||!pa[D.cp[i]]||!fr[D.freq[i]]||!fgOk(i))continue;
     if(dm==='year'){if(!yr[D.year[i]-y0])continue;}else if(dm==='month'){if(!yr[D.year[i]-y0]||!mo[D.mon[i]])continue;}else if(dm!=='all'){if(D.day[i]<dA||D.day[i]>dZ)continue;}
     const f=D.flv[i];if(!(o==='incl'||(o==='excl1'&&f!==1)||(o==='excl2'&&f===0))){excl++;continue;}rows.push(i);}
   return {rows,excl,fl};
 }
 function rcAvail(S){ // what data exist for this chart's Plant / Parameter / Frequency selection (dates not applied)
   const pl=look(S.plants,D.plants.length),pa=look(S.params,D.cparams.length),fr=look(new Set(rcFl(S)),D.freqs.length),o=F.outl,ym=new Set(),wok=rcWts(S);let d0=1e9,d1=-1e9;
-  for(let i=0;i<D.n;i++){if(!wok.includes(D.wt[i])||!pl[D.plant[i]]||!pa[D.cp[i]]||!fr[D.freq[i]])continue;const f=D.flv[i];if(!(o==='incl'||(o==='excl1'&&f!==1)||(o==='excl2'&&f===0)))continue;ym.add(D.year[i]*12+D.mon[i]);if(D.day[i]<d0)d0=D.day[i];if(D.day[i]>d1)d1=D.day[i];}
+  for(let i=0;i<D.n;i++){if(!wok.includes(D.wt[i])||!pl[D.plant[i]]||!pa[D.cp[i]]||!fr[D.freq[i]]||!fgOk(i))continue;const f=D.flv[i];if(!(o==='incl'||(o==='excl1'&&f!==1)||(o==='excl2'&&f===0)))continue;ym.add(D.year[i]*12+D.mon[i]);if(D.day[i]<d0)d0=D.day[i];if(D.day[i]>d1)d1=D.day[i];}
   return {ym,d0,d1};}
 const rcDmy=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'–';
 function rcMonRuns(ms){const a=[...ms].sort((x,y)=>x-y),r=[];for(let i=0;i<a.length;){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;r.push(j>i?MON[a[i]]+'–'+MON[a[j]]:MON[a[i]]);i=j+1;}return r.join(', ');}
@@ -1738,8 +1753,8 @@ function rcCard(getS,setS,kind,b){
     update();}
   build();
 }
-card('rc-trend','rtc','Raw vs Treated Water Trend','Raw Water and Treated Water over time for the selected plants, parameter and period, with Min, Mean and Max options. This chart has its own filters; the global filters do not apply.',b=>{if(!RC1)RC1=rcNew('trend');rcCard(()=>RC1,s=>{RC1=s;},'trend',b);});
-card('rc-plant','rtc','Raw vs Treated Water by Plant','Raw and Treated Water compared across plants with Min, Mean and Max options. This chart has its own filters; the global filters do not apply.',b=>{if(!RC2)RC2=rcNew('plants');rcCard(()=>RC2,s=>{RC2=s;},'plants',b);});
+card('rc-trend','rtc','Raw vs Treated Water Trend','Raw Water and Treated Water over time for the selected plants, parameter and period, with Min, Mean and Max options. The filters at the top apply; the controls below refine this chart.',b=>{if(!RC1)RC1=rcNew('trend');syncG(RC1,'rc');rcCard(()=>RC1,s=>{RC1=s;},'trend',b);});
+card('rc-plant','rtc','Raw vs Treated Water by Plant','Raw and Treated Water compared across plants with Min, Mean and Max options. The filters at the top apply; the controls below refine this chart.',b=>{if(!RC2)RC2=rcNew('plants');syncG(RC2,'rc');rcCard(()=>RC2,s=>{RC2=s;},'plants',b);});
 
 /* ============ filters UI ============ */
 let OPEN=null;
@@ -1770,6 +1785,9 @@ function buildFilters(){
   const o=el('select',{class:'sel',id:'outl','aria-label':'Outlier handling',onchange:()=>{F.outl=o.value;later();}},
     el('option',{value:'excl1'},'Exclude suspect values (default)'),el('option',{value:'excl2'},'Exclude suspect + extreme values'),el('option',{value:'incl'},'Include all flagged values'));o.value=F.outl;
   f.append(el('div',{class:'fgroup'},el('span',{class:'flabel'},'Flagged outliers'),o));
+  const dd=el('input',{type:'date',min:dayStr(D.dmin),max:dayStr(D.dmax),'aria-label':'Day',style:'width:100%;min-height:34px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)'});
+  dd.value=F.day;dd.onchange=()=>{F.day=dd.value;later();};
+  f.append(el('div',{class:'fgroup'},el('span',{class:'flabel'},'Day (specific date)'),dd));
   const tg=(id,txt,key)=>{const c=el('input',{type:'checkbox',id});c.checked=F[key];c.onchange=()=>{F[key]=c.checked;later();};return el('label',{class:'toggle',for:id},c,txt);};
   f.append(el('div',{class:'fgroup'},el('span',{class:'flabel'},'Standard reference lines'),tg('t-ref','Show reference lines','ref'),tg('t-min','Minimum limits','refMin'),tg('t-max','Maximum limits / guideline values','refMax'),el('p',{class:'note'},'Each line can also be hidden by clicking its legend entry.')));
 }
@@ -1934,7 +1952,7 @@ function fsubOf(d){const n=d.n,fs=new Uint8Array(n),dw=d.freqs.indexOf("Daily/We
  for(let i=0;i<n;i++)fs[i]=d.freq[i]!==dw?2:(ct[d.po[i]]&&sm[d.po[i]]/ct[d.po[i]]<3?1:0);return fs}
 function load(R){const r=_ing(R);D.fsub=fsubOf(D);return r}
 window.__syncFg=()=>{F.freqs.clear();const a=D.freqs.indexOf("Daily/Weekly"),mo=D.freqs.indexOf("Monthly");if(F.fg.has(0)||F.fg.has(1))F.freqs.add(a);if(F.fg.has(2))F.freqs.add(mo)};
-const _rf=resetFilters;resetFilters=function(){_rf();F.fg=new Set([0,1,2])};
+const _rf=resetFilters;resetFilters=function(){_rf();F.fg=new Set([0,1,2]);F.day=''};
 const _ing=ingest;ingest=function(R){if(!R.__live){BASE=R;R=merge(R)}return load(R)};
 if(typeof D!=="undefined"&&D){D.fsub=fsubOf(D);afterLoad()}
 function refreshDash(){if(typeof D==="undefined"||!D)return;if(!BASE)BASE=D.R;dirty=false;load(merge(BASE));afterLoad()}
@@ -2014,4 +2032,69 @@ boot();
 </body>
 </html>
 
+<style>
+/* PSMD: ប្លង់ស្អាត គ្មាន scroll ផ្ដេក សមនឹងទូរស័ព្ទ */
+#app{grid-template-columns:260px minmax(0,1fr)}
+#rail{overflow-x:hidden;padding:12px;scrollbar-width:thin}
+.note,.brand h1{overflow-wrap:anywhere}
+.fgroup{margin-bottom:8px}
+#labroot,#main{min-width:0}
+@media (max-width:900px){
+  #app{display:block}
+  #rail{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+  #main{padding:10px 10px 32px}
+  #topbar{gap:8px}#topbar>div{width:100%}#topbar h2{font-size:18px}
+  #openRail,#labBtn{flex:1 1 0;justify-content:center;white-space:normal}
+  #chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chip{white-space:nowrap}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:8px 9px}.kpi b{font-size:19px}
+  .card>header{padding:10px 10px 0}.card .body{padding:8px 10px 10px}
+}
+</style>
+<style>
+/* PSMD: filter ទាំងអស់នៅផ្នែកខាងលើ (គ្មានផ្ទាំងខាងឆ្វេង) */
+#app{display:block}
+#app #rail{position:static;transform:none;width:auto;height:auto;overflow:visible;border:1px solid var(--line);border-radius:10px;box-shadow:none;margin-bottom:12px;padding:12px}
+#rail .brand,#closeRail,#chips,#rail .note:not(#srcNote){display:none!important}
+#filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 12px;align-items:start}
+#filters .fgroup{margin:0}
+#filters>.fgroup:last-child{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
+#filters>.fgroup:last-child .flabel,#filters>.fgroup:last-child .toggle{margin:0}
+#rail .rail-actions{margin:10px 0 0}
+#rail>.fgroup{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:8px 0 0}
+#rail>.fgroup .flabel,#rail>.fgroup .note{margin:0}
+#rail #uplBtn{width:auto!important}
+@media (max-width:900px){
+  #app #rail{display:none;padding:10px}
+  body.open #app #rail{display:block}
+  #filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+<script>
+(function(){
+  const main=document.getElementById('main'),rail=document.getElementById('rail');
+  main.insertBefore(rail,document.getElementById('tabs'));
+  document.getElementById('openRail').onclick=()=>document.body.classList.toggle('open');
+})();
+</script>
+<style>
+#volCtl{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+#volCtl>div:last-child{margin:0!important}
+#volCtl .flabel{margin:0 0 4px!important}
+#main:not(:has(#tabs button:first-of-type[aria-selected])) #volCtl{display:none}
+</style>
+<script>
+/* ប្តូរ tab តាមម៉ឺនុយ Side bar របស់ PSMD-Digital */
+(function(){
+  if(window.parent===window)return;
+  const st=document.createElement('style');st.textContent='#tabs{display:none!important}';document.head.appendChild(st);
+  const IDS=['overview','rtc','standards','cpa','export'];let timer=0;
+  window.addEventListener('message',e=>{
+    if(e.source!==window.parent||!e.data||e.data.type!=='wq-tab')return;
+    const n=IDS.indexOf(e.data.tab);if(n<0)return;
+    clearInterval(timer);
+    const go=()=>{const b=document.querySelectorAll('#tabs button')[n];if(!b)return false;if(!b.hasAttribute('aria-selected'))b.click();window.scrollTo(0,0);return true;};
+    if(!go())timer=setInterval(()=>{if(go())clearInterval(timer)},200);
+  });
+})();
+</script>
 </body></html>
