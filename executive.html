@@ -80,6 +80,7 @@
 #soView th:first-child,#soView td:first-child{text-align:left;width:40%}
 .so-bar{height:5px;border-radius:3px;background:#2563eb;margin-top:4px}.so-over{background:#dc2626}.so-ok{color:#059669}.so-no{color:#dc2626;font-weight:700}
 </style>
+<style>@media (min-width:640px){.kpi-wide{grid-column:span 2/span 2}}</style>
 </head>
 <body class="min-h-[100dvh] lg:h-[100dvh] glass-shell text-slate-900 dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white lg:p-3 overflow-x-hidden">
   <div class="flex min-h-[100dvh] lg:h-full overflow-hidden lg:rounded-3xl lg:border lg:border-white/15 lg:shadow-2xl">
@@ -227,26 +228,16 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between kpi-wide">
               <div class="flex items-center justify-between gap-2 mb-2">
                 <span class="text-xs font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                   <i data-lucide="droplet" class="h-3.5 w-3.5 text-blue-600 shrink-0"></i>
                   <span data-i18n="kpiCleanTitle">ផលិតកម្មទឹកស្អាត</span>
                 </span>
+                <span id="kpiPlanVal" title="អត្រាទឹកផលិតជាក់ស្តែងធៀបផែនការ" class="text-base sm:text-lg font-bold tabular-nums text-emerald-600 dark:text-emerald-400">-</span>
               </div>
               <div id="kpiCleanMain" class="space-y-2 text-sm sm:text-[15px]"></div>
-              <div id="kpiCleanSub" class="mt-2.5 space-y-1 text-[11px] text-slate-600 dark:text-slate-300 border-t border-slate-200/70 dark:border-white/10 pt-2"></div>
-            </div>
-
-            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="text-xs font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-                  <i data-lucide="target" class="h-3.5 w-3.5 text-emerald-600 shrink-0"></i>
-                  <span data-i18n="kpiPlan">អត្រាទឹកផលិតជាក់ស្តែងធៀបផែនការ</span>
-                </span>
-              </div>
-              <div id="kpiPlanVal" class="text-xl sm:text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">-</div>
-              <div id="kpiPlanSub" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">-</div>
+              <div id="kpiCleanSub" class="mt-2.5 space-y-1 text-xs text-slate-600 dark:text-slate-300 border-t border-slate-200/70 dark:border-white/10 pt-2"></div>
             </div>
 
             <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
@@ -1338,34 +1329,17 @@
       const dailyPlanAvg = planVal > 0 ? Math.round(planVal / Math.max(1, daysEst)) : 0;
 
       // Card 1: Enlarged & equal font-size for Actual Total & Total Clean Water Plan (no badge), then Daily Avgs
-      document.getElementById('kpiCleanMain').innerHTML = `
-        <div class="flex flex-col gap-0.5 text-sm sm:text-[15px] leading-snug">
-          <span class="font-medium text-slate-700 dark:text-slate-200">${state.lang === 'km' ? 'បរិមាណទឹកស្អាតផលិតជាក់ស្តែងសរុប' : 'Total Actual Clean Water'}</span>
-          <span class="font-bold tabular-nums text-blue-600 dark:text-blue-400">${fmt(cleanVal)} m³</span>
-        </div>
-        <div class="flex flex-col gap-0.5 text-sm sm:text-[15px] leading-snug">
-          <span class="font-medium text-slate-700 dark:text-slate-200">${state.lang === 'km' ? 'ផែនការសរុបទឹកស្អាត' : 'Total Clean Water Plan'}</span>
-          <span class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">${planVal > 0 ? fmt(planVal) + ' m³' : 'N/A'}</span>
-        </div>
-      `;
+      const row = (label, value, color) => `<div class="flex items-center justify-between gap-3"><span class="text-slate-700 dark:text-slate-200">${label}</span><span class="font-bold tabular-nums text-right whitespace-nowrap ${color}">${value}</span></div>`;
+      document.getElementById('kpiCleanMain').innerHTML =
+        row(state.lang === 'km' ? 'បរិមាណទឹកស្អាតផលិតជាក់ស្តែងសរុប' : 'Total Actual Clean Water', `${fmt(cleanVal)} m³`, 'text-slate-900 dark:text-white') +
+        row(state.lang === 'km' ? 'ផែនការសរុបទឹកស្អាត' : 'Total Clean Water Plan', planVal > 0 ? `${fmt(planVal)} m³` : 'N/A', 'text-blue-700 dark:text-blue-400');
       document.getElementById('kpiCleanSub').innerHTML = `
         <div class="flex items-center justify-between gap-2"><span>${state.lang === 'km' ? 'មធ្យមជាក់ស្តែង/ថ្ងៃ' : 'Actual Avg/day'}</span><span class="font-bold tabular-nums text-sky-600 dark:text-sky-400">${fmt(dailyCleanAvg)} m³/d</span></div>
         <div class="flex items-center justify-between gap-2"><span>${state.lang === 'km' ? 'ផែនការមធ្យម/ថ្ងៃ' : 'Plan Avg/day'}</span><span class="font-bold tabular-nums text-indigo-600 dark:text-indigo-400">${dailyPlanAvg > 0 ? fmt(dailyPlanAvg) + ' m³/d' : 'N/A'}</span></div>
       `;
 
-      // Card 2: Actual vs Plan Rate (%) without variance badge
-      if (planVal > 0) {
-        const pct = ((cleanVal / planVal) * 100).toFixed(2);
-        document.getElementById('kpiPlanVal').textContent = pct + '%';
-        const diffPlan = cleanVal - planVal;
-        const sign = diffPlan > 0 ? '+' : '';
-        const arrow = diffPlan > 0 ? '▲' : (diffPlan < 0 ? '▼' : '=');
-        const unitLabel = (Math.abs(cleanVal) < 1e6 && Math.abs(planVal) < 1e6) ? '' : ' m³';
-        document.getElementById('kpiPlanSub').textContent = `${fmtAuto(cleanVal)} / ${fmtAuto(planVal)} ${arrow} (${sign}${fmtAuto(diffPlan)}${unitLabel})`;
-      } else {
-        document.getElementById('kpiPlanVal').textContent = fmt(qSum.raw) + ' m³';
-        document.getElementById('kpiPlanSub').textContent = state.lang === 'km' ? 'បរិមាណទឹកឆៅ (គ្មានទិន្នន័យផែនការ)' : 'Raw water (No plan data)';
-      }
+      // អត្រាធៀបផែនការ (ខាងស្តាំលើនៃ Card ទី១)
+      document.getElementById('kpiPlanVal').textContent = planVal > 0 ? ((cleanVal / planVal) * 100).toFixed(2) + '%' : 'N/A';
 
       // Card 3: Water Loss Rate in Process (%)
       const lossVal = (!hasRange && state.quarter === 'ALL' && state.month === 'ALL' && !state.day && p.loss !== undefined) ? p.loss : (qSum.raw > 0 ? (((qSum.raw - cleanVal) / qSum.raw) * 100).toFixed(2) : null);
