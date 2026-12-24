@@ -678,9 +678,21 @@ card('ov-kpi','overview','Overall water-quality overview','Key indicators for th
     k('Raw Water',fmtInt(wtc[D.iRaw]),`${S.rows.length?(wtc[D.iRaw]/S.rows.length*100).toFixed(1):0}% of records`),
     k('Treated Water',fmtInt(wtc[D.iTreated]),`${S.rows.length?(wtc[D.iTreated]/S.rows.length*100).toFixed(1):0}% of records`),
     k('Flagged values excluded',fmtInt(S.base.length-S.rows.length),F.outl==='incl'?'outlier exclusion is OFF':'original values are never altered'));
-  b.append(g);
-  const cb=combos();if(cb.length){b.append(el('h3',{style:'margin:14px 0 6px;font-size:14px'},'Compliance (CPA) of applicable Treated Water tests'));const g2=el('div',{class:'kpis'});
-    for(const c of cb){const m=cpaCalc(S.rows,c.std,c.f).get('all');g2.append(k(c.name,m?fmtPct(cpaPct(m)):'n/a',m?`${fmtInt(m.c)} compliant of ${fmtInt(m.n)} tests`:'no applicable tests'));}b.append(g2);}
+  // KPI សំខាន់ ៤ ខាងលើ; សូចនាករលម្អិតលាក់ក្នុង "Show all indicators"
+  const std=F.stds.has('cn')?'cn':F.stds.has('who')?'who':null;let n=0,bad=0,last=0;const fp=new Map();
+  for(const i of S.rows){if(D.day[i]>last)last=D.day[i];const v=std?D.comp[std][i]:-1;if(v<0)continue;n++;if(v===0){bad++;fp.set(D.cp[i],(fp.get(D.cp[i])||0)+1);}}
+  const top=[...fp.entries()].sort((a,c)=>c[1]-a[1])[0];let topTxt='–',topSub='no non-compliant tests';
+  if(top){const lim=D.STD.get(top[0])[std];let hi=0,lo=0;for(const i of S.rows){if(D.cp[i]!==top[0]||D.comp[std][i]!==0)continue;if(lim.max!=null&&+D.res[i]>lim.max)hi++;else lo++;}
+    topTxt=pName(top[0]);topSub=`${fmtInt(top[1])} non-compliant · ${fmtInt(hi)} above max · ${fmtInt(lo)} below min`;}
+  const head=el('div',{class:'kpis head'});
+  head.append(k('Overall CPA',n?fmtPct(cpaPct({c:n-bad,n})):'n/a',std?`${STDL[std]} · ${fmtInt(n-bad)} of ${fmtInt(n)} tests comply`:'no standard selected'),
+    k('Non-compliant tests',fmtInt(bad),std?STDL[std]:''),
+    k('Main problem parameter',topTxt,topSub),
+    k('Latest data',last?dayStr(last):'–','in the current selection'));
+  b.append(head);
+  const more=el('div',{class:'collapsible'});b.append(more);more.append(g);
+  const cb=combos();if(cb.length){more.append(el('h3',{style:'margin:14px 0 6px;font-size:14px'},'Compliance (CPA) of applicable Treated Water tests'));const g2=el('div',{class:'kpis'});
+    for(const c of cb){const m=cpaCalc(S.rows,c.std,c.f).get('all');g2.append(k(c.name,m?fmtPct(cpaPct(m)):'n/a',m?`${fmtInt(m.c)} compliant of ${fmtInt(m.n)} tests`:'no applicable tests'));}more.append(g2);}
 });
 card('ov-note','overview','About this dashboard: data coverage, rules and limitations','What the loaded workbook contains, the rules applied and what to keep in mind when reading the charts.',b=>{b.append(aboutBlock(true));});
 
@@ -1676,7 +1688,7 @@ function rcLevels(rows,w,f){const r=rows.filter(i=>D.wt[i]===w&&D.freq[i]===f);i
   let mn=r[0],mx=r[0];for(const i of r){if(D.res[i]<D.res[mn])mn=i;if(D.res[i]>D.res[mx])mx=i;}
   return {mean:rcMean(pl.map(x=>x.mean)),min:D.res[mn],max:D.res[mx],minRow:mn,maxRow:mx,pl,n:r.length};}
 const rcCmp=(raw,tr,U)=>{if(raw==null||tr==null)return '';const d=tr-raw,p=raw!==0?` (${fmtNum(Math.abs(d/raw*100))}%)`:'';return d===0?'no difference':`Treated is ${fmtNum(Math.abs(d))}${U} ${d<0?'lower':'higher'} than Raw${p}`;};
-function rcBox(title,note){const b=el('div',{style:'border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--surface)'});b.append(el('h4',{style:'margin:0 0 6px'},title),el('p',{class:'note',style:'margin:0 0 8px'},note));return b;}
+function rcBox(title,note){const b=el('div',{class:'collapsible',style:'border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--surface)'});b.append(el('h4',{style:'margin:0 0 6px'},title),el('p',{class:'note',style:'margin:0 0 8px'},note));return b;}
 function rcLines(box,head,lines){box.append(el('div',{style:'margin:8px 0 2px;font-weight:600'},head));const ul=el('ul',{style:'margin:2px 0 0;padding-left:18px'});for(const x of lines)ul.append(el('li',{style:'margin:2px 0'},x));box.append(ul);}
 const rcWhere=i=>`${D.plants[D.plant[i]]}, ${dayStr(D.day[i])}${D.times[D.time[i]]?' '+D.times[D.time[i]]:''}`;
 function rcInterp(kind,cp,panels,S){ // panels: [{f,rows,td}]
@@ -2086,12 +2098,15 @@ boot();
 /* ប្តូរ tab តាមម៉ឺនុយ Side bar របស់ PSMD-Digital */
 (function(){
   if(window.parent===window)return;
-  const st=document.createElement('style');st.textContent='#tabs{display:none!important}';document.head.appendChild(st);
-  const IDS=['overview','rtc','standards','cpa','export'];let timer=0;
+  const st=document.createElement('style');st.textContent='#tabs,#labBtn,#labBack{display:none!important}';document.head.appendChild(st);
+  const IDS=['overview','rtc','standards','cpa','export','lab'];let timer=0;
   window.addEventListener('message',e=>{
     if(e.source!==window.parent||!e.data||e.data.type!=='wq-tab')return;
     const n=IDS.indexOf(e.data.tab);if(n<0)return;
     clearInterval(timer);
+    /* Lab Team ជាផ្ទាំងតូចក្នុង Side bar */
+    if(IDS[n]==='lab'){const open=()=>{const b=document.getElementById('labBtn');if(!b||!b.onclick)return false;if(!document.body.classList.contains('lab'))b.click();return true;};if(!open())timer=setInterval(()=>{if(open())clearInterval(timer)},200);return;}
+    if(document.body.classList.contains('lab'))document.getElementById('labBack').click();
     const go=()=>{const b=document.querySelectorAll('#tabs button')[n];if(!b)return false;if(!b.hasAttribute('aria-selected'))b.click();window.scrollTo(0,0);return true;};
     if(!go())timer=setInterval(()=>{if(go())clearInterval(timer)},200);
   });
@@ -2109,11 +2124,14 @@ boot();
 'Parameter (one at a time)':'ប៉ារ៉ាម៉ែត្រ (ម្តងមួយ)','Parameter (chart)':'ប៉ារ៉ាម៉ែត្រ (ក្រាហ្វ)','Parameter (applicable only)':'ប៉ារ៉ាម៉ែត្រ (ដែលមានស្តង់ដារ)','Parameter (all parameters in the data; select all or specific ones)':'ប៉ារ៉ាម៉ែត្រ','Date selection':'ការជ្រើសកាលបរិច្ឆេទ','All dates':'គ្រប់កាលបរិច្ឆេទ','Date range':'ចន្លោះកាលបរិច្ឆេទ','Specific date':'ថ្ងៃជាក់លាក់','Specific day':'ថ្ងៃជាក់លាក់','Custom date range':'ចន្លោះកាលបរិច្ឆេទ','Years and months':'ឆ្នាំ និងខែ','Date (one testing date)':'ថ្ងៃយកសំណាក','Start date':'ថ្ងៃចាប់ផ្តើម','End date':'ថ្ងៃបញ្ចប់','Date':'កាលបរិច្ឆេទ','Source frequency (as recorded in the workbook)':'ប្រេកង់ទិន្នន័យ','Source frequency':'ប្រេកង់ទិន្នន័យ','Frequency (source records)':'ប្រេកង់ទិន្នន័យ','Frequency basis':'មូលដ្ឋានប្រេកង់','Frequency':'ប្រេកង់','Both (shown separately)':'ទាំងពីរ (ដាច់ពីគ្នា)','Both (separate)':'ទាំងពីរ (ដាច់ពីគ្នា)','Both (Raw + Treated)':'ទាំងពីរ','Both':'ទាំងពីរ','Both (All records)':'ទាំងពីរ','Raw Water only':'ទឹកឆៅ','Treated Water only':'ទឹកស្អាត','Daily/Weekly only':'ថ្ងៃ/សប្តាហ៍','Monthly only':'ប្រចាំខែ','Daily/Weekly and Monthly, shown separately':'ថ្ងៃ/សប្តាហ៍ និងខែ (ដាច់ពីគ្នា)',
 'Chart type':'ប្រភេទក្រាហ្វ','Line chart':'ខ្សែ','Column chart':'ជួរឈរ','Area chart':'ផ្ទៃ','Scatter plot':'ចំណុច','Grouped column chart':'ជួរឈរជាក្រុម','Grouped horizontal bar chart':'ជួរដេកជាក្រុម','Dot plot':'ចំណុច','Statistic to display':'តម្លៃស្ថិតិ','Mean':'មធ្យម','Minimum':'អប្បបរមា','Maximum':'អតិបរមា','All (Min + Mean + Max)':'ទាំងអស់','Time resolution (Daily/Weekly data)':'កម្រិតពេលវេលា','Selected plants combined':'បូករួមរោងចក្រ','Each plant separately':'រោងចក្រនីមួយៗ','Analysis view':'ទម្រង់វិភាគ','All plants combined':'រោងចក្រទាំងអស់រួមគ្នា','By plant':'តាមរោងចក្រ','Period':'រយៈពេល','Compare by':'ប្រៀបធៀបតាម','Show':'បង្ហាញ','Number of tests':'ចំនួនការវិភាគ','Share of tests (%)':'ភាគរយ (%)','All (Combined)':'ទាំងអស់រួម','Compare separately':'ប្រៀបធៀបដាច់ពីគ្នា','Standard':'ស្តង់ដារ','Applicable standard':'ស្តង់ដារ',
 'Treated Water results in chart':'លទ្ធផលទឹកស្អាតក្នុងក្រាហ្វ','Chart parameter':'ប៉ារ៉ាម៉ែត្រក្នុងក្រាហ្វ','Results interpretation':'ការបកស្រាយលទ្ធផល','Open CPA & compliance →':'បើកផ្ទាំងអត្រាអនុលោម →','‹ Prev':'‹ មុន','Next ›':'បន្ទាប់ ›',
-'Unit':'ឯកតា','Time':'ម៉ោង','Test date':'ថ្ងៃវិភាគ','Sampling time':'ម៉ោងយកសំណាក','Test result':'លទ្ធផល','Result':'លទ្ធផល','Standard limit':'កម្រិតស្តង់ដារ','Compliance status':'ស្ថានភាពអនុលោម','Status':'ស្ថានភាព','Limit':'កម្រិត','Months':'ចំនួនខែ','Min':'អប្បបរមា','Max':'អតិបរមា','Compliant tests':'អនុលោម','Non-compliant tests':'មិនអនុលោម','Applicable tests':'ការវិភាគអនុវត្តបាន'
+'Unit':'ឯកតា','Time':'ម៉ោង','Test date':'ថ្ងៃវិភាគ','Sampling time':'ម៉ោងយកសំណាក','Test result':'លទ្ធផល','Result':'លទ្ធផល','Standard limit':'កម្រិតស្តង់ដារ','Compliance status':'ស្ថានភាពអនុលោម','Status':'ស្ថានភាព','Limit':'កម្រិត','Months':'ចំនួនខែ','Min':'អប្បបរមា','Max':'អតិបរមា','Compliant tests':'អនុលោម','Show details ▾':'មើលលម្អិត ▾','Hide details ▴':'លាក់ព័ត៌មានលម្អិត ▴','More filters ▾':'តម្រងបន្ថែម ▾','Fewer filters ▴':'បង្រួមតម្រង ▴','Overall CPA':'អត្រាអនុលោមរួម (CPA)','Non-compliant tests':'ការវិភាគមិនអនុលោម','Main problem parameter':'ប៉ារ៉ាម៉ែត្រមានបញ្ហាជាងគេ','Latest data':'ទិន្នន័យចុងក្រោយ','in the current selection':'តាមតម្រងបច្ចុប្បន្ន','no non-compliant tests':'គ្មានការវិភាគមិនអនុលោម','no standard selected':'មិនបានជ្រើសស្តង់ដារ','Non-compliant tests':'មិនអនុលោម','Applicable tests':'ការវិភាគអនុវត្តបាន'
   };
   const MON={Jan:'មករា',Feb:'កុម្ភៈ',Mar:'មីនា',Apr:'មេសា',May:'ឧសភា',Jun:'មិថុនា',Jul:'កក្កដា',Aug:'សីហា',Sep:'កញ្ញា',Oct:'តុលា',Nov:'វិច្ឆិកា',Dec:'ធ្នូ'};
   const ST={Mean:'មធ្យម',Minimum:'អប្បបរមា',Maximum:'អតិបរមា'};
   const RX=[
+    [/^(More filters ▾|Fewer filters ▴) \((\d+)\)$/,(m,a,n)=>(a[0]==='M'?'តម្រងបន្ថែម ▾':'បង្រួមតម្រង ▴')+' ('+n+')'],
+    [/^(.+) · ([\d,]+) of ([\d,]+) tests comply$/,'$1 · អនុលោម $2 នៃ $3'],
+    [/^([\d,]+) non-compliant · ([\d,]+) above max · ([\d,]+) below min$/,'មិនអនុលោម $1 · លើសកម្រិត $2 · ក្រោមកម្រិត $3'],
     [/^All \((\d+)\)$/,'ទាំងអស់ ($1)'],[/^Charts \((.+)\) ▾$/,'ក្រាហ្វ ($1) ▾'],[/^([\d–]+) of (\d+) parameters$/,'$1 នៃ $2 ប៉ារ៉ាម៉ែត្រ'],
     [/^(\d+) of (\d+)$/,'$1 នៃ $2'],[/^(\d+) months$/,'$1 ខែ'],[/^([\d,]+) rows$/,'$1 ជួរ'],[/^Page (\d+) \/ (\d+)$/,'ទំព័រ $1 / $2'],
     [/^Daily\/Weekly ([\d,]+) · Monthly ([\d,]+)$/,'ថ្ងៃ/សប្តាហ៍ $1 · ខែ $2'],[/^([\d.]+)% of records$/,'$1% នៃលទ្ធផល'],
@@ -2147,4 +2165,45 @@ boot();
 </script>
 <style>:root{--font:'Inter','Noto Sans Khmer',system-ui,sans-serif;--font-h:'Space Grotesk','Inter','Noto Sans Khmer',sans-serif}
 .flabel,.kpi span,.interp h4{letter-spacing:0}</style>
+<style>
+/* ស្អាត៖ លាក់ព័ត៌មានលម្អិត និងតម្រងបន្ថែម */
+.interp:not(.open),.about:not(.open),.collapsible:not(.open){display:none!important}
+.more-btn{display:inline-block;margin:10px 0 2px}
+.kpis.head{grid-template-columns:repeat(4,minmax(0,1fr))}.kpis.head .kpi b{font-size:28px;overflow-wrap:anywhere}
+#rail:not(.more) #filters>.fgroup:nth-child(n+5),#rail:not(.more) #volCtl,#rail:not(.more)>.fgroup{display:none!important}
+body:not(.can-upload) #rail>.fgroup{display:none!important}
+@media (max-width:900px){.kpis.head{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis.head .kpi b{font-size:20px}}
+</style>
+<script>
+(function(){
+  /* 5) អត្ថបទវែង៖ ចុចដើម្បីមើល */
+  function fold(x){
+    if(x.nodeType!==1)return;
+    const list=[...x.querySelectorAll('.interp,.about,.collapsible')];if(x.matches('.interp,.about,.collapsible'))list.push(x);
+    for(const d of list){
+      if(d.dataset.fold||!d.parentNode||d.parentElement.closest('.interp,.about,.collapsible'))continue;d.dataset.fold='1';
+      const b=document.createElement('button');b.type='button';b.className='btn sm more-btn';b.textContent='Show details ▾';b.setAttribute('aria-expanded','false');
+      b.onclick=()=>{const on=d.classList.toggle('open');b.textContent=on?'Hide details ▴':'Show details ▾';b.setAttribute('aria-expanded',on);};
+      d.before(b);
+    }
+  }
+  const panes=document.getElementById('panes');
+  new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(fold))).observe(panes,{childList:true,subtree:true});
+  fold(panes);
+  /* 4) តម្រងបន្ថែម */
+  const rail=document.getElementById('rail'),btn=document.createElement('button');
+  btn.type='button';btn.className='btn';btn.id='moreBtn';btn.setAttribute('aria-expanded','false');
+  rail.querySelector('.rail-actions').append(btn);
+  function label(){
+    const open=rail.classList.contains('more');
+    let n=0;try{n=[F.wts.size<D.wts.length,F.fg&&F.fg.size<3,F.stds.size<2,F.outl!=='excl1',!!F.day,!(F.ref&&F.refMin&&F.refMax)].filter(Boolean).length}catch(e){}
+    btn.textContent=(open?'Fewer filters ▴':'More filters ▾')+(n?' ('+n+')':'');
+  }
+  btn.onclick=()=>{btn.setAttribute('aria-expanded',rail.classList.toggle('more'));label();};
+  new MutationObserver(label).observe(document.getElementById('chips'),{childList:true});
+  label();
+  /* ប៊ូតុង Upload បង្ហាញតែអ្នកមានសិទ្ធិកែប្រែ */
+  (async()=>{try{const u=window.claude&&await window.claude.use('user');if(u&&await u.canEdit())document.body.classList.add('can-upload')}catch(e){}})();
+})();
+</script>
 </body></html>
