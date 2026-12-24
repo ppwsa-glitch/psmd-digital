@@ -89,6 +89,8 @@
 .cap-card{border:1px solid rgba(100,116,139,.22);border-radius:12px;padding:10px 12px;border-left:4px solid var(--c)}
 .cap-card b{display:block;font-size:22px;color:var(--c)}.cap-card div{font-size:11px;opacity:.8}
 .cap-note{margin-top:12px;font-size:12px;padding-left:18px;list-style:disc;opacity:.85}
+@media (max-width:639px){.cap-head{padding:10px 12px}.cap-head h2{font-size:13px;line-height:1.7}.cap-chart{height:340px}
+.cap-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cap-card{padding:8px 9px}.cap-card b{font-size:19px}.cap-card div{font-size:10.5px}.cap-note{font-size:11px}}
 </style>
 </head>
 <body class="min-h-[100dvh] lg:h-[100dvh] glass-shell text-slate-900 dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white lg:p-3 overflow-x-hidden">
@@ -1326,8 +1328,13 @@
       ['TBK', '#6b6b6b', [10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000]]
     ];
 
+    const CAP_PHONE = window.matchMedia('(max-width: 639px)');
+    CAP_PHONE.addEventListener('change', () => { if (state.charts.capChart) renderCapacity(); });
+
     function renderCapacity() {
       const km = state.lang === 'km', unit = km ? 'm³/ថ្ងៃ' : 'm³/day';
+      const phone = CAP_PHONE.matches;   // ទូរស័ព្ទ៖ ជួរឈរត្រួតគ្នា អ័ក្សតែមួយ ដើម្បីងាយមើល
+      const short = v => v >= 1e6 ? (v / 1e6) + 'M' : v >= 1e3 ? (v / 1e3) + 'K' : v;
       const total = CAP_YEARS.map((_, i) => CAP_PLANTS.reduce((s, p) => s + p[2][i], 0));
       const count = i => CAP_PLANTS.filter(p => p[2][i] > 0).length;
       const set = (id, html) => { document.getElementById(id).innerHTML = html; };
@@ -1351,16 +1358,19 @@
       destroyChart('capChart');
       state.charts.capChart = new Chart(document.getElementById('capChart').getContext('2d'), {
         data: {
-          labels: CAP_YEARS.map(y => 'Y-' + y),
+          labels: CAP_YEARS.map(y => phone ? String(y) : 'Y-' + y),
           datasets: [
-            { type: 'line', label: 'TOTAL CAPACITY', data: total, yAxisID: 'y1', order: 0, borderColor: '#7c3aed', backgroundColor: '#7c3aed', borderWidth: 4, tension: 0.35, cubicInterpolationMode: 'monotone', pointRadius: 6, pointBorderColor: '#fff', pointBorderWidth: 2 },
-            ...CAP_PLANTS.map(([label, color, data]) => ({ type: 'bar', label, data: data.map(v => v || null), backgroundColor: color, yAxisID: 'y', order: 1, borderRadius: 3, skipNull: true }))
+            { type: 'line', label: 'TOTAL CAPACITY', data: total, yAxisID: phone ? 'y' : 'y1', stack: 'total', order: 0, borderColor: '#7c3aed', backgroundColor: '#7c3aed', borderWidth: phone ? 2 : 4, tension: 0.35, cubicInterpolationMode: 'monotone', pointRadius: phone ? 4 : 6, pointBorderColor: '#fff', pointBorderWidth: 2 },
+            ...CAP_PLANTS.map(([label, color, data]) => ({ type: 'bar', label, data: data.map(v => v || null), backgroundColor: color, yAxisID: 'y', order: 1, borderRadius: phone ? 0 : 3, skipNull: true, ...(phone ? { stack: 'plants' } : {}) }))
           ]
         },
         options: {
           responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.parsed.y)} ${unit}` } } },
-          scales: {
+          plugins: { legend: { position: 'bottom', labels: phone ? { boxWidth: 10, boxHeight: 10, padding: 8, font: { size: 10 } } : {} }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.parsed.y)} ${unit}` } } },
+          scales: phone ? {
+            x: { stacked: true, grid: { display: false }, ticks: { autoSkip: false, maxRotation: 0, font: { size: 9 } } },
+            y: { min: 0, max: 1400000, ticks: { stepSize: 200000, callback: short, font: { size: 10 } } }
+          } : {
             y: { min: 0, max: 700000, ticks: { stepSize: 100000, callback: v => fmt(v) }, title: { display: true, text: unit } },
             y1: { position: 'right', min: 0, max: 1400000, ticks: { stepSize: 200000, color: '#dc2626', callback: v => fmt(v) }, grid: { drawOnChartArea: false }, title: { display: true, text: 'TOTAL ' + unit, color: '#dc2626' } }
           }
