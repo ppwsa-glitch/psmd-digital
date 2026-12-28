@@ -342,16 +342,12 @@
                 <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"></i>
                 <input id="plantSearch" type="text" placeholder="ស្វែងរករោងចក្រ..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
-              <div class="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5">
+              <div class="col-span-2 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5">
                 <i data-lucide="calendar-range" class="h-4 w-4 text-blue-600 shrink-0"></i>
-                <select id="plantMonthSelect" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none">
-                  <option value="ALL">គ្រប់ខែ</option>
-                </select>
-              </div>
-              <div class="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5">
-                <i data-lucide="calendar" class="h-4 w-4 text-indigo-600 shrink-0"></i>
-                <span class="text-xs text-slate-500 dark:text-slate-400" data-i18n="filterDayLabel">ថ្ងៃ៖</span>
-                <input id="plantDateInput" type="date" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none" />
+                <span class="text-xs text-slate-500 dark:text-slate-400" data-i18n="dateRangeLabel">ចន្លោះកាលបរិច្ឆេទ៖</span>
+                <input id="plantFromDate" type="date" min="2021-01-01" max="2026-12-31" aria-label="ចាប់ពីថ្ងៃ" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <span class="text-xs text-slate-500 dark:text-slate-400">ដល់</span>
+                <input id="plantToDate" type="date" min="2021-01-01" max="2026-12-31" aria-label="ដល់ថ្ងៃ" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
               <button type="button" id="clearPlantPeriodBtn" class="hidden inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">
                 <i data-lucide="x" class="h-3.5 w-3.5"></i>
@@ -1027,6 +1023,8 @@
       quarter: 'ALL',
       month: 'ALL',
       day: '',
+      plantFromDate: '',
+      plantToDate: '',
       fromDate: '',
       toDate: '',
       hydroFromDate: '',
@@ -1107,7 +1105,7 @@
       }
       const clrBtn = document.getElementById('clearPlantPeriodBtn');
       if (clrBtn) {
-        const hasFilter = state.month !== 'ALL' || Boolean(state.day) || state.quarter !== 'ALL';
+        const hasFilter = state.month !== 'ALL' || Boolean(state.day) || state.quarter !== 'ALL' || Boolean(state.plantFromDate || state.plantToDate);
         clrBtn.classList.toggle('hidden', !hasFilter);
         clrBtn.classList.toggle('inline-flex', hasFilter);
       }
@@ -1251,9 +1249,10 @@
       }, { clean: 0, raw: 0, plan: 0, pac: 0, elec: 0, pac_plan: 0, elec_plan: 0, cl_gas: 0, cl_gas_plan: 0, naclo: 0, naclo_plan: 0, lime: 0, lime_plan: 0, cl_pow: 0, cl_pow_plan: 0 });
     }
 
-    function getDateRangeSummary(pKey) {
-      const from = state.fromDate || '2021-01-01';
-      const to = state.toDate || '2026-12-31';
+    function getDateRangeSummary(pKey, fromArg = state.fromDate, toArg = state.toDate) {
+      const from = fromArg || '2021-01-01';
+      const to = toArg || '2026-12-31';
+      let approx = false;
       let clean = 0, raw = 0, plan = 0, pac = 0, elec = 0, days = 0, pSum = 0, pCnt = 0;
       const monthBuckets = {};
       const plantTotals = {};
@@ -1277,6 +1276,7 @@
             elVal = bp.elec || 0;
             pressVal = bp.press;
           } else {
+            if (pKey !== 'TOTAL') approx = true;
             let share = 1;
             if (pKey !== 'TOTAL') {
               const pMClean = yd.monthly?.[pKey]?.[mKey]?.clean || 0;
@@ -1311,7 +1311,7 @@
       });
 
       const avg_press = pCnt > 0 ? Number((pSum / pCnt).toFixed(2)) : null;
-      return { clean, raw, plan, pac, elec, days, avg_press, monthBuckets, plantTotals, from, to };
+      return { clean, raw, plan, pac, elec, days, avg_press, monthBuckets, plantTotals, from, to, approx };
     }
 
     // ===== សមត្ថភាពផលិត (ប្រភព៖ Capacity.xlsx) — ពេលមានការប្រែប្រួល កែតួលេខនៅទីនេះ =====
@@ -1626,6 +1626,13 @@
       const close = el.querySelector('button'); close.onclick = () => { el.hidden = true; }; close.focus();
     }
 
+    const hasPlantRange = () => Boolean(state.plantFromDate || state.plantToDate);
+    function getPlantTabMetrics(yd, k) {
+      if (!hasPlantRange()) return getPlantPeriodMetrics(yd, k);
+      const r = getDateRangeSummary(k, state.plantFromDate, state.plantToDate);
+      return { ...r, isApprox: r.approx };
+    }
+
     function renderPlants() {
       const yd = RAW_DB[state.year];
       const q = (document.getElementById('plantSearch').value || '').toLowerCase();
@@ -1638,12 +1645,17 @@
         .filter(k => k !== 'TOTAL')
         .filter(k => state.plant === 'TOTAL' || k === state.plant)
         .filter(k => k.toLowerCase().includes(q) || (PLANT_NAMES[k]?.[state.lang] || '').toLowerCase().includes(q))
-        .map(k => [k, getPlantPeriodMetrics(yd, k)]);
+        .map(k => [k, getPlantTabMetrics(yd, k)]);
 
-      const totMetrics = getPlantPeriodMetrics(yd, 'TOTAL');
+      const totMetrics = getPlantTabMetrics(yd, 'TOTAL');
       let periodLabel = '';
       let noteLabel = '';
-      if (state.day) {
+      if (hasPlantRange()) {
+        const km = state.lang === 'km';
+        const span = `${state.plantFromDate || '2021-01-01'} → ${state.plantToDate || '2026-12-31'}`;
+        periodLabel = km ? `ទិន្នន័យចន្លោះ ${span}` : `Range: ${span}`;
+        noteLabel = km ? `បូកសរុបពី ${totMetrics.days} ថ្ងៃដែលមានកំណត់ត្រា (~ = ប៉ាន់ស្មានតាមសមាមាត្រប្រចាំខែ)` : `Sum of ${totMetrics.days} recorded days (~ = estimated from monthly share)`;
+      } else if (state.day) {
         const dayRec = (yd.daily || []).find(r => r.d === state.day);
         periodLabel = state.lang === 'km' ? `ទិន្នន័យថ្ងៃទី ${state.day}` : `Daily View: ${state.day}`;
         noteLabel = dayRec
@@ -2734,10 +2746,14 @@
         dInp.value = state.day || '';
       }
       if (clrBtn) {
-        const hasFilter = state.month !== 'ALL' || Boolean(state.day) || state.quarter !== 'ALL';
+        const hasFilter = state.month !== 'ALL' || Boolean(state.day) || state.quarter !== 'ALL' || Boolean(state.plantFromDate || state.plantToDate);
         clrBtn.classList.toggle('hidden', !hasFilter);
         clrBtn.classList.toggle('inline-flex', hasFilter);
       }
+      const pf = document.getElementById('plantFromDate');
+      const pt = document.getElementById('plantToDate');
+      if (pf) pf.value = state.plantFromDate;
+      if (pt) pt.value = state.plantToDate;
       const dm = document.getElementById('dailyMonthFilter');
       if (dm) dm.value = state.month;
     }
@@ -2805,6 +2821,7 @@
 
     document.getElementById('yearSelect').addEventListener('change', (e) => {
       state.year = e.target.value;
+      clearPlantRange();
       if (state.day) {
         state.day = `${state.year}-${state.day.slice(5)}`;
       }
@@ -2816,6 +2833,7 @@
 
     document.getElementById('quarterSelect').addEventListener('change', (e) => {
       state.quarter = e.target.value;
+      clearPlantRange();
       state.month = 'ALL';
       state.day = '';
       state.dailyPage = 1;
@@ -2825,6 +2843,7 @@
 
     function onMonthChange(val) {
       state.month = val;
+      clearPlantRange();
       state.day = '';
       if (val !== 'ALL') {
         const m = Number(val);
@@ -2837,31 +2856,22 @@
       renderAll();
     }
     document.getElementById('monthSelect').addEventListener('change', (e) => onMonthChange(e.target.value));
-    document.getElementById('plantMonthSelect').addEventListener('change', (e) => onMonthChange(e.target.value));
-
-    document.getElementById('plantDateInput').addEventListener('change', (e) => {
-      const val = e.target.value;
-      state.day = val;
-      if (val) {
-        const [yr, mo] = val.split('-');
-        if (RAW_DB[yr]) {
-          state.year = yr;
-          document.getElementById('yearSelect').value = yr;
-          populatePlantSelect();
-        }
-        const m = parseInt(mo, 10);
-        state.month = String(m);
-        state.quarter = m <= 3 ? 'Q1' : m <= 6 ? 'Q2' : m <= 9 ? 'Q3' : 'Q4';
-      }
-      state.dailyPage = 1;
+    const clearPlantRange = () => { state.plantFromDate = ''; state.plantToDate = ''; };
+    ['plantFromDate', 'plantToDate'].forEach(id => document.getElementById(id).addEventListener('change', () => {
+      let from = document.getElementById('plantFromDate').value || '';
+      let to = document.getElementById('plantToDate').value || '';
+      if (from && to && from > to) [from, to] = [to, from];
+      state.plantFromDate = from;
+      state.plantToDate = to;
       syncPeriodControls();
-      renderAll();
-    });
+      renderPlants();
+    }));
 
     document.getElementById('clearPlantPeriodBtn').addEventListener('click', () => {
       state.quarter = 'ALL';
       state.month = 'ALL';
       state.day = '';
+      clearPlantRange();
       state.dailyPage = 1;
       syncPeriodControls();
       renderAll();
@@ -2971,10 +2981,10 @@
 
     document.getElementById('exportPlantsCsv').addEventListener('click', () => {
       const yd = RAW_DB[state.year];
-      const tag = state.day ? state.day : (state.month !== 'ALL' ? `${state.year}-M${state.month.padStart(2,'0')}` : `${state.year}_${state.quarter}`);
+      const tag = hasPlantRange() ? `${state.plantFromDate || '2021-01-01'}_${state.plantToDate || '2026-12-31'}` : state.day ? state.day : (state.month !== 'ALL' ? `${state.year}-M${state.month.padStart(2,'0')}` : `${state.year}_${state.quarter}`);
       const rows = [['Plant', 'Period', 'Clean_m3', 'Raw_m3', 'Plan_m3', 'PAC_kg', 'Elec_kWh', 'Avg_Pressure_Bar']];
       Object.keys(yd.plants).forEach(k => {
-        const v = getPlantPeriodMetrics(yd, k);
+        const v = getPlantTabMetrics(yd, k);
         rows.push([k, tag, v.clean, v.raw, v.plan || 0, v.pac || 0, v.elec || 0, v.avg_press || '']);
       });
       downloadText(`PPWSA_Plants_${tag}.csv`, rows.map(r => r.join(',')).join('\n'), 'text/csv');
