@@ -252,11 +252,18 @@ nav a.on i{color:#fff;background:linear-gradient(135deg,#3B86FF,#1560D4);border-
 @media(max-width:860px){.sbt{display:none}aside{border-radius:0 28px 28px 0}.brand{border-radius:0 28px 0 0}aside::before{border-radius:inherit}}
 @media(prefers-reduced-motion:reduce){nav a::after{display:none}.bd{animation:none}}
 </style>
+<style>
+.acct .au{display:flex;align-items:center;gap:14px;padding-bottom:8px}.acct .au span{display:block;color:#1769AA;white-space:normal}
+.acct svg{width:22px;height:22px;flex:none}
+.acct .ab{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;border:0;border-radius:12px;background:none;font:inherit;font-size:1rem;font-weight:700;cursor:pointer;text-decoration:none}
+.acct a.ab.home{color:#0878A8}.acct button.ab.out{color:#D6305C}.acct .ab:hover{background:rgba(127,127,127,.12)}
+:root[data-theme="dark"] .acct .au span,:root[data-theme="dark"] .acct a.ab.home{color:#4CC9F0}:root[data-theme="dark"] .acct button.ab.out{color:#FF6B8A}
+</style>
 </head>
 <body><div class="app">
 <aside id="side"><div class="brand"><div class="logo">WM</div><div><b>PSMD-Digital</b><small>PRD-WTP-Maintains</small></div><span class="pill">…</span></div>
 <nav id="nav"></nav>
-<div class="acct"><b id="who">…</b><a href="index.html">‹ Hub</a> · <a id="lo">Logout</a></div></aside>
+<div class="acct"><div class="au"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><div><b id="who">…</b><span id="wrole"></span><span id="wplant"></span></div></div><a class="ab home" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>ទំព័រដើម</a><button type="button" class="ab out" id="lo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>ចាកចេញ</button></div></aside>
 <div class="ov" id="ov"></div>
 <div class="main"><div class="top"><button class="ib burger" id="bg" aria-label="Menu">☰</button><h1 id="ttl"></h1><select id="yr" aria-label="ឆ្នាំ"></select><button class="ib" id="rf" title="Refresh">↻</button><button class="ib" id="th" title="Theme">◐</button></div><section id="v"><div class="center">កំពុងផ្ទុក...</div></section></div></div>
 <div id="pa"></div><div id="toast" role="status"></div>
@@ -1869,7 +1876,7 @@ const permsCard=()=>{if(S.me.admin)return"";const R=S.me.roles,pl=S.me.plants.jo
   h=`${pl?`<b>រោងចក្រ៖ ${esc(pl)}</b><br>`:""}<b>អ្នកអាចធ្វើបាន</b><ul>${can.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${no.length?`<b>មិនអាចធ្វើបាន</b><ul>${no.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}`}
  return `<details class="card"><summary><b>សិទ្ធិរបស់ខ្ញុំ</b> <small class="dim">(ចុចដើម្បីមើល)</small></summary><div style="margin-top:8px">${h}</div></details>`};
 const _v1=V[1];V[1]=()=>permsCard()+_v1();
-function applyInit(d){S=d;year=S.year;$("#who").textContent=S.me.name;document.querySelector(".pill").textContent=S.me.admin?"ADMIN":(S.me.viewOnly?"VIEW":(S.me.roles[0]||"").toUpperCase());
+function applyInit(d){S=d;year=S.year;$("#who").textContent=S.me.name;$("#wrole").textContent="Role: "+(S.me.admin?"Admin":S.me.viewOnly?"Viewer":(S.me.roles||[]).join(", "));$("#wplant").textContent="រោងចក្រ: "+(S.me.admin||S.me.all||S.me.viewOnly?"គ្រប់រោងចក្រ":(S.me.plants||[]).join(", ")||"—");document.querySelector(".pill").textContent=S.me.admin?"ADMIN":(S.me.viewOnly?"VIEW":(S.me.roles[0]||"").toUpperCase());
   $("#yr").innerHTML=[year-1,year,year+1].map(y=>`<option${y===year?" selected":""}>${y}</option>`).join("");render()}
 const ICK="wtp_init_v1";
 function icGet(){try{const o=JSON.parse(localStorage.getItem(ICK)||"null");if(o&&o.s===SESSION&&o.d)return o}catch(e){}return null}
