@@ -1661,7 +1661,12 @@ const KMON=["មករា","កុម្ភៈ","មីនា","មេសា","�
 const KNUM=n=>String(n).replace(/\d/g,d=>"០១២៣៤៥៦៧៨៩"[d]);
 function khLunar(iso){try{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||"");if(!m||!window.momentkh)return"";const k=window.momentkh.fromGregorian(+m[1],+m[2],+m[3],12,0,0).khmer;
  return "ថ្ងៃទី"+KNUM(k.day)+k.moonPhaseName+" ខែ"+k.monthName+" ឆ្នាំ"+k.animalYearName+" "+k.sakName+" ព.ស."+KNUM(k.beYear)}catch(e){return""}}
-function khSolar(iso){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||"");return m?"រាជធានីភ្នំពេញ ថ្ងៃទី "+KNUM(+m[3])+" ខែ"+KMON[+m[2]-1]+" ឆ្នាំ "+KNUM(m[1]):""}
+function khParts(v){const t=String(v||"").trim();let m;
+ if(/^\d{4}-\d\d-\d\dT.*(Z|[+-]\d\d:?\d\d)$/.test(t)||/^[A-Z][a-z]{2} [A-Z][a-z]{2} \d/.test(t)){const d=new Date(t);if(isNaN(d))return null;const p=new Date(d.getTime()+7*36e5);return[p.getUTCFullYear(),p.getUTCMonth()+1,p.getUTCDate()]}
+ if(m=/^(\d{4})-(\d\d?)-(\d\d?)/.exec(t))return[+m[1],+m[2],+m[3]];
+ if(m=/^(\d\d?)\/(\d\d?)\/(\d{4})/.exec(t))return[+m[3],+m[2],+m[1]];
+ return null}
+function khSolar(v,alt){const p=khParts(v)||khParts(alt);return p?"រាជធានីភ្នំពេញ ថ្ងៃទី "+KNUM(p[2])+" ខែ"+KMON[p[1]-1]+" ឆ្នាំ "+KNUM(p[0]):""}
 const actPlants=()=>S.plants.filter(p=>p.active);
 const actTypes=()=>S.types.filter(t=>t.active);
 const canEdit=p=>!S.me.admin&&S.me.roles.includes("Requester")&&(S.me.all||S.me.plants.includes(p));
@@ -1798,7 +1803,7 @@ function paperHTML(m){const t=TYPE(m.type),p=PLANT(m.plant),cols=PL(t.mode,m.yea
  const body=m.rows.map((r,i)=>`<tr data-r="${esc(r.id)}"><td data-l="ល.រ" class="no">${i+1}</td>${ed?`<td class="d" data-l="បរិយាយការងារ"><textarea class="rdi" data-rd="${esc(r.id)}" rows="2" maxlength="300" placeholder="បរិយាយការងារ" ${m.lock?"disabled":""}>${esc(r.desc)}</textarea></td>`:`<td class="d">${esc(r.desc)}</td>`}${xc.map(c=>ed?`<td class="d" data-l="${esc(c.name)}"><input type="text" class="exi" data-ex="${esc(r.id+"|"+c.id)}" maxlength="200" value="${esc((r.extra||{})[c.id]||"")}" ${m.lock?"disabled":""}></td>`:`<td class="d">${esc((r.extra||{})[c.id]||"")}</td>`).join("")}${cols.map(c=>cell(r,c)).join("")}${ed?`<td class="d" data-l="ផ្សេងៗ"><input type="text" class="rmi" data-rm="${esc(r.id)}" maxlength="200" value="${esc(r.remark)}" placeholder="កំណត់សម្គាល់" ${m.lock?"disabled":""}></td>${m.lock?"":`<td class="xr xcol"><button type="button" class="xr" data-delrow="${esc(r.id)}" title="លុបជួរនេះ">🗑</button></td>`}`:`<td class="d">${esc(r.remark)}</td>`}</tr>`).join("");
  return `<div class="paper${ed?" pedit":""}${dense}"><div class="ph"><img class="seal" src="${SEAL}" alt=""><div class="pc1">ព្រះរាជាណាចក្រកម្ពុជា</div><div class="pc2">ជាតិ សាសនា ព្រះមហាក្សត្រ</div></div>
  <div class="pd1"><b>នាយកដ្ឋានគ្រប់គ្រងប្រព័ន្ធផលិតកម្ម</b></div>
- <div class="pd2"><div>${esc(office)}</div><div class="pdr">${esc(m.docLunar||khLunar(m.docDate))}<br>${esc(khSolar(m.docDate))}</div></div>
+ <div class="pd2"><div>${esc(office)}</div><div class="pdr">${esc(m.docLunar||khLunar(m.docDate))}<br>${esc(khSolar(m.docDate,sg.prepared&&sg.prepared.at))}</div></div>
  <div class="pt">${esc(title)}</div>
  <table><thead>${head}</thead><tbody>${body||`<tr><td colspan="${3+xc.length+cols.length}" class="dim">មិនទាន់មានការងារ — ចុច "＋ បន្ថែមការងារ"</td></tr>`}</tbody></table>
  <div class="sg3">${sb("approved","បានឃើញ និងឯកភាព","ប្រធាននាយកដ្ឋាន",16)}${sb("reviewed","បានឃើញ និងពិនិត្យត្រឹមត្រូវ","អនុប្រធាននាយកដ្ឋាន",8)}${sb("prepared","អ្នកស្នើសុំអនុវត្ត","",0)}</div>${!ed&&m.status&&m.status!=="Approved"?`<p class="pst">(ស្ថានភាព៖ ${ST[m.status]} — មិនទាន់អនុម័តចុងក្រោយ)</p>`:""}</div>`}
