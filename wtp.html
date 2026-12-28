@@ -1898,7 +1898,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button,[da
  if(d.pdf){return exportPdf(d.pdf==="*"?($("#ff")||{}).value:d.pdf,b)}
  if(d.print){if(d.print==="*"){const f=($("#ff")||{}).value;return printForm(f)}return printForm(d.print)}
  if(d.csv)return exportCsv(d.csv);
- if(d.del){const f=S.forms.find(z=>z.id===d.del);if(!f)return;let reason="";if(!["Draft","Rejected"].includes(f.status)){reason=(prompt("លុបទម្រង់ "+f.id+" (ស្ថានភាព "+ST[f.status]+") — មូលហេតុលុប៖")||"").trim();if(!reason)return}else if(!confirm("លុបទម្រង់ "+f.id+" ជាអចិន្ត្រៃយ៍?"))return;
+ if(d.del){const f=S.forms.find(z=>z.id===d.del);if(!f)return;const reason=(prompt("លុបទម្រង់ "+f.id+" (ស្ថានភាព "+ST[f.status]+") ជាអចិន្ត្រៃយ៍ — មូលហេតុលុប៖")||"").trim();if(!reason)return;
   b.disabled=true;try{await api("wtpAct",{form:d.del,act:"delete",reason});toast("បានលុប "+d.del);E=null;await load(1)}catch(x){toast(x.message,1);b.disabled=false}return}
  if(d.act){let reason="";if(d.act==="reject"||d.act==="reopen"){reason=(prompt(d.act==="reject"?"មូលហេតុបដិសេធ៖":"មូលហេតុកែប្រែ/ដកសំណើ (ទម្រង់នឹងត្រលប់ជាព្រាង ហើយត្រូវអនុម័តម្តងទៀត)៖")||"").trim();if(!reason)return}
   else if(!b.dataset.sure){b.dataset.sure=1;const t=b.textContent;b.textContent="បញ្ជាក់? "+t;setTimeout(()=>{delete b.dataset.sure;b.textContent=t},4000);return}
