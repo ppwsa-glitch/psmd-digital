@@ -436,7 +436,7 @@ const NAV = [
   { id: "dashboard", kh: "ផ្ទាំងគ្រប់គ្រង", en: "Dashboard", ic: "M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
   { id: "mytask", kh: "កិច្ចការងាររបស់ខ្ញុំ", en: "My Task", ic: "M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9" },
   { id: "calendar", kh: "ប្រតិទិន", en: "Calendar", ic: "M3 6h18v15H3zM8 2v4M16 2v4M3 10h18" },
-  { id: "staff", kh: "បុគ្គលិក និងអង្គភាព", en: "Staff & Organization", ic: "M16 19v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 9a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 19v-2a4 4 0 0 0-3-3.9" },
+  { id: "staff", kh: "បុគ្គលិក និងស្ថានភាព", en: "Staff & Status", ic: "M16 19v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 9a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 19v-2a4 4 0 0 0-3-3.9" },
   { id: "tasks", kh: "សកម្មភាព និងកិច្ចការ", en: "Activities & Tasks", ic: "M9 11l3 3 8-8M4 4h10M4 10h3M4 16h8" },
   { id: "perf", kh: "តារាងរបាយការណ៍សកម្មភាព/ទិន្នន័យ", en: "Performance Reports / Export Data", ic: "M4 20V10M10 20V4M16 20v-7M22 20H2" },
   { id: "settings", kh: "ការកំណត់ និងកំណត់ត្រាសវនកម្ម", en: "Admin Settings & Audit Log", ic: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z", },
@@ -728,7 +728,7 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closePanel(); document.body.classList.remove("nav-open"); } });
 window.addEventListener("hashchange", () => { if (!$("#app").hidden) route(); });
-/* ===== Phase 2: Staff & Organization + Activities & Tasks (reuse adminGetCalendarData) ===== */
+/* ===== Phase 2: Staff & Status + Activities & Tasks (reuse adminGetCalendarData) ===== */
 function p2(){ if (!S.p2) { const t = localISO(); S.p2 = { from: monthStart(t), to: monthEnd(t), plant: "", role: "", status: "", scope: "", q: "" }; } return S.p2; }
 async function loadP2(view){
   const r = p2(), my = ++S.tok;
