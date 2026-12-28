@@ -1906,7 +1906,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button,[da
  if(d.addcol){if(E.cols.length>=8)return toast("Column បន្ថែមអតិបរមា ៨",1);const n=(prompt("ឈ្មោះ Column ថ្មី (ឧ. ទីតាំងអនុវត្ត, ភាពញឹកញាប់, អ្នកទទួលខុសត្រូវ, រយៈពេលអនុវត្ត, សម្ភារៈប្រើប្រាស់)៖")||"").trim();if(!n)return;if(E.cols.some(c=>c.name.toLowerCase()===n.toLowerCase()))return toast("មាន Column ឈ្មោះនេះរួចហើយ",1);E.cols.push({id:CID(),name:n.slice(0,40)});E.dirty=true;return render()}
  if(d.delcol){const c=E.cols.find(z=>z.id===d.delcol);if(!c)return;if(!confirm("លុប Column \""+c.name+"\" និងទិន្នន័យក្នុង Column នេះ?"))return;E.cols=E.cols.filter(z=>z.id!==c.id);E.rows.forEach(r=>{if(r.extra)delete r.extra[c.id]});E.dirty=true;return render()}
  if(d.pv){E.pv=!E.pv;return render()}
- if(d.sv!==undefined){if(d.sv==="1"&&!b.dataset.sure){b.dataset.sure=1;const t=b.textContent;b.textContent="បញ្ជាក់? បញ្ជូនសំណើ";setTimeout(()=>{delete b.dataset.sure;b.textContent=t},4000);return}b.disabled=true;return doSave(d.sv==="1")}
+ if(d.sv!==undefined){if(d.sv==="1"&&!confirm("បញ្ជូនសំណើនេះទេ?\nបញ្ជូនរួច មិនអាចកែ ឬលុបបានទេ។"))return;b.disabled=true;return doSave(d.sv==="1")}
  if(d.pdf){return exportPdf(d.pdf==="*"?($("#ff")||{}).value:d.pdf,b)}
  if(d.print){if(d.print==="*"){const f=($("#ff")||{}).value;return printForm(f)}return printForm(d.print)}
  if(d.csv)return exportCsv(d.csv);
@@ -1915,7 +1915,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button,[da
  if(d.msign){const sig=await signPad(d.form);if(!sig)return;
    document.querySelectorAll("[data-act],[data-msign]").forEach(x=>x.disabled=true);try{const rr=await api("wtpAct",{form:d.form,act:d.msign,reason:"",sig});toast("រួចរាល់");E=null;await load(1);if(d.msign==="approve"&&rr.form&&rr.form.status==="Approved")await sendGroupPdf(d.form)}catch(x){toast(x.message,1);await load(1)}return}
   if(d.act){let reason="";if(d.act==="reject"||d.act==="reopen"){reason=(prompt(d.act==="reject"?"មូលហេតុបដិសេធ៖":"មូលហេតុកែប្រែ/ដកសំណើ (ទម្រង់នឹងត្រលប់ជាព្រាង ហើយត្រូវអនុម័តម្តងទៀត)៖")||"").trim();if(!reason)return}
-  else if(!b.dataset.sure){b.dataset.sure=1;const t=b.textContent;b.textContent="បញ្ជាក់? "+t;setTimeout(()=>{delete b.dataset.sure;b.textContent=t},4000);return}
+  else if(!confirm(b.textContent.trim()+" · "+d.form+"\nយល់ព្រមទេ?"))return;
   document.querySelectorAll("[data-act]").forEach(x=>x.disabled=true);try{const rr=await api("wtpAct",{form:d.form,act:d.act,reason});toast("រួចរាល់");E=null;await load(1);if((d.act==="approve"||d.act==="ra")&&rr.form&&rr.form.status==="Approved")await sendGroupPdf(d.form)}catch(x){toast(x.message,1);await load(1)}return}
  if(d.cpy){const[p,t]=d.cpy.split("|");b.disabled=true;try{const r=await api("wtpCopyYear",{year:S.year,plant:p,type:t,docLunar:khLunar(S.docToday)});S.forms=r.forms;S.plan=r.plan;E=null;toast(r.copied?`បានចម្លង ${r.copied} ទម្រង់ជាព្រាង ពីឆ្នាំ ${S.year-1}`+(r.skipped?` · រំលង ${r.skipped} (មានទិន្នន័យរួច)`:""):(r.skipped?"ទម្រង់មានទិន្នន័យរួចហើយ មិនបានជំនួស":"មិនមានផែនការឆ្នាំ "+(S.year-1)+" ដើម្បីចម្លង"),!r.copied);render()}catch(x){toast(x.message,1);b.disabled=false}return}
  if(d.uadd){const p={op:"user",data:{id:$("#us").value,wtpRole:$("#ur").value,plant:$("#up").value.trim()}};return adm(p)}
