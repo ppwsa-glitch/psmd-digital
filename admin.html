@@ -536,7 +536,7 @@ function paintCalendar(){
     </div>
   </div>
   <div class="filters">
-    ${mk("plant", "រោងចក្រ · Factory", `<select id="fPlant">${opt("", "ទាំងអស់ · All", f.plant)}${plants.map(p => opt(p || "_", plantLabel(p), f.plant)).join("")}</select>`)}
+    ${mk("plant", "រោងចក្រ · Plant", `<select id="fPlant">${opt("", "ទាំងអស់ · All", f.plant)}${plants.map(p => opt(p || "_", plantLabel(p), f.plant)).join("")}</select>`)}
     ${mk("team", "ក្រុម · Team", `<select id="fTeam">${opt("", "ទាំងអស់ · All", f.team)}${teams.map(t => opt(t || "_", t || "— (គ្មានក្រុម)", f.team)).join("")}</select>`)}
     ${mk("staff", "បុគ្គលិក · Staff", `<select id="fStaff">${opt("", "ទាំងអស់ · All", f.staff)}${people.map(s => opt(s.id, staffName(s), f.staff)).join("")}</select>`)}
     ${mk("status", "ស្ថានភាព · Status", `<select id="fStatus">${opt("", "ទាំងអស់ · All", f.status)}${Object.keys(ST).map(k => opt(k, ST[k].kh + " · " + ST[k].en, f.status)).join("")}</select>`)}
@@ -678,7 +678,7 @@ function paintDashboard(cur, prev, span){
     <div class="stack" role="img" aria-label="Status distribution">${["c", "i", "p", "o"].map(seg).join("")}</div>
     <div class="legend" style="margin:8px 0 0">${["c", "i", "p", "o"].map(k => `<span class="s-${k}"><i class="dot"></i>${ST[k].kh} ${s[k]}</span>`).join("")}</div></div>
   <div class="panelbox"><h3>ប្រៀបធៀបតាមរោងចក្រ · By factory</h3>
-    <table class="t"><thead><tr><th>រោងចក្រ · Factory</th><th>បុគ្គលិក</th><th>ផែនការ</th><th>កំពុងធ្វើ</th><th>បានបញ្ចប់</th><th>ហួសកំណត់</th><th>អត្រា · Rate${prev ? " (មុន)" : ""}</th></tr></thead><tbody>
+    <table class="t"><thead><tr><th>រោងចក្រ · Plant</th><th>បុគ្គលិក</th><th>ផែនការ</th><th>កំពុងធ្វើ</th><th>បានបញ្ចប់</th><th>ហួសកំណត់</th><th>អត្រា · Rate${prev ? " (មុន)" : ""}</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td><b>${esc(plantLabel(r.p))}</b></td><td>${r.n}</td><td>${r.st.p}</td><td>${r.st.i}</td><td>${r.st.c}</td><td>${r.st.o}</td>
       <td><div class="rate"><span class="trk"><i style="width:${r.st.rate}%"></i></span><b>${r.st.rate.toFixed(1)}%</b>${r.pst ? `<small style="color:var(--muted)">(${r.pst.rate.toFixed(1)}%)</small>` : ""}</div></td></tr>`).join("")}
     </tbody></table></div>
@@ -761,9 +761,9 @@ function paintStaff(){
     .map(s => ({ s, k: stats(by[s.id] || []) })).sort((a, b) => staffName(a.s).localeCompare(staffName(b.s)));
   const org = plants.map(p => { const m = st.filter(s => s.plant === p); return { p, n: m.length, teams: new Set(m.map(s => s.team).filter(Boolean)).size, k: stats(m.flatMap(s => by[s.id] || [])) }; });
   const kp = (l, n) => `<div class="kpi" style="--c:var(--st-p)"><div class="n">${n}</div><div class="l">${l}</div></div>`;
-  $("#view").innerHTML = p2Bar(fld("រោងចក្រ · Factory", `<select id="pPlant">${opt("", "ទាំងអស់ · All", r.plant)}${plants.map(p => opt(p || "_", plantLabel(p), r.plant)).join("")}</select>`) + fld("តួនាទី · Role", `<select id="pRole">${opt("", "ទាំងអស់ · All", r.role)}${roles.map(x => opt(x, x, r.role)).join("")}</select>`)) + `
-  <div class="kpis">${kp("បុគ្គលិក · Staff", st.length)}${kp("រោងចក្រ · Factories", plants.filter(Boolean).length)}${kp("ក្រុម · Teams", new Set(st.map(s => s.team).filter(Boolean)).size)}${kp("តួនាទី · Roles", roles.length)}</div>
-  <div class="panelbox"><h3>រចនាសម្ព័ន្ធតាមរោងចក្រ · Organization by factory</h3><table class="t"><thead><tr><th>រោងចក្រ · Factory</th><th>បុគ្គលិក</th><th>ក្រុម</th><th>សកម្មភាព</th><th>អត្រាបញ្ចប់ · Rate</th></tr></thead><tbody>
+  $("#view").innerHTML = p2Bar(fld("រោងចក្រ · Plant", `<select id="pPlant">${opt("", "ទាំងអស់ · All", r.plant)}${plants.map(p => opt(p || "_", plantLabel(p), r.plant)).join("")}</select>`) + fld("តួនាទី · Role", `<select id="pRole">${opt("", "ទាំងអស់ · All", r.role)}${roles.map(x => opt(x, x, r.role)).join("")}</select>`)) + `
+  <div class="kpis">${kp("បុគ្គលិក · Staff", st.length)}${kp("រោងចក្រ · Plants", plants.filter(Boolean).length)}${kp("ក្រុម · Teams", new Set(st.map(s => s.team).filter(Boolean)).size)}${kp("តួនាទី · Roles", roles.length)}</div>
+  <div class="panelbox"><h3>រចនាសម្ព័ន្ធតាមរោងចក្រ · Organization by plant</h3><table class="t"><thead><tr><th>រោងចក្រ · Plant</th><th>បុគ្គលិក</th><th>ក្រុម</th><th>សកម្មភាព</th><th>អត្រាបញ្ចប់ · Rate</th></tr></thead><tbody>
   ${org.map(o => `<tr><td><b>${esc(plantLabel(o.p))}</b></td><td>${o.n}</td><td>${o.teams}</td><td>${o.k.total}</td><td>${rateCell(o.k)}</td></tr>`).join("")}</tbody></table></div>
   <div class="panelbox"><h3>បញ្ជីបុគ្គលិក · Staff (${rows.length}) — ចុចជួរដើម្បីមើលក្នុងប្រតិទិន · click a row to open in Calendar</h3><div style="overflow:auto"><table class="t"><thead><tr><th>ឈ្មោះ · Name</th><th>លេខ · ID</th><th>តួនាទី · Role</th><th>រោងចក្រ</th><th>ក្រុម · Team</th><th>ការិយាល័យ</th><th>សកម្មភាព</th><th>បញ្ចប់</th><th>ហួសកំណត់</th><th>អត្រា</th></tr></thead><tbody>
   ${rows.map(({ s, k }) => `<tr data-staff="${esc(s.id)}" style="cursor:pointer"><td><b>${esc(staffName(s))}</b>${s.kh && s.en ? `<br><small style="color:var(--muted)">${esc(s.en)}</small>` : ""}</td><td>${esc(s.id)}</td><td>${esc(s.role)}</td><td>${esc(plantLabel(s.plant))}</td><td>${esc(s.team) || "—"}</td><td>${esc(s.office) || "—"}</td><td>${k.total}</td><td>${k.c}</td><td>${k.o}</td><td>${rateCell(k)}</td></tr>`).join("") || '<tr><td colspan="10" class="empty">គ្មានទិន្នន័យ · No staff</td></tr>'}</tbody></table></div></div>`;
@@ -880,19 +880,19 @@ function perfData(){
   const all = st.flatMap(s => by[s.id] || []);
   let head, rows;
   if (t === "detail") {
-    head = ["កាលបរិច្ឆេទ · Date", "ម៉ោង · Time", "កិច្ចការ · Task", "លេខ · ID", "បុគ្គលិក · Staff", "ក្រុម · Team", "រោងចក្រ · Factory", "ស្ថានភាព · Status", "បញ្ចប់ម៉ោង · Done at", "ទីតាំង · Location link"];
+    head = ["កាលបរិច្ឆេទ · Date", "ម៉ោង · Time", "កិច្ចការ · Task", "លេខ · ID", "បុគ្គលិក · Staff", "ក្រុម · Team", "រោងចក្រ · Plant", "ស្ថានភាព · Status", "បញ្ចប់ម៉ោង · Done at", "ទីតាំង · Location link"];
     rows = all.slice().sort((a, b) => a.date.localeCompare(b.date) || (a.t.start || "").localeCompare(b.t.start || ""))
       .map(o => [o.date, o.t.start + (o.t.end ? "–" + o.t.end : ""), taskTitle(o.t), o.s.id, staffName(o.s), o.s.team, plantLabel(o.s.plant), ST[o.st].en, o.at, safeUrl(o.link)]);
   } else if (t === "team") {
-    head = ["រោងចក្រ · Factory", "ក្រុម · Team", "បុគ្គលិក · Staff", ...AH]; const m = new Map();
+    head = ["រោងចក្រ · Plant", "ក្រុម · Team", "បុគ្គលិក · Staff", ...AH]; const m = new Map();
     st.forEach(s => { const k = s.plant + "|" + s.team; (m.get(k) || m.set(k, []).get(k)).push(s); });
     rows = [...m.values()].map(g => [plantLabel(g[0].plant), g[0].team || "—", g.length, ...aRow(stats(g.flatMap(s => by[s.id] || [])))]).filter(x => !r.status || x[3] > 0);
   } else if (t === "factory") {
-    head = ["រោងចក្រ · Factory", "បុគ្គលិក · Staff", ...AH]; const m = new Map();
+    head = ["រោងចក្រ · Plant", "បុគ្គលិក · Staff", ...AH]; const m = new Map();
     st.forEach(s => (m.get(s.plant) || m.set(s.plant, []).get(s.plant)).push(s));
     rows = [...m.values()].map(g => [plantLabel(g[0].plant), g.length, ...aRow(stats(g.flatMap(s => by[s.id] || [])))]).filter(x => !r.status || x[2] > 0);
   } else {
-    head = ["លេខ · ID", "ឈ្មោះ · Name", "តួនាទី · Role", "រោងចក្រ · Factory", "ក្រុម · Team", "ការិយាល័យ · Office", ...AH];
+    head = ["លេខ · ID", "ឈ្មោះ · Name", "តួនាទី · Role", "រោងចក្រ · Plant", "ក្រុម · Team", "ការិយាល័យ · Office", ...AH];
     rows = st.map(s => [s.id, staffName(s), s.role, plantLabel(s.plant), s.team, s.office, ...aRow(stats(by[s.id] || []))]).filter(x => !r.status || x[6] > 0).sort((a, b) => String(a[1]).localeCompare(String(b[1])));
   }
   return { t, head, rows, st, all };
@@ -902,7 +902,7 @@ function paintPerf(){
   const d = perfData(), k = stats(d.all), plants = [...new Set(D.staff.map(s => s.plant))].sort(), roles = [...new Set(D.staff.map(s => s.role).filter(Boolean))].sort();
   const kp = (l, n, c) => `<div class="kpi" style="--c:var(--st-${c})"><div class="n">${n}</div><div class="l">${l}</div></div>`, MAX = 500;
   $("#view").innerHTML = p2Bar(fld("ប្រភេទរបាយការណ៍ · Report", `<select id="pType">${Object.keys(PTYPES).map(x => opt(x, PTYPES[x], r.type)).join("")}</select>`)
-    + fld("រោងចក្រ · Factory", `<select id="pPlant">${opt("", "ទាំងអស់ · All", r.plant)}${plants.map(p => opt(p || "_", plantLabel(p), r.plant)).join("")}</select>`)
+    + fld("រោងចក្រ · Plant", `<select id="pPlant">${opt("", "ទាំងអស់ · All", r.plant)}${plants.map(p => opt(p || "_", plantLabel(p), r.plant)).join("")}</select>`)
     + fld("តួនាទី · Role", `<select id="pRole">${opt("", "ទាំងអស់ · All", r.role)}${roles.map(x => opt(x, x, r.role)).join("")}</select>`)
     + fld("ស្ថានភាព · Status", `<select id="pStatus">${opt("", "ទាំងអស់ · All", r.status)}${Object.keys(ST).map(x => opt(x, ST[x].kh + " · " + ST[x].en, r.status)).join("")}</select>`)) + `
   <div class="kpis">${kp("បុគ្គលិក · Staff", d.st.length, "p")}${kp("សកម្មភាព · Activities", k.total, "p")}${kp("បានបញ្ចប់ · Completed", k.c, "c")}${kp("ហួសកំណត់ · Overdue", k.o, "o")}${kp("អត្រា · Rate", k.rate.toFixed(1) + "%", "c")}</div>
@@ -1294,12 +1294,12 @@ function paintUsers(){
   <div class="filters">
     ${fld(L("ស្វែងរក", "Search"), `<input id="uQ" type="search" value="${esc(f.q)}" placeholder="${esc(L("ឈ្មោះ / លេខ / តួនាទី", "name / id / role"))}">`)}
     ${fld(L("តួនាទី", "Role"), `<select id="uRole">${opt("", L("ទាំងអស់", "All"), f.role)}${d.roles.map(r => opt(r.role, r.role + (r.admin ? " ★" : ""), f.role)).join("")}</select>`)}
-    ${fld(L("រោងចក្រ", "Factory"), `<select id="uPlant">${opt("", L("ទាំងអស់", "All"), f.plant)}${plants.map(p => opt(p || "_", plantLabel(p), f.plant)).join("")}</select>`)}
+    ${fld(L("រោងចក្រ", "Plant"), `<select id="uPlant">${opt("", L("ទាំងអស់", "All"), f.plant)}${plants.map(p => opt(p || "_", plantLabel(p), f.plant)).join("")}</select>`)}
     ${fld(L("ពាក្យសម្ងាត់", "Password"), `<select id="uPw">${opt("", L("ទាំងអស់", "All"), f.pw)}${opt("none", L("មិនទាន់មាន", "Not set"), f.pw)}${opt("set", L("មានរួច", "Set"), f.pw)}</select>`)}
   </div>
   <div class="bar"><span class="grow"></span><button class="btn danger" id="uAll">${esc(L("ចេញពីប្រព័ន្ធទាំងអស់គ្នា", "Sign everyone out"))}</button></div>
   <div class="panelbox"><h3>${esc(L("គ្រប់គ្រងអ្នកប្រើ", "User management"))} (${rows.length})</h3><div style="overflow:auto"><table class="t"><thead><tr>
-    <th>${esc(L("ឈ្មោះ", "Name"))}</th><th>ID</th><th>${esc(L("តួនាទី", "Role"))}</th><th>${esc(L("រោងចក្រ", "Factory"))}</th><th>${esc(L("ក្រុម", "Team"))}</th><th>${esc(L("ស្ថានភាព", "Status"))}</th><th>${esc(L("សកម្មភាព", "Actions"))}</th></tr></thead><tbody>
+    <th>${esc(L("ឈ្មោះ", "Name"))}</th><th>ID</th><th>${esc(L("តួនាទី", "Role"))}</th><th>${esc(L("រោងចក្រ", "Plant"))}</th><th>${esc(L("ក្រុម", "Team"))}</th><th>${esc(L("ស្ថានភាព", "Status"))}</th><th>${esc(L("សកម្មភាព", "Actions"))}</th></tr></thead><tbody>
   ${rows.map(u => { const me = u.id === d.me; return `<tr><td><b>${esc(staffName(u))}</b>${u.kh && u.en ? `<br><small style="color:var(--muted)">${esc(u.en)}</small>` : ""}${me ? ` <span class="pill adm">${esc(L("ខ្ញុំ", "you"))}</span>` : ""}</td><td class="mono">${esc(u.id)}</td>
     <td>${roleIsAdmin(u.role) ? `<span class="pill adm">${esc(u.role)}</span>` : esc(u.role) || "—"}</td><td>${esc(plantLabel(u.plant))}</td><td>${esc(u.team) || "—"}</td>
     <td><span class="pill ${u.hasPin ? "good" : "warn"}">🔑 ${esc(u.hasPin ? L("មាន", "set") : L("គ្មាន", "none"))}</span> <span class="pill ${u.hasTg ? "good" : ""}">✈ ${esc(u.hasTg ? "Telegram" : "—")}</span>${u.signedOutAt ? `<br><small style="color:var(--muted)">${esc(L("ចេញពីប្រព័ន្ធ", "signed out"))} ${esc(fmtTs(u.signedOutAt))}</small>` : ""}</td>
