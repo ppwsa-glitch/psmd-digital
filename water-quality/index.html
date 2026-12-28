@@ -143,7 +143,7 @@ tr:hover td{background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
 <main id="main">
   <div id="topbar">
     <div><h2>Water Quality Analysis</h2><div class="note" id="subtitle"></div></div>
-    <button class="btn fbtn" id="openRail">☰ Filters</button><button type="button" class="btn langBtn" id="uiLang" style="margin-left:auto">KH / EN</button><button class="btn pri" id="labBtn">🧪 Lab Team · បញ្ចូលទិន្នន័យ</button>
+    <button class="btn fbtn" id="openRail">☰ Filters</button><button type="button" class="btn langBtn" id="uiLang" style="margin-left:auto">KH / EN</button><button class="btn pri" id="labBtn" style="display:none">🧪 Lab Team · បញ្ចូលទិន្នន័យ</button>
   </div>
   <div id="chips" aria-live="polite"></div>
   <nav id="tabs" role="tablist"></nav>
@@ -3115,7 +3115,7 @@ function rResults(v){
   try{await dl.save({filename:"WQ_entries.csv",data:"\ufeff"+L.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n")})}catch(e){}}}
 async function boot(){
  nav();render();
- try{user=await claude.use("user");if(user){me=await user.id();isAdmin=await user.canEdit();$("#who").textContent=isAdmin?"Admin":"Member"}}catch(e){}
+ try{user=await claude.use("user");if(user){me=await user.id();isAdmin=await user.canEdit();window.__isLab=!!(user.isLab&&await user.isLab());if(window.__isLab)$("#labBtn").style.display="";$("#who").textContent=isAdmin?"Admin":"Member"}}catch(e){}
  try{db=await claude.use("db")}catch(e){}
  if(!db){toast("ពុំទាន់ចូលគណនី – មើលបានតែប៉ុណ្ណោះ");return}
  const loadNames=async ids=>{try{const ps=await user.profiles(ids.filter(i=>!names[i]));ids.forEach(i=>{if(ps&&ps[i])names[i]=ps[i].name||"Team member"})}catch(e){}};
@@ -3152,7 +3152,7 @@ const _ing=ingest;ingest=function(R){if(!R.__live){BASE=R;R=merge(R)}return load
 if(typeof D!=="undefined"&&D){D.fsub=fsubOf(D);afterLoad()}
 function refreshDash(){if(typeof D==="undefined"||!D)return;if(!BASE)BASE=D.R;dirty=false;load(merge(BASE));afterLoad()}
 function liveChanged(){dirty=true;if(first){first=false;if(root.hidden)refreshDash()}}
-function setLab(on){root.hidden=!on;document.body.classList.toggle("lab",on);if(on){nav();render()}else if(dirty)refreshDash();window.scrollTo(0,0)}
+function setLab(on){if(on&&!window.__isLab)return;root.hidden=!on;document.body.classList.toggle("lab",on);if(on){nav();render()}else if(dirty)refreshDash();window.scrollTo(0,0)}
 document.getElementById("labBtn").onclick=()=>setLab(true);document.getElementById("labBack").onclick=()=>setLab(false);
 
 let lang="km";
@@ -3392,7 +3392,7 @@ boot();
     const n=IDS.indexOf(e.data.tab);if(n<0)return;
     clearInterval(timer);
     /* Lab Team ជាផ្ទាំងតូចក្នុង Side bar */
-    if(IDS[n]==='lab'){const open=()=>{const b=document.getElementById('labBtn');if(!b||!b.onclick)return false;if(!document.body.classList.contains('lab'))b.click();return true;};if(!open())timer=setInterval(()=>{if(open())clearInterval(timer)},200);return;}
+    if(IDS[n]==='lab'){const open=()=>{const b=document.getElementById('labBtn');if(!b||!b.onclick||!window.__isLab)return false;if(!document.body.classList.contains('lab'))b.click();return true;};if(!open())timer=setInterval(()=>{if(open())clearInterval(timer)},200);return;}
     if(document.body.classList.contains('lab'))document.getElementById('labBack').click();
     const go=()=>{const b=document.querySelectorAll('#tabs button')[n];if(!b)return false;if(!b.hasAttribute('aria-selected'))b.click();window.scrollTo(0,0);return true;};
     if(!go())timer=setInterval(()=>{if(go())clearInterval(timer)},200);

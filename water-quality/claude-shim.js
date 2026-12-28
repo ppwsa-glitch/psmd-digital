@@ -26,6 +26,6 @@
   const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}};
  window.labSigners=async id=>(await api({action:"signers",id})).signers;
  window.claude={use:async n=>{if(n==="downloads")return dl;const me=await login();if(!me)return null;
-  if(n==="user")return{id:async()=>me.name,canEdit:async()=>me.role==="admin",profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:i}]))};
+  if(n==="user")return{id:async()=>me.name,canEdit:async()=>me.role==="admin",isLab:async()=>me.lab===true,profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:i}]))};
   return n==="db"?db:null}};
 })();
