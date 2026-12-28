@@ -1540,7 +1540,7 @@ function mount(parent,spec,o={}){
   const bP=el('button',{class:'btn sm',title:'Download chart as PNG'},'PNG');
   const bC=el('button',{class:'btn sm',title:'Download chart values as CSV'},'CSV');
   btns.append(bT,bP,bC);
-  blk.append(el('div',{class:'chead'},el('b',{},o.title||''),btns));
+  blk.append(el('div',{class:'chead'},el('b',{},o.title||''),o.noBtns?'':btns));
   if(o.sub)blk.append(el('div',{class:'note',style:'margin:0 0 4px'},o.sub));
   blk.append(host,tbl);parent.append(blk);
   const c=Chart(host,spec);
@@ -2104,9 +2104,9 @@ card('ov-tests','overview',VOL_TITLE,'Distribution of Raw Water and Treated Wate
     if(V.view==='plant'){
       const cnt=wts.map(w=>plSel.map(p=>T.pl[p].w[w]||null));
       const tot=plSel.map(p=>T.pl[p].n);
-      spec={xs:plSel.map(p=>D.plants[p]),tipLabels:plSel.map((p,k)=>`${D.plants[p]} — total ${fmtInt(tot[k])} records`),stacked:true,yMin:0,series:wts.map((w,j)=>({type:'bar',name:wInfo(w).name,color:wInfo(w).color,data:cnt[j]})),yTitle:'Number of Test Result Records',xTitle:'Plant',yFmt:fmtInt,valFmt:fmtInt,h:340};
+      spec={xs:plSel.map(p=>D.plants[p]),tipLabels:plSel.map((p,k)=>`${D.plants[p]} — total ${fmtInt(tot[k])} records`),yMin:0,series:wts.map((w,j)=>({type:'line',name:wInfo(w).name,color:wInfo(w).color,data:cnt[j]})),yTitle:'Number of Test Result Records',xTitle:'Plant',yFmt:fmtInt,valFmt:fmtInt,h:340};
       tRows=plSel.map(p=>[D.plants[p],...wts.map(w=>T.pl[p].w[w]||null),T.pl[p].n||null]);
-      mtitle='By Plant · stacked columns of Raw and Treated Water records';
+      mtitle='By Plant · lines of Raw and Treated Water records';
     }else{
       const ws=d=>d-((d+3)%7);const per=V.per;let nb,bucket,label,tip,endDay,rng;const src=per==='week'?[]:idx;
       const ym0=Math.min(...idx.slice(0,1).map(i=>D.ym[i]),...[...new Set(idx.filter(i=>D.day[i]===d0).map(i=>D.ym[i]))]);
@@ -2137,7 +2137,7 @@ card('ov-tests','overview',VOL_TITLE,'Distribution of Raw Water and Treated Wate
       if(monN)out.append(el('p',{class:'note'},`Monthly source records (${fmtInt(monN)}: Raw Water ${fmtInt(monRaw)}, Treated Water ${fmtInt(monTre)}) are monthly values dated the 1st of each month. They are not assigned to an ISO week, cannot be interpreted as weekly records, and are not drawn in the weekly chart or table. They are included in the totals above and reported here separately.`));
       if(skipChart)out.append(el('div',{class:'empty'},'Only Monthly source records are selected, so there are no Daily/Weekly records to group by ISO week. Choose “Daily/Weekly” or “Both (All records)” as the source frequency, or use the Monthly analysis period.'));
       else if(fs.length===2)out.append(el('p',{class:'note'},'Both source frequencies are selected: the weekly bars contain Daily/Weekly source records only.'));}
-    if(!skipChart)mount(out,spec,{title:mtitle,file:'test_result_records_'+V.view+(V.view==='time'?'_'+V.per:''),sub:`Counts are numbers of parameter test-result records, not sampling events. Plants/periods with no records are left empty, not drawn as zero.`});
+    if(!skipChart)mount(out,spec,{noBtns:V.view==='plant',title:mtitle,file:'test_result_records_'+V.view+(V.view==='time'?'_'+V.per:''),sub:`Counts are numbers of parameter test-result records, not sampling events. Plants/periods with no records are left empty, not drawn as zero.`});
     // export filtered records
     const head=['Plant','Date','Time','Water type','Source frequency','Round','Original parameter','Standardized parameter','Result','Original unit','Standardized unit','Source cell'];
     out.append(el('div',{class:'toolbar',style:'margin-top:8px'},el('button',{class:'btn',onclick:()=>saveCSV('filtered_test_result_records',head,idx.map(i=>[D.plants[D.plant[i]],dayStr(D.day[i]),D.times[D.time[i]]||'',D.wts[D.wt[i]],D.freqs[D.freq[i]],D.rounds[D.rnd[i]],D.oparams[D.po[i]],pName(D.cp[i]),D.res[i],D.ounits[D.uo[i]]||'',D.cunits[D.cu[i]],D.src[i]]))},`Export filtered records (CSV, ${fmtInt(total)} rows)`)));
@@ -2922,6 +2922,7 @@ function rcCard(getS,setS,kind,b){
   function build(){wrap.innerHTML='';const S0=getS();
     const out=el('div'),sub=el('div',{class:'csub',style:'font-weight:600;margin:4px 0 8px'});
     const ctrl=rcControls(S0,{trend:kind==='trend',upd:()=>update(),reset:()=>{setS(rcNew(kind));build();}});wrap.append(ctrl,sub,out);
+    if(kind==='trend'){sub.hidden=true;ctrl.querySelector(':scope > p.note').hidden=true;}
     function update(){const S=getS();rcClear(out);ctrl.refresh();
       const fqT={dw:'Daily/Weekly',mo:'Monthly',both:'Daily/Weekly and Monthly (separate panels)'}[S.freq];
       const plT=S.plants.size===D.plants.length?'All 9 plants':[...S.plants].sort((a,c)=>a-c).map(p=>D.plants[p]).join(', ')||'No plant';
@@ -3426,7 +3427,7 @@ boot();
     [/^Daily\/Weekly ([\d,]+) · Monthly ([\d,]+)$/,'ថ្ងៃ/សប្តាហ៍ $1 · ខែ $2'],[/^([\d.]+)% of records$/,'$1% នៃលទ្ធផល'],
     [/^([\d,]+) compliant of ([\d,]+) tests$/,'អនុលោម $1 នៃ $2'],[/^(CNDWQS \(2015\)|WHO \(2022\)) · (Daily\/Weekly|Monthly)$/,(m,a,b)=>a+' · '+(b==='Monthly'?'ប្រចាំខែ':'ថ្ងៃ/សប្តាហ៍')],
     [/^Export filtered records \(CSV, ([\d,]+) rows\)$/,'ទាញយកទិន្នន័យតាមតម្រង (CSV, $1 ជួរ)'],[/^Download all ([\d,]+) filtered rows \(CSV\)$/,'ទាញយកទាំង $1 ជួរ (CSV)'],
-    [/^By Plant · stacked columns of Raw and Treated Water records$/,'តាមរោងចក្រ · ទឹកឆៅ និងទឹកស្អាត'],[/^Over Time · (\w+) grouping, .*$/,(m,g)=>'តាមពេលវេលា · '+({daily:'ប្រចាំថ្ងៃ',weekly:'ប្រចាំសប្តាហ៍',monthly:'ប្រចាំខែ',yearly:'ប្រចាំឆ្នាំ'}[g]||g)],
+    [/^By Plant · lines of Raw and Treated Water records$/,'តាមរោងចក្រ · ទឹកឆៅ និងទឹកស្អាត'],[/^Over Time · (\w+) grouping, .*$/,(m,g)=>'តាមពេលវេលា · '+({daily:'ប្រចាំថ្ងៃ',weekly:'ប្រចាំសប្តាហ៍',monthly:'ប្រចាំខែ',yearly:'ប្រចាំឆ្នាំ'}[g]||g)],
     [/^(Daily\/Weekly|Monthly): (.+) — Raw vs Treated( by plant)?, (Mean|Minimum|Maximum) \(.+\)$/,(m,f,p,bp,s)=>(f==='Monthly'?'ប្រចាំខែ':'ថ្ងៃ/សប្តាហ៍')+'៖ '+p+' — ទឹកឆៅ ធៀបទឹកស្អាត'+(bp?' តាមរោងចក្រ':'')+' ('+ST[s]+')'],
     [/^(.+) — Treated Water results and applicable standard limits$/,'$1 — លទ្ធផលទឹកស្អាត ធៀបកម្រិតស្តង់ដារ'],
     [/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)( \d\d)?$/,(m,a,y)=>MON[a]+(y||'')]
