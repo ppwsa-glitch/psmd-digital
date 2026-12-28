@@ -165,6 +165,7 @@ a{color:var(--brand)}
 /* ---------- dashboard ---------- */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);border-top:4px solid var(--c,var(--brand))}
+a.kpi{display:block;color:inherit;text-decoration:none;cursor:pointer;transition:transform .12s}a.kpi:hover{transform:translateY(-2px);background:var(--surface2)}a.kpi:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .kpi .n{font-size:1.7rem;font-weight:700;line-height:1.15}
 .kpi .l{color:var(--muted);font-size:.82rem}
 .kpi .d{font-size:.78rem;font-weight:600}
@@ -436,7 +437,7 @@ const NAV = [
   { id: "dashboard", kh: "ផ្ទាំងគ្រប់គ្រង", en: "Dashboard", ic: "M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
   { id: "mytask", kh: "កិច្ចការងាររបស់ខ្ញុំ", en: "My Task", ic: "M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9" },
   { id: "calendar", kh: "ប្រតិទិន", en: "Calendar", ic: "M3 6h18v15H3zM8 2v4M16 2v4M3 10h18" },
-  { id: "staff", kh: "បុគ្គលិក និងស្ថានភាព", en: "Staff & Status", ic: "M16 19v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 9a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 19v-2a4 4 0 0 0-3-3.9" },
+  { id: "staff", kh: "បុគ្គលិក និងអង្គភាព", en: "Staff & Organization", ic: "M16 19v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 9a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 19v-2a4 4 0 0 0-3-3.9" },
   { id: "tasks", kh: "សកម្មភាព និងកិច្ចការ", en: "Activities & Tasks", ic: "M9 11l3 3 8-8M4 4h10M4 10h3M4 16h8" },
   { id: "perf", kh: "តារាងរបាយការណ៍សកម្មភាព/ទិន្នន័យ", en: "Performance Reports / Export Data", ic: "M4 20V10M10 20V4M16 20v-7M22 20H2" },
   { id: "settings", kh: "ការកំណត់ និងកំណត់ត្រាសវនកម្ម", en: "Admin Settings & Audit Log", ic: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z", },
@@ -652,7 +653,13 @@ const sumAgg = d => fin(Object.values(d.agg || {}).reduce((t, a) => { for (const
 function paintDashboard(cur, prev, span){
   const dr = S.dash, s = sumAgg(cur), ps = prev ? sumAgg(prev) : null;
   const plants = Object.keys(cur.staffByPlant || {});
-  const kp = (l, n, k, d) => `<div class="kpi" style="--c:var(--st-${k || "p"})"><div class="n">${n}</div><div class="l">${l}</div>${d || ""}</div>`;
+  // KPI card ជា hyperlink៖ go = ទំព័រគោលដៅ, st = តម្រងស្ថានភាព
+  const kp = (l, n, k, d, go, st) => {
+    const ok = v => NAV.some(x => x.id === v && navAllowed(x));
+    if (go === "tasks" && !ok(go)) go = "mytask";
+    const tag = go && ok(go) ? "a" : "div", link = tag === "a" ? ` href="#/${go}" data-go="${go}" data-st="${st || ""}" title="ចុចដើម្បីមើលលម្អិត · Click for detail"` : "";
+    return `<${tag} class="kpi"${link} style="--c:var(--st-${k || "p"})"><div class="n">${n}</div><div class="l">${l}</div>${d || ""}</${tag}>`;
+  };
   const rows = plants.sort().map(p => ({ p, n: cur.staffByPlant[p], st: fin(cur.agg && cur.agg[p]), pst: prev ? fin(prev.agg && prev.agg[p]) : null })).sort((a, b) => b.st.total - a.st.total);
   const seg = k => s.total ? `<i style="width:${s[k] / s.total * 100}%;background:var(--st-${k})" title="${ST[k].en} ${s[k]}"></i>` : "";
   $("#view").innerHTML = `
@@ -666,18 +673,18 @@ function paintDashboard(cur, prev, span){
   </div>
   ${cur.truncated ? '<div class="note">ទិន្នន័យត្រូវបានកាត់បន្ថយ / Truncated by server cap.</div>' : ""}
   <div class="kpis">
-    ${kp("បុគ្គលិក · Staff", cur.staffTotal, "p")}
-    ${kp("កិច្ចការសរុប · Total tasks", s.total, "p")}
-    ${kp("ផែនការ · Planned", s.p, "p", delta(s.p, ps && ps.p, "", true))}
-    ${kp("កំពុងធ្វើ · In progress", s.i, "i")}
-    ${kp("បានបញ្ចប់ · Completed", s.c, "c", delta(s.c, ps && ps.c, "", true))}
-    ${kp("ហួសកំណត់ · Overdue", s.o, "o", delta(s.o, ps && ps.o, "", false))}
-    ${kp("អត្រាបញ្ចប់ · Completion rate", s.rate.toFixed(1) + "%", "c", delta(s.rate, ps && ps.rate, "%", true))}
+    ${kp("បុគ្គលិក · Staff", cur.staffTotal, "p", "", "staff")}
+    ${kp("កិច្ចការសរុប · Total tasks", s.total, "p", "", "tasks")}
+    ${kp("ផែនការ · Planned", s.p, "p", delta(s.p, ps && ps.p, "", true), "tasks", "p")}
+    ${kp("កំពុងធ្វើ · In progress", s.i, "i", "", "tasks", "i")}
+    ${kp("បានបញ្ចប់ · Completed", s.c, "c", delta(s.c, ps && ps.c, "", true), "tasks", "c")}
+    ${kp("ហួសកំណត់ · Overdue", s.o, "o", delta(s.o, ps && ps.o, "", false), "tasks", "o")}
+    ${kp("អត្រាបញ្ចប់ · Completion rate", s.rate.toFixed(1) + "%", "c", delta(s.rate, ps && ps.rate, "%", true), "perf")}
   </div>
   <div class="panelbox"><h3>ការចែកចាយស្ថានភាព · Status distribution (${s.total} សកម្មភាព${s.x ? ` · ${s.x} បានលុបចោល` : ""})</h3>
     <div class="stack" role="img" aria-label="Status distribution">${["c", "i", "p", "o"].map(seg).join("")}</div>
     <div class="legend" style="margin:8px 0 0">${["c", "i", "p", "o"].map(k => `<span class="s-${k}"><i class="dot"></i>${ST[k].kh} ${s[k]}</span>`).join("")}</div></div>
-  <div class="panelbox"><h3>ប្រៀបធៀបតាមរោងចក្រ · By factory</h3>
+  <div class="panelbox"><h3>ប្រៀបធៀបតាមរោងចក្រ · By plant</h3>
     <table class="t"><thead><tr><th>រោងចក្រ · Plant</th><th>បុគ្គលិក</th><th>ផែនការ</th><th>កំពុងធ្វើ</th><th>បានបញ្ចប់</th><th>ហួសកំណត់</th><th>អត្រា · Rate${prev ? " (មុន)" : ""}</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td><b>${esc(plantLabel(r.p))}</b></td><td>${r.n}</td><td>${r.st.p}</td><td>${r.st.i}</td><td>${r.st.c}</td><td>${r.st.o}</td>
       <td><div class="rate"><span class="trk"><i style="width:${r.st.rate}%"></i></span><b>${r.st.rate.toFixed(1)}%</b>${r.pst ? `<small style="color:var(--muted)">(${r.pst.rate.toFixed(1)}%)</small>` : ""}</div></td></tr>`).join("")}
@@ -687,6 +694,10 @@ function paintDashboard(cur, prev, span){
 }
 
 /* ===== events ===== */
+document.addEventListener("click", e => {   // KPI link: យកកាលបរិច្ឆេទ Dashboard និងស្ថានភាពទៅទំព័រគោលដៅ
+  const a = e.target.closest("a.kpi[data-go]"); if (!a) return;
+  Object.assign(p2(), { from: S.dash.from, to: S.dash.to, plant: "", role: "", scope: "", q: "", status: a.dataset.st });
+});
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-nav],[data-act],[data-mode],[data-k],[data-day],#burger,#scrim,#refresh,#theme,#dApply");
   if (!t) return;
@@ -728,7 +739,7 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closePanel(); document.body.classList.remove("nav-open"); } });
 window.addEventListener("hashchange", () => { if (!$("#app").hidden) route(); });
-/* ===== Phase 2: Staff & Status + Activities & Tasks (reuse adminGetCalendarData) ===== */
+/* ===== Phase 2: Staff & Organization + Activities & Tasks (reuse adminGetCalendarData) ===== */
 function p2(){ if (!S.p2) { const t = localISO(); S.p2 = { from: monthStart(t), to: monthEnd(t), plant: "", role: "", status: "", scope: "", q: "" }; } return S.p2; }
 async function loadP2(view){
   const r = p2(), my = ++S.tok;
@@ -869,7 +880,7 @@ document.addEventListener("input", e => {
 
 /* ===== Phase 3: Performance Reports / Export Data (client-side; reuses adminGetCalendarData) ===== */
 const paintP2 = () => ({ staff: paintStaff, tasks: paintTasks, perf: paintPerf, mytask: paintMy })[S.view]();
-const PTYPES = { staff: "តាមបុគ្គលិក · By staff", team: "តាមក្រុម · By team", factory: "តាមរោងចក្រ · By factory", detail: "ទិន្នន័យលម្អិត · Detail (every activity)" };
+const PTYPES = { staff: "តាមបុគ្គលិក · By staff", team: "តាមក្រុម · By team", factory: "តាមរោងចក្រ · By plant", detail: "ទិន្នន័យលម្អិត · Detail (every activity)" };
 const AH = ["សកម្មភាព · Total", "ផែនការ · Planned", "កំពុងធ្វើ · In progress", "បានបញ្ចប់ · Completed", "ហួសកំណត់ · Overdue", "បានលុបចោល · Cancelled", "អត្រា % · Rate"];
 const aRow = k => [k.total, k.p, k.i, k.c, k.o, k.x, k.rate.toFixed(1)];
 function perfData(){
@@ -1316,7 +1327,7 @@ function roleDlg(id){
     <div class="row"><button class="btn" data-dclose>${esc(L("បោះបង់", "Cancel"))}</button><button class="btn primary" id="rdOk">${esc(L("រក្សាទុក", "Save"))}</button></div>`);
   const sel = o.querySelector("#rdRole"), warn = o.querySelector("#rdWarn");
   const upd = () => { const to = sel.value, a = roleIsAdmin(to), was = roleIsAdmin(u.role); warn.hidden = !(a !== was);
-    warn.textContent = a && !was ? L("អ្នកនេះនឹងទទួលបានសិទ្ធិ Admin ពេញលេញ — ឃើញបុគ្គលិក រោងចក្រ និងការកំណត់ទាំងអស់។", "This person will get full Admin access — all staff, factories and these settings.") : L("អ្នកនេះនឹងបាត់បង់សិទ្ធិ Admin។", "This person will lose Admin access."); };
+    warn.textContent = a && !was ? L("អ្នកនេះនឹងទទួលបានសិទ្ធិ Admin ពេញលេញ — ឃើញបុគ្គលិក រោងចក្រ និងការកំណត់ទាំងអស់។", "This person will get full Admin access — all staff, plants and these settings.") : L("អ្នកនេះនឹងបាត់បង់សិទ្ធិ Admin។", "This person will lose Admin access."); };
   sel.addEventListener("change", upd);
   o.querySelector("#rdOk").addEventListener("click", async e => {
     const b = e.currentTarget, to = sel.value; if (to === u.role) return o.remove();
@@ -1372,7 +1383,7 @@ function paintRoles(){
   const heads = d.users.filter(u => String(u.role).indexOf("Head Of ") === 0).length;
   const rows = d.roles.filter(r => r.role.indexOf("Head Of ") !== 0).map(r => ({ name: r.role, n: r.n })).concat(heads ? [{ name: "Head Of …", n: heads }] : []);
   const tier = n => n === "Super Admin" || n === "Supervisor" ? "adm" : n === "Manager" ? "mgr" : n === "Team Leader" ? "tl" : n.indexOf("Head Of") === 0 ? "head" : "staff";
-  const scope = { adm: L("គ្រប់រោងចក្រ និងបុគ្គលិកទាំងអស់", "All factories and staff"), head: L("ការិយាល័យខ្លួន", "Own office"), mgr: L("រោងចក្រខ្លួន", "Own factory"), tl: L("ក្រុមខ្លួន (ក្នុងរោងចក្រ)", "Own team (within factory)"), staff: L("ខ្លួនឯង", "Self only") };
+  const scope = { adm: L("គ្រប់រោងចក្រ និងបុគ្គលិកទាំងអស់", "All plants and staff"), head: L("ការិយាល័យខ្លួន", "Own office"), mgr: L("រោងចក្រខ្លួន", "Own plant"), tl: L("ក្រុមខ្លួន (ក្នុងរោងចក្រ)", "Own team (within plant)"), staff: L("ខ្លួនឯង", "Self only") };
   const order = { adm: 0, head: 1, mgr: 2, tl: 3, staff: 4 };
   rows.sort((a, b) => order[tier(a.name)] - order[tier(b.name)] || a.name.localeCompare(b.name));
   setShell(`<div class="panelbox"><h3>${esc(L("តួនាទី និងសិទ្ធិ", "Roles & permissions"))}</h3><div style="overflow:auto"><table class="t"><thead><tr>
