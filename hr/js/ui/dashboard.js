@@ -2,12 +2,65 @@
 (function () {
   const N = PRDHR, $ = (s) => document.querySelector(s), U = () => N.ui, esc = (s) => U().esc(s);
   let F = { year: 0, unit_text: "", section: "", type: "", gender: "", status: "active" };
+  let charts = [];
+  const destroyCharts = () => { charts.forEach((c) => { try { c.destroy(); } catch (e) {} }); charts = []; };
+  const PALETTE = ["#7857e8", "#4aa3ff", "#16a878", "#e5a13b", "#e35d79", "#a78bfa", "#38bdf8", "#fb7185", "#34d399", "#f59e0b"];
   const nd = (v, suf) => (v == null ? '<span class="k" style="font-size:1rem">No Data</span>' : v + (suf || ""));
-  const bars = (list, id) => { const mx = Math.max(...list.map((b) => b.n), 1); return list.length ? `<div class="tw"><table><tbody>${list.map((b, i) => `<tr data-d="${id}" data-i="${i}" style="cursor:pointer"><td>${esc(b.label)}</td><td>${b.n}</td><td><span style="display:inline-block;height:8px;border-radius:6px;background:linear-gradient(90deg,var(--ac),var(--ac2));width:${Math.max(3, Math.round((b.n / mx) * 110))}px"></span></td></tr>`).join("")}</tbody></table></div>` : '<span class="k">No Data</span>'; };
+  const chartBox = (list, id, kind, h) => {
+    if (!list.length) return '<span class="k">No Data</span>';
+    if (typeof window.Chart === "undefined") {
+      const mx = Math.max(...list.map((b) => b.n), 1);
+      return `<div class="chart-fb">${list.map((b, i) => `<div class="chart-fb-row" data-d="${id}" data-i="${i}"><span>${esc(b.label)}</span><div class="chart-fb-track"><i style="width:${Math.max(3, Math.round((b.n / mx) * 100))}%"></i></div><span class="chart-fb-n">${b.n}</span></div>`).join("")}</div>`;
+    }
+    const ch = h || (kind === "hbar" ? Math.max(150, list.length * 32 + 24) : kind === "doughnut" ? 210 : 200);
+    return `<div class="chart-wrap" style="height:${ch}px"><canvas id="ch-${id}" aria-label="${id}"></canvas></div>`;
+  };
+  const mountChart = (list, id, kind, onPick) => {
+    if (!list.length || typeof window.Chart === "undefined") return;
+    const cv = document.getElementById("ch-" + id); if (!cv) return;
+    const cs = getComputedStyle(document.documentElement), tx = cs.getPropertyValue("--tx").trim() || "#242044", mu = cs.getPropertyValue("--mu").trim() || "#777391", ac = cs.getPropertyValue("--ac").trim() || "#7857e8", font = cs.getPropertyValue("--f-ui").trim() || "system-ui, sans-serif";
+    const labels = list.map((b) => b.label), data = list.map((b) => b.n), tot = data.reduce((s, n) => s + n, 0) || 1;
+    const isDoughnut = kind === "doughnut", isHbar = kind === "hbar";
+    const cfg = {
+      type: isDoughnut ? "doughnut" : "bar",
+      data: {
+        labels,
+        datasets: [{
+          data,
+          backgroundColor: isDoughnut ? labels.map((_, i) => PALETTE[i % PALETTE.length]) : ac + "cc",
+          hoverBackgroundColor: isDoughnut ? labels.map((_, i) => PALETTE[i % PALETTE.length]) : ac,
+          borderRadius: isDoughnut ? 4 : 8,
+          borderWidth: isDoughnut ? 2 : 0,
+          borderColor: "rgba(255,255,255,.85)",
+          maxBarThickness: 28
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: isHbar ? "y" : "x",
+        onClick: (_, els) => { if (els && els.length) onPick(els[0].index); },
+        onHover: (ev, els) => { if (ev.native && ev.native.target) ev.native.target.style.cursor = els.length ? "pointer" : "default"; },
+        plugins: {
+          legend: { display: isDoughnut, position: "right", labels: { color: tx, font: { family: font, size: 12 }, boxWidth: 12, padding: 10 } },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => { const v = ctx.parsed && typeof ctx.parsed === "object" ? (isHbar ? ctx.parsed.x : ctx.parsed.y) : ctx.parsed; return ` ${v} នាក់ (${Math.round((v / tot) * 1000) / 10}%)`; }
+            }
+          }
+        },
+        scales: isDoughnut ? {} : {
+          x: { beginAtZero: true, ticks: { color: mu, precision: 0, font: { family: font, size: 11 } }, grid: { color: isHbar ? "rgba(122,106,174,.14)" : "transparent" } },
+          y: { beginAtZero: true, ticks: { color: isHbar ? tx : mu, precision: 0, font: { family: font, size: 11 } }, grid: { color: isHbar ? "transparent" : "rgba(122,106,174,.14)" } }
+        }
+      }
+    };
+    charts.push(new window.Chart(cv, cfg));
+  };
 
   U().resetDash = () => { F = { year: 0, unit_text: "", section: "", type: "", gender: "", status: "active" }; }; // filters are cleared when the user/role changes
   U().views.home = async function () {
-    const { A, user } = U(), u = user(); $("#ttl").textContent = "ផ្ទាំងគ្រប់គ្រង HR"; $("#crumb").textContent = "ទិដ្ឋភាព › ផ្ទាំងគ្រប់គ្រង";
+    const { A, user } = U(), u = user(); destroyCharts(); $("#ttl").textContent = "ផ្ទាំងគ្រប់គ្រង HR"; $("#crumb").textContent = "ទិដ្ឋភាព › ផ្ទាំងគ្រប់គ្រង";
     if (!(await A.p.count("employees"))) { $("#v").innerHTML = '<div class="glass pan"><b>No Data</b><div class="k">មិនទាន់មានបុគ្គលិក — ទៅ «បញ្ជីបុគ្គលិក» ដើម្បីផ្ទុក Demo 262 ឬ Import Excel។</div></div>'; return; }
     const D = await A.ds.build(u, F), K = D.kpi, nf = (await A.nf.list(u)).slice(0, 5), sel = (id, opts, cur, all0) => `<select id="${id}"><option value="">${all0}</option>${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
     let apCount = 0, docSum = null;
@@ -29,9 +82,9 @@
      ${actionBar}
      <div class="grid kpi-grid">${card("បុគ្គលិកសរុប", K.total, `ស្រី ${K.female} នាក់`, {}, "👥")}${card("បុគ្គលិកកិច្ចសន្យា", K.contract, "ពី Prefix ID", { type: "contract" }, "📝")}${card("ជិតចូលនិវត្តន៍", K.retiring, `ក្នុង ${D.threshold} ឆ្នាំ`, { retireWithin: D.threshold }, "🎓", D.retirementRule)}${card("អត្រាវត្តមាន", nd(K.attendanceRate, "%"), attSub, "#att", "🗓")}${card("ជនឆ្នើម", K.outstandingEver, `ធ្លាប់ទទួលបាន · ឆ្នាំ ${D.year}: ${K.outstandingYear}<br>មធ្យម: ${nd(K.outstandingScoreAvg)} · អតិ: ${nd(K.outstandingScoreMax)} · អប្ប: ${nd(K.outstandingScoreMin)}`, "#awards", "⭐")}${card("មេដាយការងារ", K.medalTotal, `បុគ្គលិក ${K.medalEmployees} នាក់<br>ឆ្នាំ ${D.year}: ${K.medalYear}`, "#awards", "🏅")}<button type="button" id="eduCard" class="glass pan kl kpi-card"><div class="kpi-head"><div class="k">កម្រិតវប្បធម៌</div><span class="kpi-ico" aria-hidden="true">📚</span></div><b class="kpi-val">${D.dist.education.length ? K.total - D.unspecified.education : nd(null)}</b><div class="kpi-sub">${D.dist.education.slice(0, 3).map((b) => `${esc(b.label)}: ${b.n}`).join("<br>")}${D.unspecified.education ? `<br>មិនមានទិន្នន័យ: ${D.unspecified.education} នាក់` : ""}</div></button></div>
      ${dqBar}
-     <div class="two" style="margin-top:12px"><div class="glass pan"><b>តាមនាយកដ្ឋាន/អង្គភាព</b>${bars(D.dist.office, "office")}</div><div class="glass pan"><b>តាមភេទ</b>${bars(D.dist.gender, "gender")}<b style="display:block;margin-top:8px">តាមក្រុមអាយុ</b>${bars(D.dist.age, "age")}</div></div>
-     <div class="two" style="margin-top:12px"><div class="glass pan" id="eduPan"><b>កម្រិតវប្បធម៌</b>${bars(D.dist.education, "education")}<div class="k">មិនមានទិន្នន័យ: ${D.unspecified.education} នាក់</div></div><div class="glass pan"><b>ប្រភេទបុគ្គលិក</b>${bars(D.dist.type, "type")}<b style="display:block;margin-top:8px">ថ្នាក់បុគ្គលិក (A/B/C)</b>${bars(D.dist.staffClass, "staffClass")}<div class="k">មិនមានទិន្នន័យ: ${D.unspecified.staffClass} នាក់</div><b style="display:block;margin-top:8px">ក្របខណ្ឌ</b>${bars(D.dist.framework, "framework")}</div></div>
-     <div class="two" style="margin-top:12px"><div class="glass pan"><b>ឆ្នាំបម្រើការងារ</b>${bars(D.dist.service, "service")}</div><div class="glass pan"><b>ព្យាករណ៍និវត្តន៍ (5 ឆ្នាំ)</b>${bars(D.dist.retirement, "retirement")}</div></div>
+     <div class="two" style="margin-top:12px"><div class="glass pan"><b>តាមនាយកដ្ឋាន/អង្គភាព</b>${chartBox(D.dist.office, "office", "hbar")}</div><div class="glass pan"><b>តាមភេទ</b>${chartBox(D.dist.gender, "gender", "doughnut", 180)}<b style="display:block;margin-top:14px">តាមក្រុមអាយុ</b>${chartBox(D.dist.age, "age", "bar", 185)}</div></div>
+     <div class="two" style="margin-top:12px"><div class="glass pan" id="eduPan"><b>កម្រិតវប្បធម៌</b>${chartBox(D.dist.education, "education", "hbar")}<div class="k" style="margin-top:6px">មិនមានទិន្នន័យ: ${D.unspecified.education} នាក់</div></div><div class="glass pan"><b>ប្រភេទបុគ្គលិក</b>${chartBox(D.dist.type, "type", "doughnut", 175)}<b style="display:block;margin-top:12px">ថ្នាក់បុគ្គលិក (A/B/C)</b>${chartBox(D.dist.staffClass, "staffClass", "bar", 160)}<div class="k" style="margin-top:4px">មិនមានទិន្នន័យ: ${D.unspecified.staffClass} នាក់</div><b style="display:block;margin-top:12px">ក្របខណ្ឌ</b>${chartBox(D.dist.framework, "framework", "hbar")}</div></div>
+     <div class="two" style="margin-top:12px"><div class="glass pan"><b>ឆ្នាំបម្រើការងារ</b>${chartBox(D.dist.service, "service", "bar", 200)}</div><div class="glass pan"><b>ព្យាករណ៍និវត្តន៍ (5 ឆ្នាំ)</b>${chartBox(D.dist.retirement, "retirement", "bar", 200)}</div></div>
      <div class="two" style="margin-top:12px"><div class="glass pan"><b>ទិដ្ឋភាពការអនុវត្តការងារ ${D.year}</b><div class="grid" style="margin-top:8px"><div class="glass pan"><div class="k">មធ្យមពិន្ទុ (Calculated)</div><b style="font-size:1.4rem">${nd(D.perf.avg)}</b></div><div class="glass pan"><div class="k">បានវាយតម្លៃ</div><b style="font-size:1.4rem">${D.perf.evaluated}</b></div></div><a href="#perf">ព័ត៌មានលម្អិត →</a></div>
      <div class="glass pan"><b>ការជូនដំណឹង HR</b><div class="tw"><table><tbody>${nf.map((n) => `<tr><td><span class="chip ${n.priority === "high" ? "er" : "wa"}">${n.priority === "high" ? "ខ្ពស់" : "មធ្យម"}</span></td><td>${esc(n.title)}</td><td><a href="${esc(n.link)}">បើក</a></td></tr>`).join("") || '<tr><td class="k">No Data — គ្មានការជូនដំណឹង</td></tr>'}</tbody></table></div><a href="#notif">ទាំងអស់ →</a></div></div>`;
     const set = (id, k, num) => ($("#" + id).onchange = () => { F[k] = num ? +$("#" + id).value : $("#" + id).value; U().views.home(); }); set("fy", "year", true); set("fu", "unit_text"); set("fs", "section"); set("ft", "type"); set("fg", "gender"); set("fa", "status");
@@ -39,6 +92,7 @@
     $("#fc").onclick = () => { F = { year: 0, unit_text: "", section: "", type: "", gender: "", status: "active" }; U().views.home(); };
     const base = () => Object.fromEntries(Object.entries({ unit_text: F.unit_text, section: F.section, type: F.type, gender: F.gender }).filter(([, v]) => v));
     $("#v").querySelectorAll("button[data-f]").forEach((b) => (b.onclick = () => U().openDirectory(Object.assign(base(), JSON.parse(b.dataset.f)))));
-    $("#v").querySelectorAll("tr[data-d]").forEach((r) => (r.onclick = () => U().openDirectory(Object.assign(base(), D.dist[r.dataset.d][+r.dataset.i].filter))));
+    $("#v").querySelectorAll("[data-d]").forEach((r) => (r.onclick = () => U().openDirectory(Object.assign(base(), D.dist[r.dataset.d][+r.dataset.i].filter))));
+    [["office", "hbar"], ["gender", "doughnut"], ["age", "bar"], ["education", "hbar"], ["type", "doughnut"], ["staffClass", "bar"], ["framework", "hbar"], ["service", "bar"], ["retirement", "bar"]].forEach(([id, kind]) => mountChart(D.dist[id], id, kind, (i) => U().openDirectory(Object.assign(base(), D.dist[id][i].filter))));
   };
 })();

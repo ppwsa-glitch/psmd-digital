@@ -233,3 +233,16 @@ dialog{background:rgba(250,248,255,.94);border:1px solid rgba(255,255,255,.9);bo
 .dq-chips{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 .kpi-act{display:inline-block;margin-top:4px;font-size:.74rem;font-weight:700;color:var(--ac)}
 
+/* ===== Visualization & Architecture: Chart.js containers, session warning & draft bar ===== */
+.chart-wrap{position:relative;width:100%;margin-top:8px}
+.chart-wrap canvas{width:100%!important;height:100%!important;cursor:pointer}
+.chart-fb{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.chart-fb-row{display:grid;grid-template-columns:minmax(90px,42%) 1fr 38px;gap:8px;align-items:center;font-size:.82rem;cursor:pointer;padding:2px 0}
+.chart-fb-track{height:9px;border-radius:99px;background:rgba(122,106,174,.12);overflow:hidden}
+.chart-fb-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.chart-fb-n{text-align:right;font-weight:700;color:var(--tx)}
+.session-warn{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:260;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-radius:14px;background:rgba(146,64,14,.96);color:#fff;font-size:.84rem;box-shadow:0 14px 36px rgba(20,12,60,.3);max-width:min(94vw,640px)}
+.session-warn.er{background:rgba(159,18,57,.96)}
+.session-warn a,.session-warn button{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:9px;padding:4px 10px;font:inherit;font-size:.78rem;text-decoration:none;cursor:pointer}
+.draft-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;border-radius:10px;background:rgba(229,161,59,.14);border:1px solid rgba(229,161,59,.4);font-size:.82rem}
+
