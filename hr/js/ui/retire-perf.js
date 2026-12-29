@@ -10,7 +10,7 @@
     const { A, user, can } = U(), u = user(); $("#ttl").textContent = "គ្រប់គ្រងការចូលនិវត្តន៍"; $("#crumb").textContent = "ប្រតិបត្តិការ HR › ចូលនិវត្តន៍";
     const R = await A.an.retirement(u), emps = (await A.emp.list(u, { pageSize: 100000 })).items, succ = await A.an.succession(u), byId = Object.fromEntries(emps.map((e) => [e.employee_id, e]));
     let rows = R.rows; if (win === "overdue") rows = rows.filter((r) => r.years_left < 0); else if (win !== "all") rows = rows.filter((r) => r.years_left >= 0 && r.years_left <= +win);
-    const card = (k, l, n) => `<button class="glass pan" data-w="${k}" style="text-align:left;cursor:pointer;border:${win === k ? "2px solid var(--ac)" : "0"}"><div class="k">${l}</div><b style="font-size:1.35rem">${n}</b></button>`;
+    const card = (k, l, n) => `<button type="button" class="glass pan kl kpi-card${win === k ? " is-on" : ""}" data-w="${k}"><div class="k">${l}</div><b class="kpi-val">${n}</b></button>`;
     $("#v").innerHTML = `<div class="glass pan"><b>ក្របខណ្ឌនិវត្តន៍:</b> ${esc(R.rule)} <span class="chip wa">មិនមែនច្បាប់ផ្លូវការ</span>
       ${u.role === "hr_admin" ? `<div class="tools" style="margin-top:8px"><input id="ra" type="number" min="40" max="75" value="${R.ageYears}" style="max-width:90px"> ឆ្នាំ <button class="btn alt" id="rs">រក្សាទុក (កត់ Audit)</button></div>` : ""}<div class="k">គណនាពីថ្ងៃកំណើត (Calculated) · ${R.noData} នាក់គ្មានថ្ងៃកំណើត (No Data)</div></div>
      <div class="grid" style="margin-top:12px">${Object.entries(R.windows).map(([n, c]) => card(n, `ក្នុង ${n} ឆ្នាំ`, c)).join("")}${card("overdue", "ដល់/ហួសអាយុកំណត់", R.overdue)}${card("all", "ទាំងអស់", R.rows.length)}</div>
