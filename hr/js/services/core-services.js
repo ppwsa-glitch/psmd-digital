@@ -91,7 +91,7 @@
       let rows = (await this.p.list("employees")).filter((r) => NS.policy.can(user, "view", r).allow);
       if (!q.includeArchived) rows = rows.filter((r) => !r.archived_at);
       if (q.archivedOnly) rows = (await this.p.list("employees")).filter((r) => r.archived_at);
-      for (const k of ["gender", "unit_text", "section", "position", "framework", "education_level", "staff_class"]) if (q[k]) rows = rows.filter((r) => (q[k] === "__none__" ? !r[k] : r[k] === q[k])); // "__none__" = the "unspecified" bucket
+      for (const k of ["gender", "unit_text", "section", "position", "framework", "education_level", "staff_class", "dob"]) if (q[k]) rows = rows.filter((r) => (q[k] === "__none__" ? !r[k] : r[k] === q[k])); // "__none__" = the "unspecified" bucket
       if (q.search) { const s = text.key(q.search); rows = rows.filter((r) => text.key(r.name_km).includes(s) || text.key(r.name_en).includes(s) || text.key(r.employee_id).includes(s)); }
       const cfg = await this._cfg();
       if (q.type) rows = rows.filter((r) => calc.employmentType(r.employee_id, cfg) === q.type); if (q.ageGroup) rows = rows.filter((r) => calc.ageGroup(calc.age(r.dob)) === q.ageGroup); if (q.serviceBand) rows = rows.filter((r) => calc.serviceBand(calc.yearsOfService(r)) === q.serviceBand);
