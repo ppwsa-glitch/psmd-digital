@@ -195,3 +195,24 @@ dialog{background:rgba(250,248,255,.94);border:1px solid rgba(255,255,255,.9);bo
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
 
+/* ===== Quick Wins: Shared KPI cards, balanced grid, info tooltip & toast ===== */
+.grid.kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+@media(max-width:1180px){.grid.kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){.grid.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.grid.kpi-grid{grid-template-columns:minmax(0,1fr)}}
+.kl{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;margin:0;font:inherit;line-height:inherit;text-align:left;color:inherit;text-decoration:none;cursor:pointer;transition:transform .14s ease,box-shadow .14s ease}
+.kl:hover{transform:translateY(-2px);box-shadow:0 20px 44px rgba(83,66,150,.14),inset 0 1px 0 rgba(255,255,255,.95)}
+.kl:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.kl.is-on{border:2px solid var(--ac)}
+.kpi-card{padding:16px 18px;min-height:118px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.kpi-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kpi-head .k{display:flex;align-items:center;gap:5px;font-weight:600;color:var(--mu)}
+.kpi-ico{width:30px;height:30px;flex:none;border-radius:10px;background:linear-gradient(145deg,rgba(174,151,255,.22),rgba(133,165,255,.14));border:1px solid rgba(255,255,255,.78);display:grid;place-items:center;font-size:.95rem}
+.kpi-val{font-size:1.55rem;font-weight:700;line-height:1.35;margin-top:4px;color:var(--tx)}
+.kpi-sub{color:var(--mu);font-size:.78rem;line-height:1.55;margin-top:2px}
+.info-tip{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:99px;font-size:.68rem;font-style:normal;background:rgba(120,87,232,.14);color:var(--ac);cursor:help;flex:none}
+.toast-box{position:fixed;right:20px;bottom:20px;z-index:250;display:flex;flex-direction:column;gap:8px;max-width:min(92vw,380px);pointer-events:none}
+.toast{padding:11px 16px;border-radius:13px;background:rgba(36,32,68,.94);color:#fff;font-size:.86rem;box-shadow:0 12px 30px rgba(20,12,60,.28);backdrop-filter:blur(12px);animation:vin .2s ease both;pointer-events:auto}
+.toast.ok{background:rgba(20,120,86,.95)}
+.toast.er{background:rgba(190,48,78,.95)}
+

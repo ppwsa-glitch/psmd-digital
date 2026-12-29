@@ -6,7 +6,9 @@
   const user = () => N.remoteUser || (USERS[$("#role").value] = USERS[$("#role").value] || { id: "u-" + $("#role").value, role: $("#role").value }), can = (a, r) => N.policy.can(user(), a, r).allow, nd = (v) => (v == null || v === "" ? '<span class="k">No Data</span>' : esc(v));
   const MARITAL = { yes: "រៀបការ", no: "មិនទាន់រៀបការ/ផ្សេងៗ" }, TYPE = { permanent: "ពេញសិទ្ធិ", contract: "កិច្ចសន្យា", trial: "សាកល្បង" };
   const ORIGIN = { imported: "Imported", demo: "Demo", "demo-v7": "Demo (V7)", manual: "Manual" };
-  const toast = (m, bad) => { $("#crumb").innerHTML = `<span class="${bad ? "er" : "ok"}">${esc(m)}</span>`; };
+  const toast = (m, bad) => { let box = $("#toastBox"); if (!box) { box = document.createElement("div"); box.id = "toastBox"; box.className = "toast-box"; box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite"); document.body.appendChild(box); } const el = document.createElement("div"); el.className = "toast " + (bad ? "er" : "ok"); el.textContent = m; box.appendChild(el); setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .2s"; setTimeout(() => el.remove(), 220); }, 3000); };
+  N.ui.toast = toast;
+  let qTm = 0;
 
   async function boot() {
     try { A.p = await N.createProvider(); } catch (e) { if (N.gate && (N.GATE_CODES.includes(e.code) || e.code === "network")) return N.gate(e.code, e); throw e; }
@@ -62,7 +64,8 @@
   }
 
   /* ---------------- directory ---------------- */
-  async function directory() {
+  async function directory(keepFocus) {
+    const prevSel = keepFocus && $("#q") ? [$("#q").selectionStart, $("#q").selectionEnd] : null;
     $("#ttl").textContent = "បញ្ជីបុគ្គលិក"; $("#crumb").textContent = "មនុស្ស › បញ្ជីបុគ្គលិក";
     const all = (await A.emp.list(user(), { pageSize: 5000, includeArchived: true })).items, uniq = (k) => [...new Set(all.map((e) => e[k]).filter(Boolean))].sort();
     const q = { search: S.q, gender: S.gender, section: S.section, position: S.position, sortBy: S.sortBy, desc: S.desc, page: S.page, pageSize: 25, includeArchived: S.archived }, r = await A.emp.list(user(), Object.assign({}, q, S.extra));
@@ -74,7 +77,10 @@
       <div class="glass tw"><table><thead><tr><th>និយោជិត</th><th>ID</th><th>តួនាទី</th><th>ផ្នែក</th><th>ភេទ</th><th>អាយុ</th><th>ប្រភេទ</th></tr></thead><tbody>${r.items.length ? r.items.map((e) => `<tr data-id="${esc(e.employee_id)}" class="${e.archived_at ? "arch" : ""}"><td><span class="av">${esc((e.name_km || "?")[0])}</span>${esc(e.name_km)}</td><td>${esc(e.employee_id)}</td><td>${nd(e.position)}</td><td>${nd(e.section || e.unit_text)}</td><td>${nd(e.gender)}</td><td>${e.calc.age ?? '<span class="k">No Data</span>'}</td><td><span class="chip ${e.calc.employment_type === "contract" ? "wa" : ""}">${TYPE[e.calc.employment_type] || "—"}</span></td></tr>`).join("") : `<tr><td colspan="7" class="k" style="padding:20px;text-align:center">រកមិនឃើញលទ្ធផល</td></tr>`}</tbody></table></div>
       <div class="pg"><button class="btn alt" id="pv" ${S.page <= 1 ? "disabled" : ""}>‹</button><span>ទំព័រ ${S.page} / ${pages}</span><button class="btn alt" id="nx" ${S.page >= pages ? "disabled" : ""}>›</button></div>`;
     const set = (k, v) => () => { S[k] = typeof v === "function" ? v() : v; if (k !== "page") S.page = 1; directory(); };
-    $("#q").onchange = set("q", () => $("#q").value); $("#fg").onchange = set("gender", () => $("#fg").value); $("#fs").onchange = set("section", () => $("#fs").value); $("#fp").onchange = set("position", () => $("#fp").value); $("#so").onchange = set("sortBy", () => $("#so").value); $("#fa").onchange = set("archived", () => $("#fa").checked);
+    if (keepFocus && $("#q")) { const qi = $("#q"); qi.focus(); if (prevSel && prevSel[0] != null) try { qi.setSelectionRange(prevSel[0], prevSel[1]); } catch (e) { /* ignore */ } }
+    $("#q").oninput = () => { clearTimeout(qTm); const val = $("#q").value; qTm = setTimeout(() => { S.q = val; S.page = 1; directory(true); }, 250); };
+    $("#q").onkeydown = (e) => { if (e.key === "Enter") { clearTimeout(qTm); S.q = $("#q").value; S.page = 1; directory(true); } };
+    $("#fg").onchange = set("gender", () => $("#fg").value); $("#fs").onchange = set("section", () => $("#fs").value); $("#fp").onchange = set("position", () => $("#fp").value); $("#so").onchange = set("sortBy", () => $("#so").value); $("#fa").onchange = set("archived", () => $("#fa").checked);
     $("#pv").onclick = set("page", () => S.page - 1); $("#nx").onclick = set("page", () => S.page + 1);
     $("#v").querySelector("tbody").onclick = (e) => { const tr = e.target.closest("tr[data-id]"); if (tr) location.hash = "#e/" + encodeURIComponent(tr.dataset.id); };
     if ($("#ad")) $("#ad").onclick = () => form(null);
@@ -105,7 +111,7 @@
     let seq = 0; const show = async () => { const t = S.tab, my = ++seq; $("#v").querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.t === t)); const html = body[t] ? body[t]() : await relatedTab(t, id); if (my === seq) $("#tb").innerHTML = html; }; // ignore stale async renders
     $("#v").querySelector(".tabs").onclick = (ev) => { if (ev.target.dataset.t) { S.tab = ev.target.dataset.t; show(); } }; show();
     if ($("#ed")) $("#ed").onclick = async () => form(await A.p.get("employees", id));
-    if ($("#ar")) $("#ar").onclick = () => { const r = prompt("មូលហេតុ Archive (កំណត់ត្រាមិនត្រូវបានលុបទេ)", ""); if (r === null) return; A.emp.archive(user(), id, r).then(() => { toast("បាន Archive"); route(); }); };
+    if ($("#ar")) $("#ar").onclick = () => { $("#dc").innerHTML = `<h3>Archive បុគ្គលិក ${esc(e.employee_id)}</h3><p class="k" style="margin:6px 0 10px">កំណត់ត្រានឹងមិនត្រូវបានលុបទេ — អាច Restore មកវិញបាន។</p><div class="fm"><label>មូលហេតុ Archive<input id="arReason" type="text" placeholder="ឧ. លាឈប់, ចូលនិវត្តន៍…"></label></div><div id="arErr" class="msg er"></div><button type="button" class="btn er" id="arOk">Archive</button>`; dg.showModal(); $("#arReason").focus(); $("#arOk").onclick = async () => { try { const r = $("#arReason").value.trim(); await A.emp.archive(user(), id, r); dg.close(); toast("បាន Archive បុគ្គលិក"); route(); } catch (x) { $("#arErr").textContent = x.message; } }; };
     if ($("#rs")) $("#rs").onclick = () => A.emp.restore(user(), id).then(() => { toast("បាន Restore"); route(); });
   }
   async function relatedTab(t, id) {
