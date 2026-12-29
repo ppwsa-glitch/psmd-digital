@@ -78,7 +78,7 @@
         dist: { office: count((e) => e.unit_text || "មិនបានបញ្ជាក់", null, (k) => ({ unit_text: k === "មិនបានបញ្ជាក់" ? "__none__" : k })), gender: count((e) => e.gender, null, (k) => ({ gender: k })), age: count((e) => e.calc.age_group, null, (k) => ({ ageGroup: k }), ["<25", "25–34", "35–44", "45–54", "55+"]), education: count((e) => e.education_level, null, (k) => ({ education_level: k })),
           type: count((e) => e.calc.employment_type, (k) => T[k] || k, (k) => ({ type: k })), staffClass: count((e) => e.staff_class, (k) => "ថ្នាក់ " + k, (k) => ({ staff_class: k })), framework: count((e) => e.framework, null, (k) => ({ framework: k })), service: count((e) => e.calc.service_band, null, (k) => ({ serviceBand: k }), ["<5", "5–9", "10–19", "20–29", "30+"]),
           retirement: Object.entries(retYear).sort().map(([k, n]) => ({ key: k, label: k, n, filter: { retireYear: k, retireWithin: 5 } })) },
-        unspecified: { education: rows.filter((e) => !e.education_level).length, staffClass: rows.filter((e) => !e.staff_class).length },
+        unspecified: { education: rows.filter((e) => !e.education_level).length, staffClass: rows.filter((e) => !e.staff_class).length, dob: rows.filter((e) => !e.dob).length, position: rows.filter((e) => !e.position).length, section: rows.filter((e) => !e.section).length, framework: rows.filter((e) => !e.framework).length },
         perf: { avg: calc.avg(pv), evaluated: pv.length, year }, options: { unit_text: [...new Set(all.map((e) => e.unit_text).filter(Boolean))].sort(), section: [...new Set(all.map((e) => e.section).filter(Boolean))].sort() } };
     }
   }
