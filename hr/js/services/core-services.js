@@ -3,6 +3,8 @@
    the same can()/mask() contract must be re-implemented server-side (e.g. Firebase rules / backend). */
 (function (g) {
   const NS = (g.PRDHR = g.PRDHR || {});
+  // unit_text = "ការិយាល័យ / ទីតាំង" → org, site
+  NS.unitParts = (t) => { const p = String(t || "").split("/").map((x) => x.trim()).filter(Boolean); return { org: p[0] || "", site: p.slice(1).join(" / ") }; };
   const { calc, validators, text, dates } = NS;
 
   /* ---------------- policy ---------------- */
@@ -91,6 +93,8 @@
       let rows = (await this.p.list("employees")).filter((r) => NS.policy.can(user, "view", r).allow);
       if (!q.includeArchived) rows = rows.filter((r) => !r.archived_at);
       if (q.archivedOnly) rows = (await this.p.list("employees")).filter((r) => r.archived_at);
+      if (q.org) rows = rows.filter((r) => NS.unitParts(r.unit_text).org === q.org);
+      if (q.site) rows = rows.filter((r) => (NS.unitParts(r.unit_text).site || "__none__") === q.site);
       for (const k of ["gender", "unit_text", "section", "position", "framework", "education_level", "staff_class", "dob"]) if (q[k]) rows = rows.filter((r) => (q[k] === "__none__" ? !r[k] : r[k] === q[k])); // "__none__" = the "unspecified" bucket
       if (q.search) { const s = text.key(q.search); rows = rows.filter((r) => text.key(r.name_km).includes(s) || text.key(r.name_en).includes(s) || text.key(r.employee_id).includes(s)); }
       const cfg = await this._cfg();

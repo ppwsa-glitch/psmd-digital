@@ -21,7 +21,7 @@
   };
   window.addEventListener("prdhr:session-warn", () => showSessionWarn("⚠ សម័យចូលប្រើជិតផុតកំណត់ (~5 នាទីទៀត) — សូមរក្សាទុកទិន្នន័យដែលកំពុងកែ!", false));
   window.addEventListener("prdhr:auth-lost", () => showSessionWarn("🔒 សម័យចូលប្រើផុតកំណត់ — ទម្រង់របស់អ្នកនៅរក្សាទុកបណ្ដោះអាសន្ន! សូមចូលម្តងទៀតក្នុង Tab ថ្មី។", true));
-  const FILTER_LABEL = { unit_text: "អង្គភាព", section: "ផ្នែក", position: "តួនាទី", gender: "ភេទ", education_level: "កម្រិតវប្បធម៌", staff_class: "ថ្នាក់បុគ្គលិក", framework: "ក្របខណ្ឌ", dob: "ថ្ងៃកំណើត", type: "ប្រភេទ", ageGroup: "ក្រុមអាយុ", serviceBand: "ឆ្នាំបម្រើ", retireWithin: "ជិតចូលនិវត្តន៍ (ឆ្នាំ)", retireYear: "ឆ្នាំនិវត្តន៍" };
+  const FILTER_LABEL = { org: "ការិយាល័យ/អង្គភាព", site: "រោងចក្រ/ទីតាំង", unit_text: "អង្គភាព", section: "ផ្នែក", position: "តួនាទី", gender: "ភេទ", education_level: "កម្រិតវប្បធម៌", staff_class: "ថ្នាក់បុគ្គលិក", framework: "ក្របខណ្ឌ", dob: "ថ្ងៃកំណើត", type: "ប្រភេទ", ageGroup: "ក្រុមអាយុ", serviceBand: "ឆ្នាំបម្រើ", retireWithin: "ជិតចូលនិវត្តន៍ (ឆ្នាំ)", retireYear: "ឆ្នាំនិវត្តន៍" };
 
   async function boot() {
     try { A.p = await N.createProvider(); } catch (e) { if (N.gate && (N.GATE_CODES.includes(e.code) || e.code === "network")) return N.gate(e.code, e); throw e; }
