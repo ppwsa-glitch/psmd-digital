@@ -10,6 +10,17 @@
   N.ui.toast = toast;
   let qTm = 0, dirOpts = null, dirOptsKey = "";
   const clearDirOpts = () => { dirOpts = null; dirOptsKey = ""; };
+  const DRAFT_KEY = "prdhr_emp_draft_v1";
+  const showSessionWarn = (msg, isErr) => {
+    let el = $("#sessWarn");
+    if (!el) { el = document.createElement("div"); el.id = "sessWarn"; document.body.appendChild(el); }
+    el.className = "session-warn" + (isErr ? " er" : "");
+    const hub = (window.PRDHR_CONFIG && window.PRDHR_CONFIG.HUB_URL) || "../index.html";
+    el.innerHTML = `<span>${esc(msg)}</span><a href="${esc(hub)}" target="_blank" rel="noopener">បើក Hub (Tab ថ្មី)</a><button type="button" id="swClose">បិទ</button>`;
+    $("#swClose").onclick = () => el.remove();
+  };
+  window.addEventListener("prdhr:session-warn", () => showSessionWarn("⚠ សម័យចូលប្រើជិតផុតកំណត់ (~5 នាទីទៀត) — សូមរក្សាទុកទិន្នន័យដែលកំពុងកែ!", false));
+  window.addEventListener("prdhr:auth-lost", () => showSessionWarn("🔒 សម័យចូលប្រើផុតកំណត់ — ទម្រង់របស់អ្នកនៅរក្សាទុកបណ្ដោះអាសន្ន! សូមចូលម្តងទៀតក្នុង Tab ថ្មី។", true));
   const FILTER_LABEL = { unit_text: "អង្គភាព", section: "ផ្នែក", position: "តួនាទី", gender: "ភេទ", education_level: "កម្រិតវប្បធម៌", staff_class: "ថ្នាក់បុគ្គលិក", framework: "ក្របខណ្ឌ", dob: "ថ្ងៃកំណើត", type: "ប្រភេទ", ageGroup: "ក្រុមអាយុ", serviceBand: "ឆ្នាំបម្រើ", retireWithin: "ជិតចូលនិវត្តន៍ (ឆ្នាំ)", retireYear: "ឆ្នាំនិវត្តន៍" };
 
   async function boot() {
@@ -99,9 +110,16 @@
   /* ---------------- add / edit ---------------- */
   const FIELDS = [["employee_id", "Employee ID", "text", 1], ["name_km", "ឈ្មោះខ្មែរ *", "text"], ["name_en", "English Name", "text"], ["gender", "ភេទ", "sel", 0, ["", "ប្រុស", "ស្រី"]], ["dob", "ថ្ងៃកំណើត", "date"], ["position", "តួនាទី", "text"], ["section", "ផ្នែក", "text"], ["unit_text", "នាយកដ្ឋាន/អង្គភាព/ការិយាល័យ", "text"], ["education_level", "កំរិតវប្បធម៌", "text"], ["framework", "ក្របខណ្ឌ", "text"], ["start_framework", "ថ្ងៃចូលបម្រើ (ក្របខណ្ឌ)", "date"], ["phone", "ទូរស័ព្ទ 🔒", "text"]];
   function form(e) {
-    const edit = !!e; $("#dc").innerHTML = `<h3>${edit ? "កែប្រែ " + esc(e.employee_id) : "បន្ថែមបុគ្គលិកថ្មី"}</h3><div class="fm">${FIELDS.map(([k, l, t, c, o]) => { if (k === "phone" && !can("viewSensitive")) return ""; const v = e ? e[k] : ""; return `<label>${l}${t === "sel" ? `<select name="${k}">${o.map((x) => `<option ${x === v ? "selected" : ""}>${x}</option>`).join("")}</select>` : `<input name="${k}" type="${t}" value="${esc(v)}" ${edit && k === "employee_id" ? "disabled" : ""}>`}</label>`; }).join("")}</div><div id="fe" class="msg er"></div><button class="btn" id="sv">រក្សាទុក</button>`;
+    const edit = !!e, draftId = edit ? e.employee_id : "__new__";
+    let savedDraft = null;
+    try { const raw = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null"); if (raw && raw.id === draftId && raw.data) savedDraft = raw.data; } catch (err) { /* ignore */ }
+    $("#dc").innerHTML = `<h3>${edit ? "កែប្រែ " + esc(e.employee_id) : "បន្ថែមបុគ្គលិកថ្មី"}</h3>${savedDraft ? `<div class="draft-bar"><span>💾 មានទិន្នន័យព្រាងដែលមិនទាន់រក្សាទុក</span><div><button type="button" class="btn alt" id="drLoad">ស្ដារឡើងវិញ</button> <button type="button" class="btn" id="drDrop" style="background:var(--mu)">លុបព្រាង</button></div></div>` : ""}<div class="fm">${FIELDS.map(([k, l, t, c, o]) => { if (k === "phone" && !can("viewSensitive")) return ""; const v = e ? e[k] : ""; return `<label>${l}${t === "sel" ? `<select name="${k}">${o.map((x) => `<option ${x === v ? "selected" : ""}>${x}</option>`).join("")}</select>` : `<input name="${k}" type="${t}" value="${esc(v)}" ${edit && k === "employee_id" ? "disabled" : ""}>`}</label>`; }).join("")}</div><div id="fe" class="msg er"></div><button class="btn" id="sv">រក្សាទុក</button>`;
+    const saveDraft = () => { try { const data = {}; $("#dc").querySelectorAll("[name]").forEach((i) => { if (!i.disabled) data[i.name] = i.value; }); sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ id: draftId, data, ts: Date.now() })); } catch (err) { /* ignore */ } };
+    $("#dc").querySelectorAll("[name]").forEach((i) => { i.addEventListener("input", saveDraft); i.addEventListener("change", saveDraft); });
+    if ($("#drLoad")) $("#drLoad").onclick = () => { Object.entries(savedDraft).forEach(([k, v]) => { const el = $("#dc").querySelector(`[name="${k}"]`); if (el && !el.disabled) el.value = v; }); $(".draft-bar") && $(".draft-bar").remove(); toast("បានស្ដារទិន្នន័យព្រាង"); };
+    if ($("#drDrop")) $("#drDrop").onclick = () => { try { sessionStorage.removeItem(DRAFT_KEY); } catch (err) {} $(".draft-bar") && $(".draft-bar").remove(); };
     dg.showModal(); $("#sv").onclick = async () => { const d = {}; $("#dc").querySelectorAll("[name]").forEach((i) => { if (i.value !== "" && i.value !== "••••") d[i.name] = i.value; else if (edit && i.value === "" && !i.disabled && e[i.name]) d[i.name] = null; });
-      try { const r = edit ? await A.emp.update(user(), e.employee_id, d) : await A.emp.create(user(), d); if (!r.ok) return ($("#fe").innerHTML = r.errors.map((x) => esc(x.msg)).join("<br>")); clearDirOpts(); dg.close(); toast(edit ? "បានរក្សាទុកការកែប្រែ" : "បានបន្ថែមបុគ្គលិក"); route(); } catch (x) { $("#fe").textContent = x.message; } };
+      try { const r = edit ? await A.emp.update(user(), e.employee_id, d) : await A.emp.create(user(), d); if (!r.ok) return ($("#fe").innerHTML = r.errors.map((x) => esc(x.msg)).join("<br>")); try { sessionStorage.removeItem(DRAFT_KEY); } catch (err) {} clearDirOpts(); dg.close(); toast(edit ? "បានរក្សាទុកការកែប្រែ" : "បានបន្ថែមបុគ្គលិក"); route(); } catch (x) { saveDraft(); $("#fe").textContent = x.message; } };
   }
 
   /* ---------------- employee 360° profile ---------------- */

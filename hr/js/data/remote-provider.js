@@ -64,9 +64,30 @@
     async open() {
       const w = await this.call("hrWhoAmI", {});
       this.identity = w.user; this.hub = w.hub; this.roles = w.roles;
+      this.expiresAt = w.expiresAt || w.sessionExpiresAt || null;
+      this._watchSession();
       await Promise.all(["employees", "system_settings", "roles"].map((s) => this._load(s)));
       this._warm();
       return this;
+    }
+    _watchSession() {
+      clearTimeout(this._warnTm);
+      if (this.expiresAt) {
+        const ms = new Date(this.expiresAt).getTime() - Date.now() - 5 * 60 * 1000;
+        if (ms > 0) this._warnTm = setTimeout(() => { try { window.dispatchEvent(new CustomEvent("prdhr:session-warn", { detail: { expiresAt: this.expiresAt } })); } catch (e) {} }, ms);
+        else if (new Date(this.expiresAt).getTime() > Date.now()) { try { window.dispatchEvent(new CustomEvent("prdhr:session-warn", { detail: { expiresAt: this.expiresAt } })); } catch (e) {} }
+      }
+      if (!this._visBound) {
+        this._visBound = true;
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible" && Date.now() - (this._lastCheck || 0) > 5 * 60 * 1000) {
+            this._lastCheck = Date.now();
+            this.call("hrWhoAmI", {}, 15000).then((w) => {
+              if (w && (w.expiresAt || w.sessionExpiresAt)) { this.expiresAt = w.expiresAt || w.sessionExpiresAt; this._watchSession(); }
+            }, () => {});
+          }
+        });
+      }
     }
     /* --- cache --- */
     _def(n) { const d = NS.schemaByName[n]; if (!d) throw new Error("UNKNOWN_STORE: " + n); return d; }
@@ -168,7 +189,13 @@
     if (!opts.memory && NS.remoteConfigured()) {
       if (!NS.hrSession()) { const e = new Error("NO_SESSION"); e.code = "no_session"; throw e; }
       const p = new RemoteProvider({ apiUrl: CFG().API_URL.trim() });
-      p.onAuthLost = (code, e) => { if (!NS._gated) { NS._gated = true; NS.gate(code, e); } };
+      p.onAuthLost = (code, e) => {
+        if (document.querySelector("dialog[open]")) {
+          try { window.dispatchEvent(new CustomEvent("prdhr:auth-lost", { detail: { code, error: e } })); } catch (err) {}
+          return; // Keep open forms intact so users never lose unsaved edits
+        }
+        if (!NS._gated) { NS._gated = true; NS.gate(code, e); }
+      };
       await p.open(); NS.remote = p;
       /* ផ្ញើ Audit ដែលនៅសល់ពេលបិទ/លាក់ Tab */
       const bye = () => { if (p.aq.length) { try { fetch(p.url, { method: "POST", keepalive: true, body: JSON.stringify({ action: "hrAppendAudit", initData: "", browserSession: NS.hrSession(), payload: { entries: p.aq.slice(0, 100) } }) }); } catch (e) { /* ignore */ } } };
