@@ -3046,6 +3046,7 @@ for(const mq of [matchMedia('(prefers-color-scheme: dark)')])mq.addEventListener
 new MutationObserver(()=>D&&renderTab(activeTab)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 (async function init(){
   try{const c=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),1500))]):null;DL=c||null;}catch(e){DL=null;}
+  if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true})); // រង់ចាំ script ខាងក្រោមកំណត់ F.fg
   const R=decodeSnap(SNAP);R.file=SNAP.file;ingest(R);afterLoad();
 })();
 
