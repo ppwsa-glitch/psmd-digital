@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRD-HR | ប្រព័ន្ធគ្រប់គ្រងលិខិតរដ្ឋបាល (PSMD-Digital V8.0)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;500;600;700&family=Moul&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sidebar-top: #443b77;
+      --sidebar-bottom: #342c5c;
+      --brand-primary: #735bf2;
+      --brand-hover: #5e45e6;
+      --brand-soft: #ede9fe;
+      --sky-accent: #38bdf8;
+      --bg-grad: linear-gradient(135deg, #ecebff 0%, #f5f7ff 45%, #f3ecff 100%);
+      --card-shadow: 0 6px 24px rgba(68, 59, 119, 0.06);
+      --card-border: 1px solid rgba(115, 91, 242, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Khmer OS Battambang', 'Battambang', 'Inter', sans-serif;
+      background: var(--bg-grad);
+      color: #241f46;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .font-muol,
+    #pageTitle,
+    .modal-heading,
+    header h1 {
+      font-family: 'Khmer OS Muol', 'Khmer OS Muol Light', 'Moul', serif !important;
+      font-weight: 400 !important;
+      letter-spacing: 0.01em;
+      line-height: 1.7 !important;
+    }
+
+    .sidebar-bg {
+      background: linear-gradient(180deg, var(--sidebar-top) 0%, var(--sidebar-bottom) 100%);
+    }
+
+    .app-card {
+      background: #ffffff;
+      border-radius: 18px;
+      border: var(--card-border);
+      box-shadow: var(--card-shadow);
+    }
+
+    .kpi-card {
+      background: #ffffff;
+      border-radius: 16px;
+      border: var(--card-border);
+      box-shadow: 0 4px 18px rgba(68, 59, 119, 0.05);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(115, 91, 242, 0.11);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: rgba(235, 232, 255, 0.78);
+      transition: all 0.16s ease;
+      text-align: left;
+      border: 1px solid transparent;
+    }
+
+    .nav-item:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-item.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 14px rgba(24, 18, 56, 0.18);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #7c62ff 0%, #684ce8 100%);
+      color: #ffffff;
+      transition: all 0.16s ease;
+      box-shadow: 0 4px 14px rgba(115, 91, 242, 0.25);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    button, input, select, textarea {
+      font-family: 'Khmer OS Battambang', 'Battambang', 'Inter', sans-serif;
+    }
+
+    .filter-select {
+      background-color: #ffffff;
+      border: 1px solid rgba(115, 91, 242, 0.18);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.83rem;
+      color: #2c2652;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .filter-select:focus {
+      border-color: #735bf2;
+      box-shadow: 0 0 0 3px rgba(115, 91, 242, 0.14);
+    }
+
+    .logo-orb {
+      background: radial-gradient(circle at 30% 30%, #c4b5fd, #7c5cfc 55%, #4c1d95 100%);
+      box-shadow: 0 6px 18px rgba(124, 92, 252, 0.45);
+    }
+
+    .module-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #4f4875;
+      background: transparent;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .module-tab:hover {
+      background: rgba(115, 91, 242, 0.08);
+      color: #2f2659;
+    }
+
+    .module-tab.active {
+      background: linear-gradient(135deg, #7c62ff 0%, #684ce8 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(115, 91, 242, 0.28);
+    }
+
+    .module-tab .tab-count {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(115, 91, 242, 0.12);
+      color: #5b46d9;
+      font-weight: 700;
+    }
+
+    .module-tab.active .tab-count {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(115, 91, 242, 0.24);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(115, 91, 242, 0.4);
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .app-main {
+        margin-left: 0 !important;
+        padding: 0 !important;
+      }
+      .app-card {
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+      }
+    }
+  </style>
+</head>
+<body class="overflow-x-hidden">
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-[1px] z-30 hidden lg:hidden no-print"></div>
+
+  <div class="min-h-screen flex">
+    <!-- Left Sidebar (Matching PRD-HR V8.0) -->
+    <aside id="sidebar" class="sidebar-bg text-white w-64 shrink-0 fixed inset-y-0 left-0 z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between p-4 shadow-2xl no-print">
+      <div class="space-y-5 overflow-y-auto pr-1">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between px-1 pt-1">
+          <div class="flex items-center gap-3">
+            <div class="logo-orb w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
+              <i data-lucide="file-stack" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+              <div class="font-bold text-base tracking-tight leading-tight">PRD-HR</div>
+              <div class="text-[11px] text-indigo-200/80 font-medium">PSMD-Digital - V8.0</div>
+            </div>
+          </div>
+          <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg hover:bg-white/10" aria-label="បិទម៉ឺនុយ">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Host PRD-HR Sidebar Preview (matching screenshot) -->
+        <div>
+          <div class="px-3 mb-1.5 text-[11px] font-semibold text-indigo-200/60 tracking-wide">ទិដ្ឋភាព</div>
+          <nav class="space-y-0.5">
+            <button type="button" class="nav-item host-nav-item" data-host="ផ្ទាំងគ្រប់គ្រង HR">
+              <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+              <span>ផ្ទាំងគ្រប់គ្រង</span>
+            </button>
+          </nav>
+        </div>
+
+        <div>
+          <div class="px-3 mb-1.5 text-[11px] font-semibold text-indigo-200/60 tracking-wide">មនុស្ស</div>
+          <nav class="space-y-0.5">
+            <button type="button" class="nav-item host-nav-item" data-host="បញ្ជីបុគ្គលិក">
+              <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+              <span>បញ្ជីបុគ្គលិក</span>
+            </button>
+            <button type="button" class="nav-item host-nav-item" data-host="រចនាសម្ព័ន្ធ">
+              <i data-lucide="network" class="w-4 h-4 shrink-0"></i>
+              <span>រចនាសម្ព័ន្ធ</span>
+            </button>
+            <button type="button" class="nav-item host-nav-item" data-host="ប្រវត្តិអាជីព">
+              <i data-lucide="badge-check" class="w-4 h-4 shrink-0"></i>
+              <span>ប្រវត្តិអាជីព</span>
+            </button>
+          </nav>
+        </div>
+
+        <div>
+          <div class="px-3 mb-1.5 text-[11px] font-semibold text-indigo-200/60 tracking-wide">ប្រតិបត្តិការ HR</div>
+          <nav class="space-y-0.5">
+            <button type="button" class="nav-item host-nav-item" data-host="វត្តមាន">
+              <i data-lucide="fingerprint" class="w-4 h-4 shrink-0"></i>
+              <span>វត្តមាន</span>
+            </button>
+            <button type="button" class="nav-item host-nav-item" data-host="ច្បាប់">
+              <i data-lucide="palmtree" class="w-4 h-4 shrink-0"></i>
+              <span>ច្បាប់</span>
+            </button>
+            <button type="button" class="nav-item host-nav-item" data-host="ការអនុម័ត">
+              <i data-lucide="check-square" class="w-4 h-4 shrink-0"></i>
+              <span>ការអនុម័ត</span>
+            </button>
+            <button type="button" class="nav-item host-nav-item" data-host="ចូលនិវត្តន៍">
+              <i data-lucide="sunset" class="w-4 h-4 shrink-0"></i>
+              <span>ចូលនិវត្តន៍</span>
+            </button>
+            <!-- ONE single integrated sidebar item for this module -->
+            <button type="button" class="nav-item active" id="sidebarLettersItem">
+              <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
+              <span class="flex-1">លិខិតរដ្ឋបាល</span>
+              <span id="sidebarTotalCount" class="text-[11px] px-2 py-0.5 rounded-full bg-white/20 font-semibold">0</span>
+            </button>
+          </nav>
+        </div>
+
+        <div>
+          <div class="px-3 mb-1.5 text-[11px] font-semibold text-indigo-200/60 tracking-wide">ការអនុវត្ត & អភិវឌ្ឍ</div>
+          <nav class="space-y-0.5">
+            <button type="button" class="nav-item host-nav-item" data-host="វាយតម្លៃ">
+              <i data-lucide="star" class="w-4 h-4 shrink-0"></i>
+              <span>វាយតម្លៃ</span>
+            </button>
+            <button type="button" class="nav-item host-nav-item" data-host="រង្វាន់ & មេដាយ">
+              <i data-lucide="award" class="w-4 h-4 shrink-0"></i>
+              <span>រង្វាន់ & មេដាយ</span>
+            </button>
+            <button type="button" class="nav-item host-nav-item" data-host="បណ្តុះបណ្តាល">
+              <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0"></i>
+              <span>បណ្តុះបណ្តាល</span>
+            </button>
+          </nav>
+        </div>
+        <input id="jsonImportInput" type="file" accept=".json,application/json" class="hidden" />
+      </div>
+
+      <!-- Bottom Quick Links matching PRD-HR context -->
+      <div class="pt-4 border-t border-white/10 space-y-2">
+        <div class="px-3 text-[11px] text-indigo-200/70 leading-relaxed">
+          នាយកដ្ឋានគ្រប់គ្រងប្រព័ន្ធផលិតកម្ម
+        </div>
+        <button id="btnHubSidebar" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>ត្រឡប់ទៅ Hub</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="app-main flex-1 lg:ml-64 min-w-0 flex flex-col">
+      <!-- Top Bar -->
+      <header class="px-4 sm:px-6 lg:px-8 pt-6 pb-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="openSidebarBtn" class="lg:hidden p-2 rounded-xl bg-white shadow-sm border border-indigo-100 text-indigo-900 no-print" aria-label="បើកម៉ឺនុយ">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="pageTitle" class="font-muol text-lg sm:text-xl text-[#251f49] py-0.5 truncate">
+              ផ្ទាំងគ្រប់គ្រងលិខិតរដ្ឋបាល
+            </h1>
+            <p id="pageBreadcrumb" class="text-xs text-slate-500 mt-0.5 truncate">
+              លិខិតរដ្ឋបាល · ផ្ទាំងគ្រប់គ្រង · នាយកដ្ឋានគ្រប់គ្រងប្រព័ន្ធផលិតកម្ម
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 no-print">
+          <div class="hidden sm:flex items-center gap-2 bg-white/90 border border-indigo-100 rounded-full px-3.5 py-1.5 shadow-sm">
+            <div class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center">
+              <i data-lucide="user" class="w-4 h-4"></i>
+            </div>
+            <div class="text-xs leading-tight">
+              <span class="font-bold text-[#251f49]">សយ វណ្ណា</span>
+              <span class="text-slate-400 mx-1">|</span>
+              <span class="text-slate-500">អ្នកគ្រប់គ្រង HR</span>
+            </div>
+          </div>
+          <button id="btnHubTop" class="btn-primary text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>ត្រឡប់ទៅ Hub</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Horizontal Sub-Tabs inside the single "លិខិតរដ្ឋបាល" sidebar module -->
+      <div class="px-4 sm:px-6 lg:px-8 pb-3 no-print">
+        <div class="app-card px-2.5 py-2 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1" role="tablist" aria-label="ផ្នែករងនៃលិខិតរដ្ឋបាល">
+            <button type="button" class="module-tab active" data-view="dashboard">
+              <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+              <span>ផ្ទាំងគ្រប់គ្រងលិខិត</span>
+            </button>
+            <button type="button" class="module-tab" data-view="incoming">
+              <i data-lucide="inbox" class="w-4 h-4 shrink-0"></i>
+              <span>លិខិតចូល</span>
+              <span id="navIncomingCount" class="tab-count">0</span>
+            </button>
+            <button type="button" class="module-tab" data-view="outgoing">
+              <i data-lucide="send" class="w-4 h-4 shrink-0"></i>
+              <span>លិខិតចេញ</span>
+              <span id="navOutgoingCount" class="tab-count">0</span>
+            </button>
+            <button type="button" class="module-tab" data-view="reports">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+              <span>របាយការណ៍ប្រចាំខែ</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnAddQuick" class="btn-primary text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-xl inline-flex items-center gap-1.5">
+              <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+              <span>បញ្ចូលលិខិតថ្មី</span>
+            </button>
+            <div class="relative">
+              <button type="button" id="btnDataMenu" class="px-3 py-1.5 rounded-xl border border-indigo-200 bg-white hover:bg-indigo-50 text-xs sm:text-sm font-semibold text-[#3c346b] inline-flex items-center gap-1.5 transition">
+                <i data-lucide="database" class="w-4 h-4 text-[#735bf2]"></i>
+                <span>ទិន្នន័យ</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+              </button>
+              <div id="dataMenuDropdown" class="hidden absolute right-0 mt-1.5 w-56 bg-white rounded-2xl shadow-xl border border-indigo-100 py-1.5 z-30">
+                <button type="button" id="btnImportTrigger" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2">
+                  <i data-lucide="upload" class="w-4 h-4"></i>
+                  <span>នាំចូល JSON Backup</span>
+                </button>
+                <button type="button" id="btnExportJson" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>ទាញយក JSON Backup</span>
+                </button>
+                <div class="my-1 border-t border-slate-100"></div>
+                <button type="button" id="btnToggleDemo" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-indigo-700 hover:bg-indigo-50 flex items-center gap-2">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  <span id="demoToggleLabel">បន្ថែមទិន្នន័យសាកល្បង</span>
+                </button>
+                <button type="button" id="btnResetExcel" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-600 hover:bg-slate-50 flex items-center gap-2">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                  <span>កំណត់ទិន្នន័យដើម Excel</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Global Filter Bar -->
+      <section class="px-4 sm:px-6 lg:px-8 pb-4 no-print">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="filterYear" class="filter-select font-semibold min-w-[90px]" aria-label="ឆ្នាំ">
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2027">2027</option>
+            <option value="all">គ្រប់ឆ្នាំ</option>
+          </select>
+
+          <select id="filterMonth" class="filter-select min-w-[125px]" aria-label="ខែ">
+            <option value="all">ខែទាំងអស់</option>
+          </select>
+
+          <select id="filterType" class="filter-select min-w-[145px]" aria-label="ប្រភេទលិខិត">
+            <option value="all">ប្រភេទលិខិតទាំងអស់</option>
+          </select>
+
+          <select id="filterStatus" class="filter-select min-w-[145px]" aria-label="ស្ថានភាព">
+            <option value="all">ស្ថានភាពទាំងអស់</option>
+            <option value="overdue">ហួសកំណត់</option>
+            <option value="កំពុងដំណើរការ">កំពុងដំណើរការ</option>
+            <option value="រង់ចាំដំណើរការ">រង់ចាំដំណើរការ</option>
+            <option value="បានដោះស្រាយ">បានដោះស្រាយ</option>
+            <option value="បានផ្ញើ">បានផ្ញើ</option>
+            <option value="កំពុងរៀបចំ">កំពុងរៀបចំ</option>
+            <option value="រង់ចាំផ្ញើ">រង់ចាំផ្ញើ</option>
+          </select>
+
+          <div class="relative flex-1 min-w-[200px] max-w-xs">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="filterSearch" type="text" placeholder="ស្វែងរកលេខ, ប្រធានបទ..." class="filter-select w-full pl-9" />
+          </div>
+
+          <button id="btnClearFilter" class="btn-primary text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl inline-flex items-center gap-1.5">
+            <i data-lucide="filter-x" class="w-4 h-4"></i>
+            <span>សម្អាត Filter</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Main Dynamic View Container -->
+      <main class="px-4 sm:px-6 lg:px-8 pb-8 space-y-5 flex-1">
+        <!-- VIEW 1: DASHBOARD -->
+        <div id="view-dashboard" class="space-y-5">
+          <div class="text-xs sm:text-sm text-slate-600">
+            ប្រព័ន្ធរបាយការណ៍ និង ស្ថិតិសង្ខេបសម្រាប់ <span id="summaryYearLabel" class="font-semibold text-[#443b77]">ឆ្នាំ 2026</span> · ចុចលើបញ្ជីលិខិត ឬតួលេខដើម្បីពិនិត្យ និងធ្វើបច្ចុប្បន្នភាព។
+          </div>
+
+          <!-- Action Alert Strip (Matching ការងារត្រូវធ្វើ in PRD-HR) -->
+          <div class="app-card px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-sm font-bold text-[#2b2454]">
+              <i data-lucide="pin" class="w-4 h-4 text-rose-500"></i>
+              <span>ការងារត្រូវធ្វើ</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="pillOverdue" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+                <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+                <span>ហួសកំណត់</span>
+                <span id="pillOverdueCount" class="px-1.5 py-0.2 rounded-full bg-rose-600 text-white">0</span>
+              </button>
+              <button id="pillInProgress" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                <span>កំពុងដំណើរការ</span>
+                <span id="pillInProgressCount" class="px-1.5 py-0.2 rounded-full bg-amber-500 text-white">0</span>
+              </button>
+              <button id="pillPending" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
+                <i data-lucide="hourglass" class="w-3.5 h-3.5"></i>
+                <span>រង់ចាំដំណើរការ</span>
+                <span id="pillPendingCount" class="px-1.5 py-0.2 rounded-full bg-indigo-600 text-white">0</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 5 KPI Cards (Exact metrics from Excel Dashboard) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5">
+            <div class="kpi-card p-5 cursor-pointer" data-jump="incoming">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-xs font-semibold text-[#3f3868] leading-snug">លិខិតចូលសរុប</span>
+                <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="inbox" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="kpiIncoming" class="text-3xl font-bold text-[#241f46] mt-2">0</div>
+              <div id="kpiIncomingSub" class="text-xs text-slate-500 mt-1">Total Incoming</div>
+            </div>
+
+            <div class="kpi-card p-5 cursor-pointer" data-jump="outgoing">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-xs font-semibold text-[#3f3868] leading-snug">លិខិតចេញសរុប</span>
+                <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="kpiOutgoing" class="text-3xl font-bold text-[#241f46] mt-2">0</div>
+              <div id="kpiOutgoingSub" class="text-xs text-slate-500 mt-1">Total Outgoing</div>
+            </div>
+
+            <div class="kpi-card p-5 cursor-pointer" data-status-jump="កំពុងដំណើរការ">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-xs font-semibold text-[#3f3868] leading-snug">កំពុងដំណើរការ</span>
+                <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="loader" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="kpiInProgress" class="text-3xl font-bold text-[#241f46] mt-2">0</div>
+              <div id="kpiInProgressSub" class="text-xs text-slate-500 mt-1">In Progress</div>
+            </div>
+
+            <div class="kpi-card p-5 cursor-pointer" data-status-jump="បានដោះស្រាយ">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-xs font-semibold text-[#3f3868] leading-snug">ដោះស្រាយ / ផ្ញើ</span>
+                <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="kpiResolved" class="text-3xl font-bold text-[#241f46] mt-2">0</div>
+              <div id="kpiResolvedSub" class="text-xs text-slate-500 mt-1">Resolved & Sent</div>
+            </div>
+
+            <div class="kpi-card p-5 cursor-pointer" data-status-jump="overdue">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-xs font-semibold text-[#3f3868] leading-snug">ហួសកំណត់</span>
+                <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="kpiOverdue" class="text-3xl font-bold text-rose-600 mt-2">0</div>
+              <div id="kpiOverdueSub" class="text-xs text-slate-500 mt-1">Overdue</div>
+            </div>
+          </div>
+
+          <!-- Completion Progress Bar Strip (Matching ទិន្នន័យមិនទាន់ពេញលេញ in PRD-HR) -->
+          <div class="app-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 flex-wrap">
+              <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2b2454]">
+                <i data-lucide="check-check" class="w-4 h-4 text-[#735bf2]"></i>
+                <span>អត្រាដោះស្រាយលិខិត</span>
+              </span>
+              <span id="completionBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">0% រួចរាល់</span>
+              <div class="w-44 h-2 bg-indigo-100 rounded-full overflow-hidden">
+                <div id="completionBar" class="h-full bg-gradient-to-r from-[#7c5cfc] to-[#38bdf8] rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span id="chipTotalAll" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">សរុប: 0</span>
+              <span id="chipMissingAttachment" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">គ្មានឯកសារភ្ជាប់: 0</span>
+              <span id="chipLateResolved" class="px-2.5 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-200 font-semibold">ដោះស្រាយយឺត: 0</span>
+            </div>
+          </div>
+
+          <!-- Charts Row 1 (Exact PRD-HR style: horizontal bar + donut) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="app-card p-5 lg:col-span-7">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm sm:text-base font-bold text-[#251f49]">តាមប្រភេទលិខិត (ចូល + ចេញ)</h2>
+                <span class="text-xs text-slate-400">7 ប្រភេទ</span>
+              </div>
+              <div class="relative h-72">
+                <canvas id="typeBarChart"></canvas>
+              </div>
+            </div>
+
+            <div class="app-card p-5 lg:col-span-5">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm sm:text-base font-bold text-[#251f49]">សមាមាត្រ លិខិតចូល / ចេញ</h2>
+                <span id="ratioTotalLabel" class="text-xs text-slate-400">សរុប 0</span>
+              </div>
+              <div class="relative h-72 flex items-center justify-center">
+                <canvas id="ratioDonutChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row 2: Monthly trend -->
+          <div class="app-card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 class="text-sm sm:text-base font-bold text-[#251f49]">សរុបលិខិតចូល + ចេញ ប្រចាំខែ</h2>
+              <button class="text-xs font-semibold text-[#735bf2] hover:underline inline-flex items-center gap-1" data-jump="reports">
+                <span>មើលតារាងរបាយការណ៍ពេញ</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div class="relative h-72">
+              <canvas id="monthlyChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Recent Letters Preview -->
+          <div class="app-card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="text-sm sm:text-base font-bold text-[#251f49]">លិខិតថ្មីៗ (ចូល & ចេញ)</h2>
+              <div class="flex items-center gap-2">
+                <button id="btnAddIncFromDash" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition inline-flex items-center gap-1">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> លិខិតចូល
+                </button>
+                <button id="btnAddOutFromDash" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 transition inline-flex items-center gap-1">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> លិខិតចេញ
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left min-w-[760px]">
+                <thead>
+                  <tr class="text-xs text-slate-500 border-b border-indigo-100/80">
+                    <th class="py-2.5 px-3 font-semibold">ប្រភេទ</th>
+                    <th class="py-2.5 px-3 font-semibold">លេខលិខិត</th>
+                    <th class="py-2.5 px-3 font-semibold">ប្រធានបទ</th>
+                    <th class="py-2.5 px-3 font-semibold">អង្គភាពពាក់ព័ន្ធ</th>
+                    <th class="py-2.5 px-3 font-semibold">កាលបរិច្ឆេទ</th>
+                    <th class="py-2.5 px-3 font-semibold">ស្ថានភាព</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">សកម្មភាព</th>
+                  </tr>
+                </thead>
+                <tbody id="recentTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: INCOMING LETTERS REGISTER -->
+        <div id="view-incoming" class="hidden space-y-4">
+          <div class="app-card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#251f49]">បញ្ជីលិខិតចូល (Incoming Letters Register)</h2>
+                <p class="text-xs text-slate-500 mt-0.5">កត់ត្រា តាមដានស្ថានភាព និងឆ្លើយតបលិខិតចូលពីអង្គភាពពាក់ព័ន្ធ</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                <button id="btnExportIncomingCsv" class="px-3.5 py-2 rounded-xl border border-indigo-200 text-indigo-700 bg-white hover:bg-indigo-50 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                  <span>នាំចេញ CSV</span>
+                </button>
+                <button id="btnAddIncoming" class="btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>បន្ថែមលិខិតចូល</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-left min-w-[1160px]">
+                <thead>
+                  <tr class="bg-indigo-50/70 text-[#3c346b] text-xs">
+                    <th class="py-3 px-2.5 font-semibold rounded-l-xl">ល.រ</th>
+                    <th class="py-3 px-2.5 font-semibold">កាលបរិច្ឆេទទទួល</th>
+                    <th class="py-3 px-2.5 font-semibold">លេខលិខិត</th>
+                    <th class="py-3 px-2.5 font-semibold">កាលបរិច្ឆេទលិខិត</th>
+                    <th class="py-3 px-2.5 font-semibold">អង្គភាពផ្ញើ</th>
+                    <th class="py-3 px-2.5 font-semibold">ប្រធានបទ</th>
+                    <th class="py-3 px-2.5 font-semibold">ប្រភេទលិខិត</th>
+                    <th class="py-3 px-2.5 font-semibold">អ្នកទទួល</th>
+                    <th class="py-3 px-2.5 font-semibold">ស្ថានភាព</th>
+                    <th class="py-3 px-2.5 font-semibold">ថ្ងៃផុតកំណត់</th>
+                    <th class="py-3 px-2.5 font-semibold">ថ្ងៃដោះស្រាយ</th>
+                    <th class="py-3 px-2.5 font-semibold">ឯកសារ</th>
+                    <th class="py-3 px-2.5 font-semibold text-right rounded-r-xl">សកម្មភាព</th>
+                  </tr>
+                </thead>
+                <tbody id="incomingTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: OUTGOING LETTERS REGISTER -->
+        <div id="view-outgoing" class="hidden space-y-4">
+          <div class="app-card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#251f49]">បញ្ជីលិខិតចេញ (Outgoing Letters Register)</h2>
+                <p class="text-xs text-slate-500 mt-0.5">កត់ត្រាលិខិតផ្ញើចេញ លិខិតឆ្លើយតប និងឯកសារភ្ជាប់របស់នាយកដ្ឋាន</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                <button id="btnExportOutgoingCsv" class="px-3.5 py-2 rounded-xl border border-sky-200 text-sky-700 bg-white hover:bg-sky-50 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                  <span>នាំចេញ CSV</span>
+                </button>
+                <button id="btnAddOutgoing" class="btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>បន្ថែមលិខិតចេញ</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-left min-w-[1160px]">
+                <thead>
+                  <tr class="bg-sky-50/80 text-[#224563] text-xs">
+                    <th class="py-3 px-2.5 font-semibold rounded-l-xl">ល.រ</th>
+                    <th class="py-3 px-2.5 font-semibold">កាលបរិច្ឆេទធ្វើ</th>
+                    <th class="py-3 px-2.5 font-semibold">លេខលិខិត</th>
+                    <th class="py-3 px-2.5 font-semibold">កាលបរិច្ឆេទផ្ញើ</th>
+                    <th class="py-3 px-2.5 font-semibold">អង្គភាពទទួល</th>
+                    <th class="py-3 px-2.5 font-semibold">ប្រធានបទ</th>
+                    <th class="py-3 px-2.5 font-semibold">ប្រភេទលិខិត</th>
+                    <th class="py-3 px-2.5 font-semibold">អ្នកធ្វើ</th>
+                    <th class="py-3 px-2.5 font-semibold">ស្ថានភាព</th>
+                    <th class="py-3 px-2.5 font-semibold">ថ្ងៃផុតកំណត់</th>
+                    <th class="py-3 px-2.5 font-semibold">ថ្ងៃឆ្លើយតប</th>
+                    <th class="py-3 px-2.5 font-semibold">ឯកសារ</th>
+                    <th class="py-3 px-2.5 font-semibold text-right rounded-r-xl">សកម្មភាព</th>
+                  </tr>
+                </thead>
+                <tbody id="outgoingTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 4: MONTHLY REPORTS (Exact 4 tables from Excel Dashboard) -->
+        <div id="view-reports" class="hidden space-y-5">
+          <div class="app-card p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#251f49]">របាយការណ៍ប្រចាំខែ និងប្រចាំឆ្នាំ</h2>
+              <p class="text-xs text-slate-500 mt-0.5">រៀបចំតាមទម្រង់សន្លឹក <strong>Dashboard</strong> នៃឯកសារ Excel របស់នាយកដ្ឋាន (<span id="reportYearText">ឆ្នាំ 2026</span>)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <button id="btnExportReportCsv" class="px-3.5 py-2 rounded-xl border border-indigo-200 text-indigo-700 bg-white hover:bg-indigo-50 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                <span>នាំចេញរបាយការណ៍ CSV</span>
+              </button>
+              <button id="btnPrintReport" class="btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span>បោះពុម្ពរបាយការណ៍</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Table 1: Incoming by Month x Type -->
+          <div class="app-card p-5">
+            <h3 class="text-sm sm:text-base font-bold text-[#251f49] mb-3">១. លិខិតចូល (Incoming Letters) — ចំនួនតាមប្រភេទ និងខែ</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-center min-w-[800px]" id="reportIncomingTable"></table>
+            </div>
+          </div>
+
+          <!-- Table 2: Outgoing by Month x Type -->
+          <div class="app-card p-5">
+            <h3 class="text-sm sm:text-base font-bold text-[#251f49] mb-3">២. លិខិតចេញ (Outgoing Letters) — ចំនួនតាមប្រភេទ និងខែ</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-center min-w-[800px]" id="reportOutgoingTable"></table>
+            </div>
+          </div>
+
+          <!-- Tables 3 & 4 side by side -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="app-card p-5">
+              <h3 class="text-sm sm:text-base font-bold text-[#251f49] mb-3">៣. សរុបលិខិតចូល + ចេញ ក្នុងមួយខែ</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm text-center" id="reportCombinedMonthTable"></table>
+              </div>
+            </div>
+            <div class="app-card p-5">
+              <h3 class="text-sm sm:text-base font-bold text-[#251f49] mb-3">៤. ចំណាត់ថ្នាក់ប្រភេទលិខិត សរុបទាំងចូល-ចេញ</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm text-center" id="reportCategoryTable"></table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Letter -->
+  <div id="letterModal" class="fixed inset-0 bg-indigo-950/50 backdrop-blur-[2px] z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto border border-indigo-100">
+      <div class="sticky top-0 bg-white px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10 rounded-t-2xl">
+        <div class="flex items-center gap-2.5">
+          <div id="modalIconWrap" class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+            <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="modalTitle" class="font-muol text-sm sm:text-base text-[#251f49]">បញ្ចូលលិខិតថ្មី</h3>
+            <p id="modalSubtitle" class="text-xs text-slate-500">បំពេញព័ត៌មានលម្អិតខាងក្រោម</p>
+          </div>
+        </div>
+        <button id="closeLetterModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="letterForm" class="p-6 space-y-4">
+        <input type="hidden" id="formId" />
+        <input type="hidden" id="formDirection" value="incoming" />
+
+        <!-- Direction Switcher (only shown when adding new) -->
+        <div id="directionSwitchWrap" class="flex p-1 bg-indigo-50 rounded-xl w-fit">
+          <button type="button" data-dir="incoming" class="dir-btn px-4 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm">
+            លិខិតចូល
+          </button>
+          <button type="button" data-dir="outgoing" class="dir-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600">
+            លិខិតចេញ
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label id="lblDatePrimary" class="block text-xs font-semibold text-slate-700 mb-1">កាលបរិច្ឆេទទទួល *</label>
+            <input id="formDatePrimary" type="date" required class="filter-select w-full" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">លេខលិខិត *</label>
+            <input id="formLetterNo" type="text" required placeholder="ឧ. ឈ.ប/២០២៦/០០១២៤" class="filter-select w-full" />
+          </div>
+          <div>
+            <label id="lblDateSecondary" class="block text-xs font-semibold text-slate-700 mb-1">កាលបរិច្ឆេទលិខិត</label>
+            <input id="formDateSecondary" type="date" class="filter-select w-full" />
+          </div>
+          <div>
+            <label id="lblOrg" class="block text-xs font-semibold text-slate-700 mb-1">អង្គភាពផ្ញើ *</label>
+            <input id="formOrg" type="text" required placeholder="ឧ. អង្គភាពលទ្ធកម្ម" class="filter-select w-full" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ប្រធានបទ *</label>
+          <input id="formSubject" type="text" required placeholder="បញ្ចូលប្រធានបទលិខិត..." class="filter-select w-full" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ប្រភេទលិខិត *</label>
+            <select id="formType" required class="filter-select w-full"></select>
+          </div>
+          <div>
+            <label id="lblPerson" class="block text-xs font-semibold text-slate-700 mb-1">អ្នកទទួល</label>
+            <input id="formPerson" type="text" placeholder="ឧ. ការិយាល័យផលិតកម្ម" class="filter-select w-full" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ស្ថានភាព *</label>
+            <select id="formStatus" required class="filter-select w-full"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ថ្ងៃផុតកំណត់</label>
+            <input id="formDueDate" type="date" class="filter-select w-full" />
+          </div>
+          <div>
+            <label id="lblActionDate" class="block text-xs font-semibold text-slate-700 mb-1">កាលបរិច្ឆេទដោះស្រាយ</label>
+            <input id="formActionDate" type="date" class="filter-select w-full" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ឯកសារភ្ជាប់ (ប្រភេទ/ឈ្មោះឯកសារ)</label>
+            <div class="flex gap-2">
+              <input id="formAttachment" type="text" placeholder="ឧ. PDF ឬ file_name.pdf" class="filter-select w-full" />
+              <label class="cursor-pointer px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold inline-flex items-center shrink-0 hover:bg-indigo-100">
+                <i data-lucide="paperclip" class="w-4 h-4"></i>
+                <input id="formAttachmentFile" type="file" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">កំណត់សម្គាល់</label>
+            <input id="formNote" type="text" placeholder="ព័ត៌មានបន្ថែម..." class="filter-select w-full" />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button type="button" id="cancelLetterModal" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50">
+            បោះបង់
+          </button>
+          <button type="submit" class="btn-primary px-5 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>រក្សាទុក</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Detail View -->
+  <div id="detailModal" class="fixed inset-0 bg-indigo-950/50 backdrop-blur-[2px] z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl border border-indigo-100 overflow-hidden">
+      <div class="px-6 py-4 bg-gradient-to-r from-[#443b77] to-[#684ce8] text-white flex items-center justify-between">
+        <div>
+          <span id="detailDirBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/20">លិខិតចូល</span>
+          <h3 id="detailLetterNo" class="text-lg font-bold mt-1">-</h3>
+        </div>
+        <button id="closeDetailModal" class="p-1.5 rounded-lg hover:bg-white/15">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="detailContent" class="p-6 space-y-3 text-sm"></div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
+        <button id="detailReplyBtn" class="hidden px-4 py-2 rounded-xl bg-sky-100 text-sky-800 hover:bg-sky-200 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
+          <i data-lucide="reply" class="w-4 h-4"></i>
+          <span>បង្កើតលិខិតឆ្លើយតប</span>
+        </button>
+        <button id="detailEditBtn" class="px-4 py-2 rounded-xl bg-indigo-100 text-indigo-800 hover:bg-indigo-200 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
+          <i data-lucide="pencil" class="w-4 h-4"></i>
+          <span>កែប្រែ</span>
+        </button>
+        <button id="detailCloseBtn" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs sm:text-sm font-semibold hover:bg-slate-100">
+          បិទ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirm Delete -->
+  <div id="confirmModal" class="fixed inset-0 bg-indigo-950/50 backdrop-blur-[2px] z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 border border-rose-100">
+      <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-3">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+      <h3 class="text-base font-bold text-[#251f49]">បញ្ជាក់ការលុបលិខិត</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 mt-1.5">តើអ្នកពិតជាចង់លុបលិខិតនេះមែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។</p>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50">
+          បោះបង់
+        </button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">
+          លុបចេញ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Hub Switcher Preview -->
+  <div id="hubModal" class="fixed inset-0 bg-indigo-950/50 backdrop-blur-[2px] z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 border border-indigo-100">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="logo-orb w-9 h-9 rounded-xl flex items-center justify-center text-white">
+            <i data-lucide="grid" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-[#251f49]">PSMD-Digital Hub (V8.0)</h3>
+            <p class="text-xs text-slate-500">ម៉ូឌុលដែលភ្ជាប់ក្នុងកម្មវិធី PRD-HR</p>
+          </div>
+        </div>
+        <button id="closeHubModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-sm">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="font-semibold text-slate-700">ផ្ទាំងគ្រប់គ្រង HR</div>
+          <div class="text-xs text-slate-500 mt-0.5">ទិដ្ឋភាព & បុគ្គលិក</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-indigo-50 border-2 border-[#735bf2]">
+          <div class="font-bold text-[#443b77]">លិខិតរដ្ឋបាល ✓</div>
+          <div class="text-xs text-indigo-600 mt-0.5">កំពុងបើកដំណើរការ</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="font-semibold text-slate-700">វត្តមាន & ច្បាប់</div>
+          <div class="text-xs text-slate-500 mt-0.5">ប្រតិបត្តិការ HR</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="font-semibold text-slate-700">វាយតម្លៃ & បណ្តុះបណ្តាល</div>
+          <div class="text-xs text-slate-500 mt-0.5">ការអនុវត្ត & អភិវឌ្ឍ</div>
+        </div>
+      </div>
+      <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+        អ្នកអាចបញ្ចូលឯកសារ HTML នេះជាម៉ូឌុល <strong>«លិខិតរដ្ឋបាល»</strong> ក្នុងកម្មវិធី PRD-HR (PSMD-Digital V8.0) ដោយផ្ទាល់ ឬភ្ជាប់តាម API / iframe។
+      </p>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 no-print"></div>
+
+  <script>
+    const STORAGE_KEY = 'prd_hr_admin_letters_v1';
+
+    const KH_MONTHS = [
+      'មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា',
+      'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'
+    ];
+
+    const LETTER_TYPES = [
+      'លិខិតផ្លូវការ',
+      'លិខិតអញ្ជើញ',
+      'លិខិតជូនដំណឹង',
+      'របាយការណ៍',
+      'សំណើ',
+      'លិខិតឆ្លើយតប',
+      'ផ្សេងៗ'
+    ];
+
+    const INCOMING_STATUSES = ['កំពុងដំណើរការ', 'រង់ចាំដំណើរការ', 'បានដោះស្រាយ'];
+    const OUTGOING_STATUSES = ['បានផ្ញើ', 'កំពុងរៀបចំ', 'រង់ចាំផ្ញើ', 'បានដោះស្រាយ'];
+
+    // Exact initial records from Administrative_Letter_Management_System.xlsx
+    const INITIAL_EXCEL_DATA = {
+      incoming: [
+        {
+          id: 'inc-excel-1',
+          datePrimary: '2026-09-15',
+          letterNo: 'ឈ.ប/២០២៦/០០១២៣',
+          dateSecondary: '2026-09-10',
+          org: 'អង្គភាពលទ្ធកម្ម',
+          subject: 'សំណើសុំសហការរៀបចំទទួលPAC',
+          type: 'លិខិតផ្លូវការ',
+          person: 'ការិយាល័យផលិតកម្ម',
+          status: 'កំពុងដំណើរការ',
+          dueDate: '2026-09-20',
+          actionDate: '2026-09-22',
+          note: 'បានឆ្លើយតបរួច',
+          attachment: 'PDF'
+        }
+      ],
+      outgoing: [
+        {
+          id: 'out-excel-1',
+          datePrimary: '2026-09-21',
+          letterNo: 'ឈ.ប/២០២៦/០០១២៣',
+          dateSecondary: '2026-09-22',
+          org: 'អង្គភាពលទ្ធកម្ម',
+          subject: 'ឆ្លើយតបសំណើសុំសហការរៀបចំទទួលPAC',
+          type: 'លិខិតឆ្លើយតប',
+          person: 'ការិយាល័យផលិតកម្ម',
+          status: 'បានផ្ញើ',
+          dueDate: '2026-09-20',
+          actionDate: '2026-09-22',
+          note: '',
+          attachment: 'PDF'
+        }
+      ],
+      demoLoaded: false
+    };
+
+    // Optional sample records strictly tagged with id prefix 'demo-' so users can test full multi-month charts
+    const DEMO_RECORDS = {
+      incoming: [
+        {
+          id: 'demo-inc-2', datePrimary: '2026-10-08', letterNo: 'ន.ផ/២០២៦/០០១៣៥', dateSecondary: '2026-10-05',
+          org: 'នាយកដ្ឋានរដ្ឋបាល និងបុគ្គលិក', subject: 'លិខិតអញ្ជើញចូលរួមប្រជុំបូកសរុបការងារត្រីមាសទី៣',
+          type: 'លិខិតអញ្ជើញ', person: 'លោកប្រធាននាយកដ្ឋាន', status: 'បានដោះស្រាយ',
+          dueDate: '2026-10-12', actionDate: '2026-10-10', note: 'បានចូលរួមរួចរាល់', attachment: 'PDF'
+        },
+        {
+          id: 'demo-inc-3', datePrimary: '2026-11-12', letterNo: 'រ.ប/២០២៦/០០១៥៨', dateSecondary: '2026-11-10',
+          org: 'រោងចក្រផលិតទឹកស្អាតនិរោធ', subject: 'របាយការណ៍បច្ចេកទេសប្រចាំខែតុលា ឆ្នាំ២០២៦',
+          type: 'របាយការណ៍', person: 'ការិយាល័យយន្តសាស្ត្រ និងអគ្គិសនី', status: 'រង់ចាំដំណើរការ',
+          dueDate: '2026-11-25', actionDate: '', note: 'រង់ចាំការពិនិត្យបច្ចេកទេស', attachment: 'DOCX'
+        },
+        {
+          id: 'demo-inc-4', datePrimary: '2026-12-03', letterNo: 'ស.ណ/២០២៦/០០១៨២', dateSecondary: '2026-12-01',
+          org: 'រោងចក្រផលិតទឹកស្អាតបាក់ខែង', subject: 'សំណើសុំជួសជុលបូមទឹកស្អាតលេខ២',
+          type: 'សំណើ', person: 'ការិយាល័យផលិតកម្ម', status: 'កំពុងដំណើរការ',
+          dueDate: '2026-12-15', actionDate: '', note: 'កំពុងរៀបចំប៉ាន់ស្មាន', attachment: 'PDF'
+        },
+        {
+          id: 'demo-inc-5', datePrimary: '2026-12-22', letterNo: 'ជ.ដ/២០២៦/០០២០១', dateSecondary: '2026-12-20',
+          org: 'រោងចក្រផលិតទឹកស្អាតភូមិព្រែក', subject: 'ជូនដំណឹងអំពីការប្តូរវេនការងារចុងឆ្នាំ',
+          type: 'លិខិតជូនដំណឹង', person: 'អ្នកគ្រប់គ្រង HR', status: 'បានដោះស្រាយ',
+          dueDate: '2026-12-28', actionDate: '2026-12-24', note: 'បានផ្សព្វផ្សាយរួច', attachment: ''
+        }
+      ],
+      outgoing: [
+        {
+          id: 'demo-out-2', datePrimary: '2026-10-14', letterNo: 'រ.ប/២០២៦/០០០៨៩', dateSecondary: '2026-10-15',
+          org: 'អគ្គនាយកដ្ឋានបច្ចេកទេស', subject: 'របាយការណ៍លទ្ធផលផលិតកម្មទឹកស្អាតត្រីមាសទី៣',
+          type: 'របាយការណ៍', person: 'ការិយាល័យផលិតកម្ម', status: 'បានផ្ញើ',
+          dueDate: '2026-10-20', actionDate: '2026-10-15', note: '', attachment: 'PDF'
+        },
+        {
+          id: 'demo-out-3', datePrimary: '2026-11-28', letterNo: 'ជ.ដ/២០២៦/០០១០៤', dateSecondary: '2026-11-29',
+          org: 'គ្រប់រោងចក្រ/ទីតាំងទាំងអស់', subject: 'លិខិតជូនដំណឹងស្តីពីការត្រួតពិនិត្យសុវត្ថិភាពប្រចាំឆ្នាំ',
+          type: 'លិខិតជូនដំណឹង', person: 'ការិយាល័យផលិតកម្ម', status: 'បានផ្ញើ',
+          dueDate: '2026-12-05', actionDate: '2026-11-29', note: '', attachment: 'PDF'
+        },
+        {
+          id: 'demo-out-4', datePrimary: '2026-12-26', letterNo: 'ស.ណ/២០២៦/០០១១៩', dateSecondary: '',
+          org: 'នាយកដ្ឋានហិរញ្ញវត្ថុ', subject: 'សំណើសុំថវិកាថែទាំឧបករណ៍ដើមឆ្នាំ២០២៧',
+          type: 'សំណើ', person: 'ការិយាល័យយន្តសាស្ត្រ និងអគ្គិសនី', status: 'កំពុងរៀបចំ',
+          dueDate: '2027-01-05', actionDate: '', note: 'កំពុងពិនិត្យហត្ថលេខា', attachment: ''
+        }
+      ]
+    };
+
+    let state = loadState();
+    let currentView = 'dashboard';
+    let charts = { typeBar: null, ratioDonut: null, monthly: null };
+    let pendingDelete = null;
+    let activeDetail = null;
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.incoming) && Array.isArray(parsed.outgoing)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        // Fallback silently if storage is blocked
+      }
+      return clone(INITIAL_EXCEL_DATA);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function showToast(msg, variant = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        info: 'bg-[#443b77] text-white',
+        warning: 'bg-amber-500 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      el.className = `${styles[variant] || styles.info} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2`;
+      el.innerHTML = `<i data-lucide="${variant === 'error' ? 'alert-circle' : variant === 'warning' ? 'alert-triangle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      if (window.lucide) lucide.createIcons();
+      requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 250);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getTodayIso() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function isDoneStatus(status) {
+      return status === 'បានដោះស្រាយ' || status === 'បានផ្ញើ';
+    }
+
+    function isOverdueRecord(rec) {
+      if (!rec.dueDate) return false;
+      if (isDoneStatus(rec.status)) return false;
+      return rec.dueDate < getTodayIso();
+    }
+
+    function isLateResolved(rec) {
+      if (!rec.dueDate || !rec.actionDate) return false;
+      return rec.actionDate > rec.dueDate;
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function getMonthIndex(iso) {
+      if (!iso || iso.length < 7) return -1;
+      const m = parseInt(iso.slice(5, 7), 10);
+      return isNaN(m) ? -1 : m - 1;
+    }
+
+    function getYearStr(iso) {
+      if (!iso || iso.length < 4) return '';
+      return iso.slice(0, 4);
+    }
+
+    function statusBadgeHtml(status, overdue = false) {
+      if (overdue) {
+        return `<span class="status-badge bg-rose-100 text-rose-700 border border-rose-200"><i data-lucide="alert-triangle" class="w-3 h-3"></i>ហួសកំណត់</span>`;
+      }
+      if (status === 'បានដោះស្រាយ' || status === 'បានផ្ញើ') {
+        return `<span class="status-badge bg-emerald-100 text-emerald-700"><i data-lucide="check-circle-2" class="w-3 h-3"></i>${escapeHtml(status)}</span>`;
+      }
+      if (status === 'កំពុងដំណើរការ' || status === 'កំពុងរៀបចំ') {
+        return `<span class="status-badge bg-amber-100 text-amber-800"><i data-lucide="clock" class="w-3 h-3"></i>${escapeHtml(status)}</span>`;
+      }
+      return `<span class="status-badge bg-indigo-100 text-indigo-700"><i data-lucide="hourglass" class="w-3 h-3"></i>${escapeHtml(status)}</span>`;
+    }
+
+    function getFilters() {
+      return {
+        year: document.getElementById('filterYear').value,
+        month: document.getElementById('filterMonth').value,
+        type: document.getElementById('filterType').value,
+        status: document.getElementById('filterStatus').value,
+        search: document.getElementById('filterSearch').value.trim().toLowerCase()
+      };
+    }
+
+    function filterRecords(list) {
+      const f = getFilters();
+      return list.filter(rec => {
+        const y = getYearStr(rec.datePrimary);
+        if (f.year !== 'all' && y !== f.year) return false;
+        const m = getMonthIndex(rec.datePrimary);
+        if (f.month !== 'all' && String(m) !== f.month) return false;
+        if (f.type !== 'all' && rec.type !== f.type) return false;
+        if (f.status === 'overdue') {
+          if (!isOverdueRecord(rec)) return false;
+        } else if (f.status !== 'all' && rec.status !== f.status) {
+          return false;
+        }
+        if (f.search) {
+          const hay = [rec.letterNo, rec.subject, rec.org, rec.person, rec.type, rec.note].join(' ').toLowerCase();
+          if (!hay.includes(f.search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function getYearOnlyRecords(list) {
+      const year = document.getElementById('filterYear').value;
+      if (year === 'all') return list;
+      return list.filter(r => getYearStr(r.datePrimary) === year);
+    }
+
+    function populateFilterDropdowns() {
+      const monthEl = document.getElementById('filterMonth');
+      monthEl.innerHTML = `<option value="all">ខែទាំងអស់</option>` +
+        KH_MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+
+      const typeEl = document.getElementById('filterType');
+      typeEl.innerHTML = `<option value="all">ប្រភេទលិខិតទាំងអស់</option>` +
+        LETTER_TYPES.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+
+      const formTypeEl = document.getElementById('formType');
+      formTypeEl.innerHTML = LETTER_TYPES.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+    }
+
+    function setActiveView(view) {
+      currentView = view;
+      const views = ['dashboard', 'incoming', 'outgoing', 'reports'];
+      views.forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('.module-tab[data-view]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+
+      const meta = {
+        dashboard: ['ផ្ទាំងគ្រប់គ្រងលិខិតរដ្ឋបាល', 'លិខិតរដ្ឋបាល · ផ្ទាំងគ្រប់គ្រង · នាយកដ្ឋានគ្រប់គ្រងប្រព័ន្ធផលិតកម្ម'],
+        incoming: ['បញ្ជីលិខិតចូល', 'លិខិតរដ្ឋបាល · លិខិតចូល (Incoming Letters Register)'],
+        outgoing: ['បញ្ជីលិខិតចេញ', 'លិខិតរដ្ឋបាល · លិខិតចេញ (Outgoing Letters Register)'],
+        reports: ['របាយការណ៍ប្រចាំខែ', 'លិខិតរដ្ឋបាល · តារាងរបាយការណ៍ & ស្ថិតិ']
+      };
+      document.getElementById('pageTitle').textContent = meta[view][0];
+      document.getElementById('pageBreadcrumb').textContent = meta[view][1];
+      closeMobileSidebar();
+      renderAll();
+    }
+
+    function renderAll() {
+      const incFiltered = filterRecords(state.incoming);
+      const outFiltered = filterRecords(state.outgoing);
+      const allFiltered = [
+        ...incFiltered.map(r => ({ ...r, direction: 'incoming' })),
+        ...outFiltered.map(r => ({ ...r, direction: 'outgoing' }))
+      ];
+
+      // Update sidebar & tab counts
+      document.getElementById('navIncomingCount').textContent = incFiltered.length;
+      document.getElementById('navOutgoingCount').textContent = outFiltered.length;
+      const sideTot = document.getElementById('sidebarTotalCount');
+      if (sideTot) sideTot.textContent = incFiltered.length + outFiltered.length;
+
+      // Update year label
+      const yearVal = document.getElementById('filterYear').value;
+      const yearText = yearVal === 'all' ? 'គ្រប់ឆ្នាំ' : `ឆ្នាំ ${yearVal}`;
+      document.getElementById('summaryYearLabel').textContent = yearText;
+      document.getElementById('reportYearText').textContent = yearText;
+
+      // Demo toggle label
+      document.getElementById('demoToggleLabel').textContent = state.demoLoaded ? 'លុបទិន្នន័យសាកល្បង' : 'បន្ថែមទិន្នន័យសាកល្បង';
+
+      // KPI Calculations
+      const totalInc = incFiltered.length;
+      const totalOut = outFiltered.length;
+      const totalAll = allFiltered.length;
+      const inProgress = allFiltered.filter(r => r.status === 'កំពុងដំណើរការ' || r.status === 'កំពុងរៀបចំ').length;
+      const pending = allFiltered.filter(r => r.status === 'រង់ចាំដំណើរការ' || r.status === 'រង់ចាំផ្ញើ').length;
+      const resolved = allFiltered.filter(r => isDoneStatus(r.status)).length;
+      const overdue = allFiltered.filter(r => isOverdueRecord(r)).length;
+      const missingAtt = allFiltered.filter(r => !r.attachment || !r.attachment.trim()).length;
+      const lateCount = allFiltered.filter(r => isLateResolved(r)).length;
+
+      document.getElementById('kpiIncoming').textContent = totalInc;
+      document.getElementById('kpiOutgoing').textContent = totalOut;
+      document.getElementById('kpiInProgress').textContent = inProgress;
+      document.getElementById('kpiResolved').textContent = resolved;
+      document.getElementById('kpiOverdue').textContent = overdue;
+
+      document.getElementById('pillOverdueCount').textContent = overdue;
+      document.getElementById('pillInProgressCount').textContent = inProgress;
+      document.getElementById('pillPendingCount').textContent = pending;
+
+      const pct = totalAll > 0 ? Math.round((resolved / totalAll) * 100) : 0;
+      document.getElementById('completionBadge').textContent = `${pct}% រួចរាល់`;
+      document.getElementById('completionBar').style.width = `${pct}%`;
+      document.getElementById('chipTotalAll').textContent = `សរុប: ${totalAll}`;
+      document.getElementById('chipMissingAttachment').textContent = `គ្មានឯកសារភ្ជាប់: ${missingAtt}`;
+      document.getElementById('chipLateResolved').textContent = `ដោះស្រាយយឺត: ${lateCount}`;
+      document.getElementById('ratioTotalLabel').textContent = `សរុប ${totalAll}`;
+
+      if (currentView === 'dashboard') {
+        renderCharts(incFiltered, outFiltered);
+        renderRecentTable(allFiltered);
+      } else if (currentView === 'incoming') {
+        renderRegisterTable('incoming', incFiltered);
+      } else if (currentView === 'outgoing') {
+        renderRegisterTable('outgoing', outFiltered);
+      } else if (currentView === 'reports') {
+        renderReports();
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCharts(incList, outList) {
+      if (typeof Chart === 'undefined') return;
+      Chart.defaults.font.family = "'Khmer OS Battambang', 'Battambang', 'Inter', sans-serif";
+
+      // 1. Horizontal Bar Chart by Type
+      const typeCounts = LETTER_TYPES.map(t =>
+        incList.filter(r => r.type === t).length + outList.filter(r => r.type === t).length
+      );
+      const ctxBar = document.getElementById('typeBarChart');
+      if (charts.typeBar) charts.typeBar.destroy();
+      charts.typeBar = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+          labels: LETTER_TYPES,
+          datasets: [{
+            label: 'ចំនួនលិខិត',
+            data: typeCounts,
+            backgroundColor: '#7c62ff',
+            hoverBackgroundColor: '#5e45e6',
+            borderRadius: 8,
+            borderSkipped: false,
+            barThickness: 18
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#2c2552',
+              padding: 10,
+              cornerRadius: 10
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { precision: 0, color: '#64748b' },
+              grid: { color: 'rgba(115, 91, 242, 0.08)' }
+            },
+            y: {
+              ticks: { color: '#334155', font: { size: 12, weight: '500' } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      // 2. Donut Chart Incoming vs Outgoing
+      const ctxDonut = document.getElementById('ratioDonutChart');
+      if (charts.ratioDonut) charts.ratioDonut.destroy();
+      const hasData = (incList.length + outList.length) > 0;
+      charts.ratioDonut = new Chart(ctxDonut, {
+        type: 'doughnut',
+        data: {
+          labels: ['លិខិតចូល', 'លិខិតចេញ'],
+          datasets: [{
+            data: hasData ? [incList.length, outList.length] : [1, 1],
+            backgroundColor: hasData ? ['#7c62ff', '#38bdf8'] : ['#e2e8f0', '#f1f5f9'],
+            borderWidth: 3,
+            borderColor: '#ffffff',
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: {
+                usePointStyle: true,
+                pointStyle: 'circle',
+                padding: 16,
+                color: '#334155',
+                font: { size: 13, weight: '500' }
+              }
+            },
+            tooltip: {
+              enabled: hasData,
+              backgroundColor: '#2c2552',
+              padding: 10,
+              cornerRadius: 10
+            }
+          }
+        }
+      });
+
+      // 3. Monthly Grouped Bar Chart (always shows full selected year Jan-Dec for clear trend)
+      const incYear = getYearOnlyRecords(state.incoming);
+      const outYear = getYearOnlyRecords(state.outgoing);
+      const incMonthly = Array(12).fill(0);
+      const outMonthly = Array(12).fill(0);
+      incYear.forEach(r => {
+        const idx = getMonthIndex(r.datePrimary);
+        if (idx >= 0 && idx < 12) incMonthly[idx]++;
+      });
+      outYear.forEach(r => {
+        const idx = getMonthIndex(r.datePrimary);
+        if (idx >= 0 && idx < 12) outMonthly[idx]++;
+      });
+
+      const ctxMonth = document.getElementById('monthlyChart');
+      if (charts.monthly) charts.monthly.destroy();
+      charts.monthly = new Chart(ctxMonth, {
+        type: 'bar',
+        data: {
+          labels: KH_MONTHS,
+          datasets: [
+            {
+              label: 'លិខិតចូល',
+              data: incMonthly,
+              backgroundColor: '#7c62ff',
+              borderRadius: 6
+            },
+            {
+              label: 'លិខិតចេញ',
+              data: outMonthly,
+              backgroundColor: '#38bdf8',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'end',
+              labels: { usePointStyle: true, color: '#334155' }
+            },
+            tooltip: {
+              backgroundColor: '#2c2552',
+              padding: 10,
+              cornerRadius: 10
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#475569' } },
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0, color: '#64748b' },
+              grid: { color: 'rgba(115, 91, 242, 0.08)' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderRecentTable(allFiltered) {
+      const tbody = document.getElementById('recentTableBody');
+      const sorted = [...allFiltered].sort((a, b) => (b.datePrimary || '').localeCompare(a.datePrimary || '')).slice(0, 8);
+      if (sorted.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">មិនមានទិន្នន័យលិខិតត្រូវនឹងការស្វែងរកទេ</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = sorted.map(rec => {
+        const overdue = isOverdueRecord(rec);
+        const dirPill = rec.direction === 'incoming'
+          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">ចូល</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700">ចេញ</span>`;
+        return `
+          <tr class="hover:bg-indigo-50/40 transition">
+            <td class="py-3 px-3">${dirPill}</td>
+            <td class="py-3 px-3 font-semibold text-[#2e2758] whitespace-nowrap">${escapeHtml(rec.letterNo)}</td>
+            <td class="py-3 px-3 max-w-[260px] truncate" title="${escapeHtml(rec.subject)}">${escapeHtml(rec.subject)}</td>
+            <td class="py-3 px-3 text-slate-600 whitespace-nowrap">${escapeHtml(rec.org)}</td>
+            <td class="py-3 px-3 text-slate-500 whitespace-nowrap">${formatDate(rec.datePrimary)}</td>
+            <td class="py-3 px-3">${statusBadgeHtml(rec.status, overdue)}</td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <button class="text-xs font-semibold text-[#735bf2] hover:underline" data-action="detail" data-dir="${rec.direction}" data-id="${escapeHtml(rec.id)}">
+                មើលលម្អិត
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderRegisterTable(dir, list) {
+      const tbody = document.getElementById(dir === 'incoming' ? 'incomingTableBody' : 'outgoingTableBody');
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="13" class="py-12 text-center text-slate-400">មិនមានទិន្នន័យ${dir === 'incoming' ? 'លិខិតចូល' : 'លិខិតចេញ'}ទេ។ ចុច «បន្ថែម${dir === 'incoming' ? 'លិខិតចូល' : 'លិខិតចេញ'}» ដើម្បីចាប់ផ្តើម។</td></tr>`;
+        return;
+      }
+      const statusOptions = dir === 'incoming' ? INCOMING_STATUSES : OUTGOING_STATUSES;
+      tbody.innerHTML = list.map((rec, idx) => {
+        const overdue = isOverdueRecord(rec);
+        const rowClass = overdue ? 'bg-rose-50/40 hover:bg-rose-50/70' : 'hover:bg-indigo-50/35';
+        const attBadge = rec.attachment
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold"><i data-lucide="paperclip" class="w-3 h-3"></i>${escapeHtml(rec.attachment)}</span>`
+          : `<span class="text-slate-300">—</span>`;
+        return `
+          <tr class="${rowClass} transition">
+            <td class="py-3 px-2.5 text-slate-500 font-medium">${idx + 1}</td>
+            <td class="py-3 px-2.5 whitespace-nowrap">${formatDate(rec.datePrimary)}</td>
+            <td class="py-3 px-2.5 font-semibold text-[#2e2758] whitespace-nowrap">${escapeHtml(rec.letterNo)}</td>
+            <td class="py-3 px-2.5 whitespace-nowrap text-slate-500">${formatDate(rec.dateSecondary)}</td>
+            <td class="py-3 px-2.5 whitespace-nowrap">${escapeHtml(rec.org)}</td>
+            <td class="py-3 px-2.5 max-w-[230px]">
+              <div class="truncate font-medium text-slate-800" title="${escapeHtml(rec.subject)}">${escapeHtml(rec.subject)}</div>
+              ${rec.note ? `<div class="text-[11px] text-slate-400 truncate">${escapeHtml(rec.note)}</div>` : ''}
+            </td>
+            <td class="py-3 px-2.5 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-semibold">${escapeHtml(rec.type)}</span>
+            </td>
+            <td class="py-3 px-2.5 whitespace-nowrap text-slate-600">${escapeHtml(rec.person || '—')}</td>
+            <td class="py-3 px-2.5 whitespace-nowrap">
+              <select class="inline-status-select text-xs font-semibold rounded-lg border border-slate-200 bg-white px-2 py-1 outline-none focus:border-[#735bf2]" data-dir="${dir}" data-id="${escapeHtml(rec.id)}">
+                ${statusOptions.map(s => `<option value="${escapeHtml(s)}" ${rec.status === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+              </select>
+              ${overdue ? `<div class="text-[10px] text-rose-600 font-bold mt-0.5">ហួសកំណត់</div>` : ''}
+            </td>
+            <td class="py-3 px-2.5 whitespace-nowrap ${overdue ? 'text-rose-600 font-semibold' : 'text-slate-500'}">${formatDate(rec.dueDate)}</td>
+            <td class="py-3 px-2.5 whitespace-nowrap text-slate-500">${formatDate(rec.actionDate)}</td>
+            <td class="py-3 px-2.5 whitespace-nowrap">${attBadge}</td>
+            <td class="py-3 px-2.5 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                ${dir === 'incoming' ? `<button class="p-1.5 rounded-lg hover:bg-sky-100 text-sky-600" title="បង្កើតលិខិតឆ្លើយតប" data-action="reply" data-dir="incoming" data-id="${escapeHtml(rec.id)}"><i data-lucide="reply" class="w-4 h-4"></i></button>` : ''}
+                <button class="p-1.5 rounded-lg hover:bg-indigo-100 text-indigo-600" title="មើលលម្អិត" data-action="detail" data-dir="${dir}" data-id="${escapeHtml(rec.id)}"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                <button class="p-1.5 rounded-lg hover:bg-amber-100 text-amber-600" title="កែប្រែ" data-action="edit" data-dir="${dir}" data-id="${escapeHtml(rec.id)}"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button class="p-1.5 rounded-lg hover:bg-rose-100 text-rose-600" title="លុប" data-action="delete" data-dir="${dir}" data-id="${escapeHtml(rec.id)}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function buildMatrix(list) {
+      const matrix = Array.from({ length: 12 }, () => Array(LETTER_TYPES.length).fill(0));
+      list.forEach(r => {
+        const m = getMonthIndex(r.datePrimary);
+        const t = LETTER_TYPES.indexOf(r.type);
+        if (m >= 0 && m < 12 && t >= 0) matrix[m][t]++;
+      });
+      return matrix;
+    }
+
+    function renderMatrixTable(tableId, matrix, headerClass) {
+      const colTotals = Array(LETTER_TYPES.length).fill(0);
+      let grandTotal = 0;
+      const rowsHtml = KH_MONTHS.map((month, mIdx) => {
+        const rowTotal = matrix[mIdx].reduce((s, n) => s + n, 0);
+        grandTotal += rowTotal;
+        const cells = matrix[mIdx].map((val, tIdx) => {
+          colTotals[tIdx] += val;
+          return `<td class="py-2 px-2 ${val > 0 ? 'font-bold text-[#443b77] bg-indigo-50/40' : 'text-slate-300'}">${val}</td>`;
+        }).join('');
+        return `<tr class="border-b border-slate-100 hover:bg-slate-50/70"><td class="py-2 px-3 text-left font-medium text-slate-700">${month}</td>${cells}<td class="py-2 px-2 font-bold text-[#251f49] bg-slate-50">${rowTotal}</td></tr>`;
+      }).join('');
+      const totalCells = colTotals.map(v => `<td class="py-2.5 px-2 font-bold text-[#251f49]">${v}</td>`).join('');
+      document.getElementById(tableId).innerHTML = `
+        <thead>
+          <tr class="${headerClass} text-xs">
+            <th class="py-2.5 px-3 text-left rounded-l-lg">ខែ (Month)</th>
+            ${LETTER_TYPES.map(t => `<th class="py-2.5 px-2 whitespace-nowrap">${escapeHtml(t)}</th>`).join('')}
+            <th class="py-2.5 px-2 rounded-r-lg">សរុប</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+        <tfoot>
+          <tr class="bg-indigo-50/80 border-t-2 border-indigo-200">
+            <td class="py-2.5 px-3 text-left font-bold text-[#251f49]">សរុប</td>
+            ${totalCells}
+            <td class="py-2.5 px-2 font-bold text-[#735bf2]">${grandTotal}</td>
+          </tr>
+        </tfoot>
+      `;
+    }
+
+    function renderReports() {
+      const incYear = getYearOnlyRecords(state.incoming);
+      const outYear = getYearOnlyRecords(state.outgoing);
+      const incM = buildMatrix(incYear);
+      const outM = buildMatrix(outYear);
+
+      renderMatrixTable('reportIncomingTable', incM, 'bg-indigo-50 text-[#3c346b]');
+      renderMatrixTable('reportOutgoingTable', outM, 'bg-sky-50 text-[#224563]');
+
+      // Table 3: Combined monthly
+      let totInc = 0, totOut = 0;
+      const mRows = KH_MONTHS.map((m, i) => {
+        const cIn = incM[i].reduce((a, b) => a + b, 0);
+        const cOut = outM[i].reduce((a, b) => a + b, 0);
+        totInc += cIn;
+        totOut += cOut;
+        return `<tr class="border-b border-slate-100">
+          <td class="py-2 px-3 text-left font-medium text-slate-700">${m}</td>
+          <td class="py-2 px-3 ${cIn > 0 ? 'font-bold text-indigo-700' : 'text-slate-300'}">${cIn}</td>
+          <td class="py-2 px-3 ${cOut > 0 ? 'font-bold text-sky-700' : 'text-slate-300'}">${cOut}</td>
+          <td class="py-2 px-3 font-bold text-[#251f49] bg-slate-50">${cIn + cOut}</td>
+        </tr>`;
+      }).join('');
+      document.getElementById('reportCombinedMonthTable').innerHTML = `
+        <thead>
+          <tr class="bg-indigo-50 text-[#3c346b] text-xs">
+            <th class="py-2.5 px-3 text-left rounded-l-lg">ខែ</th>
+            <th class="py-2.5 px-3">ចូល</th>
+            <th class="py-2.5 px-3">ចេញ</th>
+            <th class="py-2.5 px-3 rounded-r-lg">សរុប</th>
+          </tr>
+        </thead>
+        <tbody>${mRows}</tbody>
+        <tfoot>
+          <tr class="bg-indigo-50/80 border-t-2 border-indigo-200 font-bold">
+            <td class="py-2.5 px-3 text-left">សរុប</td>
+            <td class="py-2.5 px-3 text-indigo-700">${totInc}</td>
+            <td class="py-2.5 px-3 text-sky-700">${totOut}</td>
+            <td class="py-2.5 px-3 text-[#735bf2]">${totInc + totOut}</td>
+          </tr>
+        </tfoot>
+      `;
+
+      // Table 4: Category ranking
+      const catRows = LETTER_TYPES.map((t, ti) => {
+        const cIn = incM.reduce((s, row) => s + row[ti], 0);
+        const cOut = outM.reduce((s, row) => s + row[ti], 0);
+        return `<tr class="border-b border-slate-100">
+          <td class="py-2.5 px-3 text-left font-medium text-slate-700">${escapeHtml(t)}</td>
+          <td class="py-2.5 px-3 ${cIn > 0 ? 'font-bold text-indigo-700' : 'text-slate-300'}">${cIn}</td>
+          <td class="py-2.5 px-3 ${cOut > 0 ? 'font-bold text-sky-700' : 'text-slate-300'}">${cOut}</td>
+          <td class="py-2.5 px-3 font-bold text-[#251f49] bg-slate-50">${cIn + cOut}</td>
+        </tr>`;
+      }).join('');
+      document.getElementById('reportCategoryTable').innerHTML = `
+        <thead>
+          <tr class="bg-sky-50 text-[#224563] text-xs">
+            <th class="py-2.5 px-3 text-left rounded-l-lg">ប្រភេទលិខិត</th>
+            <th class="py-2.5 px-3">ចូល</th>
+            <th class="py-2.5 px-3">ចេញ</th>
+            <th class="py-2.5 px-3 rounded-r-lg">សរុប</th>
+          </tr>
+        </thead>
+        <tbody>${catRows}</tbody>
+        <tfoot>
+          <tr class="bg-indigo-50/80 border-t-2 border-indigo-200 font-bold">
+            <td class="py-2.5 px-3 text-left">សរុប</td>
+            <td class="py-2.5 px-3 text-indigo-700">${totInc}</td>
+            <td class="py-2.5 px-3 text-sky-700">${totOut}</td>
+            <td class="py-2.5 px-3 text-[#735bf2]">${totInc + totOut}</td>
+          </tr>
+        </tfoot>
+      `;
+    }
+
+    function applyDirectionLabels(dir) {
+      document.getElementById('formDirection').value = dir;
+      const isInc = dir === 'incoming';
+      document.getElementById('lblDatePrimary').textContent = isInc ? 'កាលបរិច្ឆេទទទួល *' : 'កាលបរិច្ឆេទធ្វើ *';
+      document.getElementById('lblDateSecondary').textContent = isInc ? 'កាលបរិច្ឆេទលិខិត' : 'កាលបរិច្ឆេទផ្ញើលិខិត';
+      document.getElementById('lblOrg').textContent = isInc ? 'អង្គភាពផ្ញើ *' : 'អង្គភាពទទួល *';
+      document.getElementById('lblPerson').textContent = isInc ? 'អ្នកទទួល' : 'អ្នកធ្វើ';
+      document.getElementById('lblActionDate').textContent = isInc ? 'កាលបរិច្ឆេទដោះស្រាយ' : 'កាលបរិច្ឆេទឆ្លើយតប';
+
+      const statusEl = document.getElementById('formStatus');
+      const opts = isInc ? INCOMING_STATUSES : OUTGOING_STATUSES;
+      statusEl.innerHTML = opts.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+
+      document.querySelectorAll('.dir-btn').forEach(btn => {
+        const active = btn.dataset.dir === dir;
+        btn.className = active
+          ? 'dir-btn px-4 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm'
+          : 'dir-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-indigo-700';
+      });
+    }
+
+    function openLetterModal({ dir = 'incoming', record = null, prefill = null } = {}) {
+      document.getElementById('letterForm').reset();
+      document.getElementById('formId').value = record ? record.id : '';
+      applyDirectionLabels(dir);
+
+      const switchWrap = document.getElementById('directionSwitchWrap');
+      if (record) {
+        switchWrap.classList.add('hidden');
+        document.getElementById('modalTitle').textContent = dir === 'incoming' ? 'កែប្រែលិខិតចូល' : 'កែប្រែលិខិតចេញ';
+        document.getElementById('formDatePrimary').value = record.datePrimary || '';
+        document.getElementById('formLetterNo').value = record.letterNo || '';
+        document.getElementById('formDateSecondary').value = record.dateSecondary || '';
+        document.getElementById('formOrg').value = record.org || '';
+        document.getElementById('formSubject').value = record.subject || '';
+        document.getElementById('formType').value = record.type || LETTER_TYPES[0];
+        document.getElementById('formPerson').value = record.person || '';
+        document.getElementById('formStatus').value = record.status || (dir === 'incoming' ? INCOMING_STATUSES[0] : OUTGOING_STATUSES[0]);
+        document.getElementById('formDueDate').value = record.dueDate || '';
+        document.getElementById('formActionDate').value = record.actionDate || '';
+        document.getElementById('formAttachment').value = record.attachment || '';
+        document.getElementById('formNote').value = record.note || '';
+      } else {
+        switchWrap.classList.remove('hidden');
+        document.getElementById('modalTitle').textContent = prefill ? 'បង្កើតលិខិតឆ្លើយតប' : 'បញ្ចូលលិខិតថ្មី';
+        document.getElementById('formDatePrimary').value = getTodayIso();
+        if (prefill) {
+          document.getElementById('formLetterNo').value = prefill.letterNo || '';
+          document.getElementById('formOrg').value = prefill.org || '';
+          document.getElementById('formSubject').value = `ឆ្លើយតប${prefill.subject || ''}`;
+          document.getElementById('formType').value = 'លិខិតឆ្លើយតប';
+          document.getElementById('formPerson').value = prefill.person || '';
+          document.getElementById('formDueDate').value = prefill.dueDate || '';
+        }
+      }
+      document.getElementById('letterModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openDetailModal(dir, id) {
+      const rec = state[dir].find(r => r.id === id);
+      if (!rec) return;
+      activeDetail = { dir, id };
+      const isInc = dir === 'incoming';
+      document.getElementById('detailDirBadge').textContent = isInc ? 'លិខិតចូល' : 'លិខិតចេញ';
+      document.getElementById('detailLetterNo').textContent = rec.letterNo;
+      const overdue = isOverdueRecord(rec);
+      const rows = [
+        [isInc ? 'កាលបរិច្ឆេទទទួល' : 'កាលបរិច្ឆេទធ្វើ', formatDate(rec.datePrimary)],
+        [isInc ? 'កាលបរិច្ឆេទលិខិត' : 'កាលបរិច្ឆេទផ្ញើលិខិត', formatDate(rec.dateSecondary)],
+        [isInc ? 'អង្គភាពផ្ញើ' : 'អង្គភាពទទួល', rec.org],
+        ['ប្រធានបទ', rec.subject],
+        ['ប្រភេទលិខិត', rec.type],
+        [isInc ? 'អ្នកទទួល' : 'អ្នកធ្វើ', rec.person || '—'],
+        ['ស្ថានភាព', statusBadgeHtml(rec.status, overdue)],
+        ['ថ្ងៃផុតកំណត់', formatDate(rec.dueDate)],
+        [isInc ? 'កាលបរិច្ឆេទដោះស្រាយ' : 'កាលបរិច្ឆេទឆ្លើយតប', formatDate(rec.actionDate)],
+        ['ឯកសារភ្ជាប់', rec.attachment || 'គ្មាន'],
+        ['កំណត់សម្គាល់', rec.note || '—']
+      ];
+      document.getElementById('detailContent').innerHTML = rows.map(([k, v]) => `
+        <div class="grid grid-cols-3 gap-2 py-1.5 border-b border-slate-100 last:border-0">
+          <div class="text-slate-500 font-medium">${escapeHtml(k)}</div>
+          <div class="col-span-2 text-slate-800 font-medium">${k === 'ស្ថានភាព' ? v : escapeHtml(v)}</div>
+        </div>
+      `).join('');
+      document.getElementById('detailReplyBtn').classList.toggle('hidden', !isInc);
+      document.getElementById('detailModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function csvEscape(v) {
+      const s = String(v ?? '');
+      if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+      return s;
+    }
+
+    function exportRegisterCsv(dir) {
+      const list = filterRecords(state[dir]);
+      const isInc = dir === 'incoming';
+      const headers = isInc
+        ? ['លេខរៀង', 'កាលបរិច្ឆេទទទួល', 'លេខលិខិត', 'កាលបរិច្ឆេទលិខិត', 'អង្គភាពផ្ញើ', 'ប្រធានបទ', 'ប្រភេទលិខិត', 'អ្នកទទួល', 'ស្ថានភាព', 'ថ្ងៃផុតកំណត់', 'កាលបរិច្ឆេទដោះស្រាយ', 'កំណត់សម្គាល់', 'ឯកសារភ្ជាប់']
+        : ['លេខរៀង', 'កាលបរិច្ឆេទធ្វើ', 'លេខលិខិត', 'កាលបរិច្ឆេទផ្ញើលិខិត', 'អង្គភាពទទួល', 'ប្រធានបទ', 'ប្រភេទលិខិត', 'អ្នកធ្វើ', 'ស្ថានភាព', 'ថ្ងៃផុតកំណត់', 'កាលបរិច្ឆេទឆ្លើយតប', 'កំណត់សម្គាល់', 'ឯកសារភ្ជាប់'];
+      const lines = [headers.map(csvEscape).join(',')];
+      list.forEach((r, i) => {
+        lines.push([
+          i + 1, r.datePrimary, r.letterNo, r.dateSecondary, r.org, r.subject,
+          r.type, r.person, r.status, r.dueDate, r.actionDate, r.note, r.attachment
+        ].map(csvEscape).join(','));
+      });
+      // UTF-8 BOM ensures Excel renders Khmer cleanly
+      downloadFile(`${dir}_letters_${getTodayIso()}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+      showToast(`បានទាញយកឯកសារ ${isInc ? 'លិខិតចូល' : 'លិខិតចេញ'} CSV រួចរាល់`);
+    }
+
+    function exportReportCsv() {
+      const incM = buildMatrix(getYearOnlyRecords(state.incoming));
+      const outM = buildMatrix(getYearOnlyRecords(state.outgoing));
+      const lines = [
+        ['ប្រភេទរបាយការណ៍', 'ខែ', ...LETTER_TYPES, 'សរុប'].map(csvEscape).join(',')
+      ];
+      KH_MONTHS.forEach((m, i) => {
+        const sumIn = incM[i].reduce((a, b) => a + b, 0);
+        lines.push(['លិខិតចូល', m, ...incM[i], sumIn].map(csvEscape).join(','));
+      });
+      KH_MONTHS.forEach((m, i) => {
+        const sumOut = outM[i].reduce((a, b) => a + b, 0);
+        lines.push(['លិខិតចេញ', m, ...outM[i], sumOut].map(csvEscape).join(','));
+      });
+      downloadFile(`letter_report_${document.getElementById('filterYear').value}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+      showToast('បានទាញយករបាយការណ៍ CSV រួចរាល់');
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    // Event bindings
+    function initEvents() {
+      document.querySelectorAll('.module-tab[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => setActiveView(btn.dataset.view));
+      });
+
+      const sideLetters = document.getElementById('sidebarLettersItem');
+      if (sideLetters) {
+        sideLetters.addEventListener('click', () => {
+          closeMobileSidebar();
+          setActiveView('dashboard');
+        });
+      }
+
+      document.querySelectorAll('.host-nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          closeMobileSidebar();
+          showToast(`«${btn.dataset.host}» ជាម៉ូឌុលមេរបស់កម្មវិធី PRD-HR`, 'info');
+        });
+      });
+
+      const dataMenuBtn = document.getElementById('btnDataMenu');
+      const dataMenuDrop = document.getElementById('dataMenuDropdown');
+      if (dataMenuBtn && dataMenuDrop) {
+        dataMenuBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dataMenuDrop.classList.toggle('hidden');
+        });
+        document.addEventListener('click', (e) => {
+          if (!dataMenuDrop.contains(e.target) && e.target !== dataMenuBtn) {
+            dataMenuDrop.classList.add('hidden');
+          }
+        });
+        dataMenuDrop.querySelectorAll('button').forEach(b => {
+          b.addEventListener('click', () => dataMenuDrop.classList.add('hidden'));
+        });
+      }
+
+      document.getElementById('openSidebarBtn').addEventListener('click', openMobileSidebar);
+      document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+      // Filters
+      ['filterYear', 'filterMonth', 'filterType', 'filterStatus'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderAll);
+      });
+      document.getElementById('filterSearch').addEventListener('input', renderAll);
+      document.getElementById('btnClearFilter').addEventListener('click', () => {
+        document.getElementById('filterYear').value = '2026';
+        document.getElementById('filterMonth').value = 'all';
+        document.getElementById('filterType').value = 'all';
+        document.getElementById('filterStatus').value = 'all';
+        document.getElementById('filterSearch').value = '';
+        renderAll();
+        showToast('បានសម្អាត Filter រួចរាល់', 'info');
+      });
+
+      // Quick jump cards & alert pills
+      document.querySelectorAll('[data-jump]').forEach(el => {
+        el.addEventListener('click', () => setActiveView(el.dataset.jump));
+      });
+      document.querySelectorAll('[data-status-jump]').forEach(el => {
+        el.addEventListener('click', () => {
+          document.getElementById('filterStatus').value = el.dataset.statusJump;
+          setActiveView('incoming');
+        });
+      });
+      document.getElementById('pillOverdue').addEventListener('click', () => {
+        document.getElementById('filterStatus').value = 'overdue';
+        setActiveView('incoming');
+      });
+      document.getElementById('pillInProgress').addEventListener('click', () => {
+        document.getElementById('filterStatus').value = 'កំពុងដំណើរការ';
+        setActiveView('incoming');
+      });
+      document.getElementById('pillPending').addEventListener('click', () => {
+        document.getElementById('filterStatus').value = 'រង់ចាំដំណើរការ';
+        setActiveView('incoming');
+      });
+
+      // Add letter triggers
+      document.getElementById('btnAddQuick').addEventListener('click', () => {
+        closeMobileSidebar();
+        openLetterModal({ dir: currentView === 'outgoing' ? 'outgoing' : 'incoming' });
+      });
+      document.getElementById('btnAddIncoming').addEventListener('click', () => openLetterModal({ dir: 'incoming' }));
+      document.getElementById('btnAddOutgoing').addEventListener('click', () => openLetterModal({ dir: 'outgoing' }));
+      document.getElementById('btnAddIncFromDash').addEventListener('click', () => openLetterModal({ dir: 'incoming' }));
+      document.getElementById('btnAddOutFromDash').addEventListener('click', () => openLetterModal({ dir: 'outgoing' }));
+
+      // Modal direction toggle
+      document.querySelectorAll('.dir-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyDirectionLabels(btn.dataset.dir));
+      });
+
+      // Attachment file picker populates filename
+      document.getElementById('formAttachmentFile').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+          document.getElementById('formAttachment').value = file.name;
+        }
+      });
+
+      // Close modals
+      document.getElementById('closeLetterModal').addEventListener('click', () => document.getElementById('letterModal').classList.add('hidden'));
+      document.getElementById('cancelLetterModal').addEventListener('click', () => document.getElementById('letterModal').classList.add('hidden'));
+      document.getElementById('closeDetailModal').addEventListener('click', () => document.getElementById('detailModal').classList.add('hidden'));
+      document.getElementById('detailCloseBtn').addEventListener('click', () => document.getElementById('detailModal').classList.add('hidden'));
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+        pendingDelete = null;
+        document.getElementById('confirmModal').classList.add('hidden');
+      });
+
+      // Hub modal
+      document.getElementById('btnHubTop').addEventListener('click', () => document.getElementById('hubModal').classList.remove('hidden'));
+      document.getElementById('btnHubSidebar').addEventListener('click', () => {
+        closeMobileSidebar();
+        document.getElementById('hubModal').classList.remove('hidden');
+      });
+      document.getElementById('closeHubModal').addEventListener('click', () => document.getElementById('hubModal').classList.add('hidden'));
+
+      // Detail modal buttons
+      document.getElementById('detailEditBtn').addEventListener('click', () => {
+        if (!activeDetail) return;
+        const rec = state[activeDetail.dir].find(r => r.id === activeDetail.id);
+        document.getElementById('detailModal').classList.add('hidden');
+        if (rec) openLetterModal({ dir: activeDetail.dir, record: rec });
+      });
+      document.getElementById('detailReplyBtn').addEventListener('click', () => {
+        if (!activeDetail || activeDetail.dir !== 'incoming') return;
+        const rec = state.incoming.find(r => r.id === activeDetail.id);
+        document.getElementById('detailModal').classList.add('hidden');
+        if (rec) openLetterModal({ dir: 'outgoing', prefill: rec });
+      });
+
+      // Save letter form
+      document.getElementById('letterForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const dir = document.getElementById('formDirection').value;
+        const existingId = document.getElementById('formId').value;
+        const payload = {
+          id: existingId || `${dir}-${Date.now()}`,
+          datePrimary: document.getElementById('formDatePrimary').value,
+          letterNo: document.getElementById('formLetterNo').value.trim(),
+          dateSecondary: document.getElementById('formDateSecondary').value,
+          org: document.getElementById('formOrg').value.trim(),
+          subject: document.getElementById('formSubject').value.trim(),
+          type: document.getElementById('formType').value,
+          person: document.getElementById('formPerson').value.trim(),
+          status: document.getElementById('formStatus').value,
+          dueDate: document.getElementById('formDueDate').value,
+          actionDate: document.getElementById('formActionDate').value,
+          attachment: document.getElementById('formAttachment').value.trim(),
+          note: document.getElementById('formNote').value.trim()
+        };
+
+        if (existingId) {
+          const idx = state[dir].findIndex(r => r.id === existingId);
+          if (idx >= 0) state[dir][idx] = payload;
+          showToast('បានកែប្រែព័ត៌មានលិខិតរួចរាល់');
+        } else {
+          state[dir].unshift(payload);
+          showToast(`បានបន្ថែម${dir === 'incoming' ? 'លិខិតចូល' : 'លិខិតចេញ'}ថ្មីរួចរាល់`);
+        }
+
+        saveState();
+        document.getElementById('letterModal').classList.add('hidden');
+        renderAll();
+      });
+
+      // Confirm Delete
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        if (!pendingDelete) return;
+        state[pendingDelete.dir] = state[pendingDelete.dir].filter(r => r.id !== pendingDelete.id);
+        pendingDelete = null;
+        saveState();
+        document.getElementById('confirmModal').classList.add('hidden');
+        renderAll();
+        showToast('បានលុបលិខិតចេញរួចរាល់', 'info');
+      });
+
+      // Event delegation for table action buttons & inline status dropdowns
+      document.querySelector('main').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const { action, dir, id } = btn.dataset;
+        const rec = state[dir]?.find(r => r.id === id);
+        if (!rec) return;
+        if (action === 'detail') openDetailModal(dir, id);
+        else if (action === 'edit') openLetterModal({ dir, record: rec });
+        else if (action === 'reply') openLetterModal({ dir: 'outgoing', prefill: rec });
+        else if (action === 'delete') {
+          pendingDelete = { dir, id };
+          document.getElementById('confirmMessage').textContent = `តើអ្នកពិតជាចង់លុបលិខិតលេខ «${rec.letterNo}» មែនទេ?`;
+          document.getElementById('confirmModal').classList.remove('hidden');
+        }
+      });
+
+      document.querySelector('main').addEventListener('change', (e) => {
+        const sel = e.target.closest('.inline-status-select');
+        if (!sel) return;
+        const { dir, id } = sel.dataset;
+        const rec = state[dir]?.find(r => r.id === id);
+        if (!rec) return;
+        rec.status = sel.value;
+        if (isDoneStatus(rec.status) && !rec.actionDate) {
+          rec.actionDate = getTodayIso();
+        }
+        saveState();
+        renderAll();
+        showToast(`បានប្តូរស្ថានភាពទៅ «${rec.status}»`);
+      });
+
+      // Exports & Print
+      document.getElementById('btnExportIncomingCsv').addEventListener('click', () => exportRegisterCsv('incoming'));
+      document.getElementById('btnExportOutgoingCsv').addEventListener('click', () => exportRegisterCsv('outgoing'));
+      document.getElementById('btnExportReportCsv').addEventListener('click', exportReportCsv);
+      document.getElementById('btnPrintReport').addEventListener('click', () => window.print());
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        closeMobileSidebar();
+        downloadFile(`prd_hr_letters_backup_${getTodayIso()}.json`, JSON.stringify(state, null, 2), 'application/json');
+        showToast('បានទាញយក JSON Backup រួចរាល់');
+      });
+
+      document.getElementById('btnImportTrigger').addEventListener('click', () => {
+        closeMobileSidebar();
+        document.getElementById('jsonImportInput').click();
+      });
+
+      document.getElementById('jsonImportInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (parsed && Array.isArray(parsed.incoming) && Array.isArray(parsed.outgoing)) {
+              state = parsed;
+              saveState();
+              renderAll();
+              showToast('បាននាំចូលទិន្នន័យ JSON ដោយជោគជ័យ');
+            } else {
+              showToast('ទម្រង់ឯកសារ JSON មិនត្រឹមត្រូវទេ', 'error');
+            }
+          } catch (err) {
+            showToast('មិនអាចអានឯកសារ JSON បានទេ', 'error');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Toggle Demo Data
+      document.getElementById('btnToggleDemo').addEventListener('click', () => {
+        closeMobileSidebar();
+        if (!state.demoLoaded) {
+          state.incoming = [...state.incoming, ...clone(DEMO_RECORDS.incoming)];
+          state.outgoing = [...state.outgoing, ...clone(DEMO_RECORDS.outgoing)];
+          state.demoLoaded = true;
+          showToast('បានបន្ថែមទិន្នន័យសាកល្បងសម្រាប់សាកល្បងក្រាហ្វ');
+        } else {
+          state.incoming = state.incoming.filter(r => !r.id.startsWith('demo-'));
+          state.outgoing = state.outgoing.filter(r => !r.id.startsWith('demo-'));
+          state.demoLoaded = false;
+          showToast('បានលុបទិន្នន័យសាកល្បងរួចរាល់', 'info');
+        }
+        saveState();
+        renderAll();
+      });
+
+      // Reset to exact Excel data
+      document.getElementById('btnResetExcel').addEventListener('click', () => {
+        closeMobileSidebar();
+        state = clone(INITIAL_EXCEL_DATA);
+        saveState();
+        renderAll();
+        showToast('បានកំណត់ត្រឡប់ទៅទិន្នន័យដើមពី Excel', 'info');
+      });
+    }
+
+    // Boot app
+    window.addEventListener('DOMContentLoaded', () => {
+      populateFilterDropdowns();
+      initEvents();
+      setActiveView('dashboard');
+    });
+  </script>
+  <style>
+    .embedded #sidebar, .embedded #openSidebarBtn, .embedded #btnHubTop, .embedded div:has(+ #btnHubTop) { display: none !important; }
+    .embedded .app-main { margin-left: 0 !important; }
+  </style>
+  <script>if (window.self !== window.top) document.documentElement.classList.add('embedded');</script>
+</body>
+</html>
