@@ -62,11 +62,14 @@
       throw e;
     }
     async open() {
+      // ទាញ Store ចាំបាច់ស្របគ្នាជាមួយ hrWhoAmI (មិនរង់ចាំម្តងមួយជំហាន) · Server នៅតែពិនិត្យសិទ្ធិរាល់សំណើ
+      const first = ["employees", "system_settings", "roles"].map((s) => this._load(s));
+      first.forEach((p) => p.catch(() => {}));
       const w = await this.call("hrWhoAmI", {});
       this.identity = w.user; this.hub = w.hub; this.roles = w.roles;
       this.expiresAt = w.expiresAt || w.sessionExpiresAt || null;
       this._watchSession();
-      await Promise.all(["employees", "system_settings", "roles"].map((s) => this._load(s)));
+      await Promise.all(first);
       this._warm();
       return this;
     }
@@ -110,13 +113,13 @@
       }).finally(() => { delete this.pend[n]; }));
     }
     _bg(n) { if (this.pend[n]) return; const before = this.sig && this.sig[n]; this._fetch(n).then(() => { if (before !== undefined && this.sig[n] !== before) { try { window.dispatchEvent(new CustomEvent("prdhr:data", { detail: n })); } catch (e) {} } }, () => {}); }
-    /* ទាញ Store ដែលប្រើញឹកញាប់ទុកជាមុននៅខាងក្រោយ (3 ស្របគ្នា) ដើម្បីឲ្យការប្តូរទំព័របង្ហាញភ្លាមៗ */
+    /* ទាញ Store ដែលប្រើញឹកញាប់ទុកជាមុននៅខាងក្រោយ (6 ស្របគ្នា) ដើម្បីឲ្យការប្តូរទំព័របង្ហាញភ្លាមៗ */
     _warm() {
       const id = this.identity || {}, base = ["departments", "offices", "positions", "employment_history", "education_records", "qualifications", "leave_balances", "leave_requests",
         "performance_records", "performance_criteria", "awards", "medals", "training_courses", "training_participants", "notifications", "approval_workflows", "documents", "attendance_records", "users", "permissions"];
       const queue = base.filter((n) => NS.schemaByName[n]); let i = 0;
       const worker = async () => { while (i < queue.length) { const n = queue[i++]; try { await this._load(n); } catch (e) { if (e && e.code === "session_invalid") return; } } };
-      setTimeout(() => { worker(); worker(); worker(); }, 250);
+      setTimeout(() => { for (let w = 0; w < 6; w++) worker(); }, 50);
     }
     _store(n) { if (!this.cache.has(n)) this.cache.set(n, new Map()); return this.cache.get(n); }
     invalidate(n) { if (n) this.hard[n] = true; else Object.keys(this.loaded).forEach((k) => { this.hard[k] = true; }); }
