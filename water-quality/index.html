@@ -3183,7 +3183,26 @@ const PCSS=`#paper{position:fixed;inset:0;z-index:999;background:#fff;color:#000
 .pp .mn{display:flex;gap:6px;align-items:flex-start}.pp .mn>div:first-child{flex:1}.pp .mn>div:last-child{width:38%}.pp table.pt{border-collapse:collapse;width:100%;margin-bottom:4px}.pp .pt th,.pp .pt td{border:.6pt solid #000;padding:1px 3px;text-align:center;height:13px;white-space:nowrap}
 .pp .l{text-align:left}.pp .b{font-weight:700}.pp .tm{font-weight:700;width:26px}.pp .fo{display:flex;justify-content:space-between;margin-top:6px}
 @media print{body>*:not(#paper){display:none!important}#paper{position:static;overflow:visible}.np{display:none!important}}`;
+function bkgHTML(f,vals){
+ const [Y,M,D]=fsel.date.split("-").map(Number),g=k=>vals[k]??"",e=esc,td=(v,a="")=>`<td${a}>${e(v)}</td>`,cls=' class="l"';
+ let L=`<table class="pt"><colgroup><col style="width:5%"><col style="width:23%"><col style="width:12%">${f.pts.map(()=>'<col style="width:6%">').join("")}</colgroup><tr><th>Time</th><th>Parameters</th><th>Unit</th>${f.pts.map(p=>`<th>${e(p)}</th>`).join("")}</tr>`;
+ f.blocks.forEach((b,bi)=>b.p.forEach((p,pi)=>{L+=`<tr>${pi?"":`<td rowspan="${b.p.length}">${b.t}</td>`}${td(p[0],cls)}${td(p[1])}${f.pts.map((_,ci)=>td(g(`g|${bi}|${pi}|${ci}`))).join("")}</tr>`}));L+="</table>";
+ const J=`<div class="b">Jar-test</div><table class="pt" style="width:88%"><tr><th class="l">Beaker</th><th></th>${[1,2,3,4,5,6].map(n=>`<th>${n}</th>`).join("")}<th>Result</th></tr>${f.jar.map((r,ri)=>`<tr>${td(r[0],cls)}${td(r[1])}${[0,1,2,3,4,5].map(b=>td(g(`j|${ri}|${b}`))).join("")}${td(g(`jr|${ri}`))}</tr>`).join("")}</table>`;
+ let C=`<table class="pt"><tr><th colspan="6">Chemical Preparation</th></tr><tr><td>Chemical</td><td>Tank</td><td>Bag</td><td>Kg</td><td>Density</td><td>Con.<br>(Kg/m³)</td></tr>`;
+ f.chem.forEach((c,ci)=>{for(let t=0;t<c[1];t++){const v=x=>g(`c|${ci}|${t}|${x}`),all=x=>Array.from({length:c[1]},(_,i)=>g(`c|${ci}|${i}|${x}`)).filter(String).map(e).join("<br>");
+  C+=`<tr>${t?"":`<td rowspan="${c[1]}">${e(c[0])}</td>`}${td(t+1)}${td(v("bag"))}${td(v("kg"))}${c[0]==="NaCl"?(t?"":`<td rowspan="${c[1]}">NaOCl<br>${all("den")}</td><td rowspan="${c[1]}">${all("con")}</td>`):td(v("den"))+td(v("con"))}</tr>`}});C+="</table>";
+ const cells=ri=>f.times.map((_,ti)=>td(g(`f|${ri}|${ti}`))).join("");
+ let F=`<table class="pt fd"><tr><th colspan="5">Chemical Feed Rate</th></tr><tr><th class="l" colspan="2">Flow rate</th>${f.times.map(t=>`<th>${t}</th>`).join("")}</tr>`;
+ f.feed.forEach((r,ri)=>{const m=r.match(/^(.*) (Pre|Post) \(L\/h\)$/);
+  if(m)F+=`<tr>${m[2]==="Pre"?`<td rowspan="2">${e(m[1])}</td>`:""}<td class="l">${m[2]} (L/h)</td>${cells(ri)}</tr>`;
+  else{const dose=r.startsWith("Dose"),empty=f.times.every((_,ti)=>!String(g(`f|${ri}|${ti}`)));
+   F+=`<tr><td class="l${dose?" b":""}" colspan="2">${e(r)}</td>${dose&&empty?'<td colspan="3"></td>':cells(ri)}</tr>`}});F+="</table>";
+ const leg=(f.leg||[]).map(x=>`<div>${e(x)}</div>`).join(""),note=String(g("note")).split("\n"),lines=Array.from({length:Math.max(5,note.length)},(_,i)=>`<div class="ln">${e(note[i]||"")}</div>`).join("");
+ return `<div class="pp bk"><div class="hd"><div style="width:max-content"><div style="padding-left:50px"><img src="${LOGO}"></div><div class="mu">នាយកដ្ឋានគ្រប់គ្រងប្រព័ន្ធផលិតកម្ម</div>DEPARTMENT OF WATER PRODUCTION MANAGEMENT<br>ការិយាល័យពិសោធន៍ទឹក/LABORATORY</div><div class="b" style="margin:auto 60px 0 auto">Code No.: ${e((FV[fsel.date+"_"+fsel.plant]||{}).code||"")}</div></div><h1 class="mu">${e(f.kh)}</h1><h2>${e(f.en)}</h2>
+ <div class="mn"><div>${L}${J}<div class="b">Note:</div><div class="lg">${leg}</div></div><div>${C}${F}<div class="b" style="margin-top:10px">សំគាល់៖</div>${lines}<div style="text-align:center;margin-top:8px">${lunarKh(Y,M,D)}<br>រាជធានីភ្នំពេញ ថ្ងៃទី ${kn(D)} ខែ ${KMM[M-1]} ឆ្នាំ${kn(Y)}<div class="mu">អ្នកវិភាគ</div>${window.__sg||"<br><br><br>"}</div></div></div></div>`}
+const BKCSS=`.pp.bk{width:194mm;max-width:none;padding:0;font:7pt 'Times New Roman','Khmer OS Battambang',serif}.pp.bk .mu{font-family:'Khmer OS Muol Light','Moul','Khmer OS Muol',serif;font-weight:400}.pp.bk .mn{gap:3mm}.pp.bk .mn>div:first-child{flex:0 0 128mm}.pp.bk .mn>div:last-child{width:63mm}.pp.bk .pt{table-layout:auto}.pp.bk .pt th,.pp.bk .pt td{padding:0 1px;height:12px}.pp.bk .fd td{font-size:6.5pt}.pp.bk .lg{display:grid;grid-template-columns:1fr 1fr;line-height:1.7}.pp.bk .ln{border-bottom:1px dashed #000;min-height:14px}@media print{.pp.bk{zoom:1}}`;
 function paperHTML(f,vals){
+ if(fsel.plant==="BKG")return bkgHTML(f,vals);
  const [Y,M,D]=fsel.date.split("-").map(Number),g=k=>vals[k]??"",e=esc;
  let Lt=`<table class="pt"><tr><th>Time</th><th>Parameters</th><th>Unit</th>${f.pts.map(p=>`<th>${e(p)}</th>`).join("")}</tr>`;
  f.blocks.forEach((b,bi)=>b.p.forEach((p,pi)=>{Lt+=`<tr>${pi?"":`<td rowspan="${b.p.length}" class="tm">${b.t}</td>`}<td class="l">${e(p[0])}</td><td>${e(p[1])}</td>${f.pts.map((_,ci)=>`<td>${e(g(`g|${bi}|${pi}|${ci}`))}</td>`).join("")}</tr>`}));Lt+="</table>";
@@ -3293,7 +3312,7 @@ function showMonthly(vals,issued){
   document.getElementById("pd").onclick=async()=>{try{const dl=await claude.use("downloads");await dl.save({filename:`WQA_Monthly_${msel.plant}_${msel.ym}.html`,data:`<!doctype html><html><head><meta charset="utf-8"><title>${msel.plant} ${msel.ym}</title><style>${st.textContent}body{margin:0}</style></head><body>${body}</body></html>`})}catch(x){}}}
 function showPaper(f,vals){
  let st=document.getElementById("ppcss");if(!st){st=document.createElement("style");st.id="ppcss";document.head.appendChild(st)}
- st.textContent=PCSS+`@media print{.pp{zoom:.86}}@page{size:A4 ${f.pts.length>6?"landscape":"portrait"};margin:8mm}`;
+ st.textContent=PCSS+`@media print{.pp{zoom:.86}}@page{size:A4 ${fsel.plant!=="BKG"&&f.pts.length>6?"landscape":"portrait"};margin:8mm}`+BKCSS;
  let ov=document.getElementById("paper");if(!ov){ov=document.createElement("div");ov.id="paper";document.body.appendChild(ov)}
  ov.innerHTML=`<div class="bar np"><button id="pb">← ត្រឡប់</button>${window.WQ_CONFIG?'<button id="pw">🖨 បោះពុម្ព / Save as PDF</button>':""}<button id="pd">⬇ ទាញយកទម្រង់ (HTML)</button><span>បង្កើត PDF៖ ចុច Export → PDF របស់ទំព័រនេះ ឬបើកឯកសារដែលទាញយក ហើយចុច Ctrl+P</span></div>`+paperHTML(f,vals);ov.hidden=false;
  document.getElementById("pb").onclick=()=>{ov.hidden=true};const pw=document.getElementById("pw");if(pw)pw.onclick=()=>window.print();
