@@ -1,0 +1,52 @@
+<!doctype html><html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ផ្ទាំងសង្ខេប</title>
+<style>
+body{margin:0;font:13px Inter,'Khmer OS Battambang',system-ui,sans-serif;color:#0f172a;background:#f6f8fc;padding:10px}
+.g{display:grid;gap:12px;grid-template-columns:repeat(12,1fr);margin-top:8px}
+.c{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;grid-column:span 4;min-width:0}
+.s{grid-column:span 3}.w{grid-column:span 3}h3{margin:0 0 8px;font-size:12.5px;text-transform:uppercase}
+svg{width:100%;height:auto;font-size:10px}.r{display:flex;justify-content:space-between;gap:8px}b.n{font-size:15px}
+small,.m{color:#64748b}table{width:100%;border-collapse:collapse;font-size:10.5px}td,th{text-align:right;padding:2px}td:first-child{text-align:left}
+.bar{height:8px;border-radius:4px;background:#22a7d0;margin:2px 0}.bar.p{background:#3b5f85}
+@media(max-width:1100px){.c{grid-column:span 6}}@media(max-width:700px){.c{grid-column:span 12}}
+</style></head><body><div><select id="y"></select> <select id="mo"></select> <small id="src">កំពុងផ្ទុក…</small></div><div class="g" id="g"></div>
+<script>
+const API="https://script.google.com/macros/s/AKfycbzU9Shv_f8c5pAAa6woqYOoBV6kLmb9H0Id6wOWlnlr6T9YUgoo0gn43YdYyypDtq6A/exec";
+const NAME={NRD:"Nirodh",PPR:"Phum Prek",CCW:"CCW",BKG:"BKG",CCM:"CCM",TKM:"TKM",BTH:"BTH",MLE:"MLECH",TBK:"TBK"};
+const MAT=[["pac","PAC"],["lime","Lime"],["cl_gas","Chlorine (Gas)"],["cl_pow","Chlorine (Powder)"],["naclo","NaClO"]];
+const $=i=>document.getElementById(i),f=(v,d=0)=>isFinite(v)?v.toLocaleString("en-US",{maximumFractionDigits:d}):"–",pc=(a,b)=>b>0?a/b*100:NaN,div=(a,b)=>b>0?a/b:NaN;
+let DB={},WQ={},live=false;
+async function load(){
+ const s=sessionStorage.getItem("chem_session")||"";
+ try{if(s){const now=new Date().getFullYear(),ys=[now-1,now];const r=await Promise.all(ys.map(year=>fetch(API,{method:"POST",body:JSON.stringify({action:"execData",initData:"",browserSession:s,payload:{year}})}).then(x=>x.json())));
+  if(r.every(x=>x.ok&&x.data)){r.forEach((x,i)=>DB[ys[i]]=x.data);live=true}
+  else if(r.some(x=>/invalid_session|permission_denied/.test(x.error))){$("src").textContent="មិនមានសិទ្ធិ ឬ session ផុតកំណត់ — សូមចូលម្តងទៀត";return}}}catch(e){}
+ try{if(!live)DB=await(await fetch("executive-data.json",{cache:"no-cache"})).json()}catch(e){$("src").textContent="ផ្ទុកទិន្នន័យមិនបាន";return}
+ try{WQ=await(await fetch("wq-summary.json",{cache:"no-cache"})).json()}catch(e){}
+ $("y").innerHTML=Object.keys(DB).sort().reverse().map(y=>`<option>${y}</option>`).join("");
+ $("y").onchange=months;$("mo").onchange=draw;months()}
+function months(){const t=DB[$("y").value].monthly.TOTAL||{},ms=Object.keys(t).filter(m=>t[m].clean>0).sort((a,b)=>a-b);
+ $("mo").innerHTML=`<option value="">ខែមានទិន្នន័យទាំងអស់</option>`+ms.map(m=>`<option value="${m}">ខែ ${m}</option>`).join("");$("mo").ms=ms;draw()}
+function ring(p,c){const L=264;return `<svg viewBox="0 0 120 110" style="max-width:170px;display:block;margin:auto"><circle cx="60" cy="55" r="42" fill="none" stroke="#e8edf5" stroke-width="12"/><circle cx="60" cy="55" r="42" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Math.min(p||0,100)/100*L} ${L}" transform="rotate(-90 60 55)"/><text x="60" y="62" text-anchor="middle" style="font-size:22px;font-weight:700">${f(p)}%</text></svg>`}
+function kpi(t,p,c,al,a,bl,b,note){return `<div class="c s"><h3>${t}</h3>${ring(p,c)}<div class="r"><div><small>${al}</small><br><b class="n">${a}</b></div><div><small>${bl}</small><br><b class="n">${b}</b></div></div><small>${note}</small></div>`}
+function chart(t,rows,unit){const W=420,H=220,max=Math.max(1,...rows.flatMap(r=>[r.a,r.p])),step=W/Math.max(rows.length,1),h=v=>v/max*150,pm=Math.max(100,...rows.map(r=>pc(r.a,r.p)||0));
+ const pts=rows.map((r,i)=>({x:step*(i+.5),y:185-(pc(r.a,r.p)||0)/pm*150,v:pc(r.a,r.p),r}));
+ return `<div class="c"><h3>${t}</h3><small>■ ជាក់ស្តែង <span style="color:#94a3b8">■ ផែនការ</span> <span style="color:#10b981">● %</span> (${unit})</small><svg viewBox="0 0 ${W} ${H}">${pts.map(({x,r})=>`<g><title>${r.n}: ${f(r.a)} / ${f(r.p)} ${unit}</title><rect x="${x-13}" y="${185-h(r.a)}" width="12" height="${h(r.a)}" rx="2" fill="#22a7d0"/><rect x="${x+1}" y="${185-h(r.p)}" width="12" height="${h(r.p)}" rx="2" fill="#b6c2d4"/><text x="${x}" y="200" text-anchor="middle">${r.n}</text><text x="${x}" y="213" text-anchor="middle" fill="#64748b">${Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(r.a)}</text></g>`).join("")}<polyline fill="none" stroke="#10b981" stroke-width="2" points="${pts.filter(p=>isFinite(p.v)).map(p=>p.x+","+p.y)}"/>${pts.filter(p=>isFinite(p.v)).map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#10b981"/><text x="${p.x}" y="${p.y-7}" text-anchor="middle" fill="#047857">${f(p.v)}%</text>`).join("")}</svg></div>`}
+function water(y){const d=WQ[y],P=["NRD","PPR","CCW","CCM","BKG"].filter(p=>d&&d[p]),C=["#f59e0b","#2563eb","#94a3b8","#ef4444","#14b8a6"],H=["Temp °C","pH","Turbidity","Cond.","FAC"];
+ if(!P.length)return `<div class="c w"><h3>គុណភាពទឹកស្អាត</h3><small>គ្មានទិន្នន័យឆ្នាំ ${y}</small></div>`;
+ const Y=(v,j)=>{const a=P.map(p=>d[p][j]).filter(x=>x!=null),lo=Math.min(...a),hi=Math.max(...a);return 90-(hi>lo?(v-lo)/(hi-lo):.5)*75};
+ return `<div class="c w"><h3>គុណភាពទឹកស្អាត</h3><small>មធ្យមប្រចាំឆ្នាំ ${y} · ទិន្នន័យ Lab ដល់ 2026-11-10</small><svg viewBox="0 0 250 100">${P.map((p,i)=>`<polyline fill="none" stroke="${C[i]}" stroke-width="2" points="${H.map((_,j)=>(25+j*50)+","+Y(d[p][j],j))}"/>`+H.map((_,j)=>`<circle cx="${25+j*50}" cy="${Y(d[p][j],j)}" r="3" fill="${C[i]}"/>`).join("")).join("")}</svg><table><tr><th></th>${H.map(h=>`<th>${h}</th>`).join("")}</tr>${P.map((p,i)=>`<tr><td style="color:${C[i]}">● ${NAME[p]}</td>${d[p].map(v=>`<td>${v??"–"}</td>`).join("")}</tr>`).join("")}</table></div>`}
+function draw(){const y=$("y").value,yd=DB[y],ms=$("mo").value?[$("mo").value]:$("mo").ms;
+ const sum=(p,k)=>ms.reduce((s,m)=>s+(+yd.monthly[p]?.[m]?.[k]||0),0);
+ const T=k=>sum("TOTAL",k),clean=T("clean"),plan=T("plan"),wa=div(T("elec")*1000,clean),wp=div(T("elec_plan")*1000,plan);
+ const plants=Object.keys(yd.monthly).filter(p=>p!=="TOTAL"&&(sum(p,"clean")||sum(p,"plan"))).sort((a,b)=>sum(b,"clean")-sum(a,"clean"));
+ const by=(a,b)=>plants.map(p=>({n:NAME[p]||p,a:sum(p,a),p:sum(p,b)}));
+ const mats=MAT.map(([k,n])=>({n,a:T(k),p:T(k+"_plan"),ga:div(T(k)*1000,clean),gp:div(T(k+"_plan")*1000,plan)})),gm=Math.max(1,...mats.flatMap(m=>[m.ga||0,m.gp||0]));
+ $("g").innerHTML=kpi("ប្រសិទ្ធភាពផលិតកម្ម",pc(clean,plan),"#10b981","ជាក់ស្តែង m³",f(clean),"ផែនការ m³",f(plan),"% សម្រេចធៀបផែនការ")
+ +kpi("ការប្រើប្រាស់អគ្គិសនី Wh/m³",pc(wp,wa),"#4f7df3","ជាក់ស្តែង",f(wa),"ផែនការ",f(wp),`${wa>wp?"+":""}${f((wa/wp-1)*100,1)}% ធៀបផែនការ (ទាបជាងគឺល្អ)`)
+ +water(y)
+ +`<div class="c w"><h3>វត្ថុធាតុដើម g/m³</h3>${mats.map(m=>`<div style="margin:6px 0"><div class="r"><span>${m.n}</span><small>${f(m.ga,2)} / ${f(m.gp,2)}</small></div><div class="bar" style="width:${(m.ga||0)/gm*100}%"></div><div class="bar p" style="width:${(m.gp||0)/gm*100}%"></div></div>`).join("")}<small>ជាក់ស្តែង / ផែនការ</small></div>`
+ +chart("ទឹកស្អាតតាមរោងចក្រ",by("clean","plan"),"m³")+chart("អគ្គិសនីតាមរោងចក្រ",by("elec","elec_plan"),"kWh")+chart("ការប្រើប្រាស់វត្ថុធាតុដើម",mats.map(m=>({...m,n:m.n.replace("Chlorine","Cl").replace(/[()]/g,"")})),"Kg");
+ $("src").textContent=live?"ទិន្នន័យ Live":"ទិន្នន័យ snapshot (មិនមែន Live)";}
+new ResizeObserver(()=>{if(window.frameElement)frameElement.style.height=document.body.offsetHeight+30+"px"}).observe(document.body);
+load();
+</script></body></html>
