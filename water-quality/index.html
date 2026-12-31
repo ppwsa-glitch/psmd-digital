@@ -3304,20 +3304,72 @@ function monthlyHTML(vals,issued){const t=mTitle(),[y,m,d]=issued.split("-").map
   <div style="margin-top:6px"><b>Note:</b>${(a=>{while(a.length<2)a.push("");return a.map(x=>`<div style="min-height:18px;line-height:18px;border-bottom:1px dotted #000">${esc(x)}</div>`).join("")})((vals.note||"").split("\n").filter(x=>x.trim()))}</div>
   <div class="fo"><div><b>Remark:</b><br>- CNDWQS: Cambodian National Drinking Water Quality Standard.<br>- WHO: World Health Organization Guideline Value.<br>- N/A: Not Available.<div style="text-align:center;margin-top:18px">បានឃើញ និងពិនិត្យត្រឹមត្រូវ<br><b>ប្រធាននាយកដ្ឋានគ្រប់គ្រងប្រព័ន្ធផលិតកម្ម</b></div></div>
   <div style="text-align:center">${lunarKh(y,m,d)}<br>${PLACE[msel.plant]||"រាជធានីភ្នំពេញ"} ថ្ងៃទី ${kn(d)} ខែ ${KMM[m-1]} ឆ្នាំ${kn(y)}<br><b>ប្រធានការិយាល័យពិសោធន៍ទឹក</b></div></div></div>`}
+/* Save PDF: បង្កើតឯកសារ PDF ពិតប្រាកដ (A4 មួយទំព័រ) ដំណើរការលើទូរស័ព្ទ និងកុំព្យូទ័រ */
+const isPhone=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<1100);
+const loadJs=src=>new Promise((ok,no)=>{if(document.querySelector(`script[data-lib="${src}"]`))return ok();const x=document.createElement("script");x.src=src;x.dataset.lib=src;x.onload=ok;x.onerror=()=>{x.remove();no(new Error("មិនអាចផ្ទុក "+src))};document.head.appendChild(x)});
+async function buildPdfFile(html,land,width,name){
+  await loadJs("../vendor/jspdf.umd.min.js");
+  /* គូរក្នុង iframe ដាច់ដោយឡែក ទំហំថេរ ដើម្បីកុំឱ្យ CSS និងអេក្រង់ទូរស័ព្ទធ្វើឱ្យខូចប្លង់ */
+  const host=document.createElement("iframe");host.setAttribute("aria-hidden","true");host.style.cssText="position:fixed;left:-12000px;top:0;width:1200px;height:1700px;border:0";document.body.appendChild(host);
+  try{const d=host.contentDocument,fonts=[...document.querySelectorAll('link[rel="stylesheet"][href*="font"]')].map(l=>l.outerHTML).join("");
+    /* ប្រើ font ខ្មែរដែលមានក្នុង repo ដើម្បីឱ្យអក្សរដូចគ្នាគ្រប់ទូរស័ព្ទ */
+    const khCss=`.pp,.pp.bk,.pp.mr{font-family:'Times New Roman','Siemreap',serif}.pp .mu,.pp.bk .mu{font-family:'Moul','Siemreap',serif}*{letter-spacing:normal}`;
+    d.open();d.write(`<!doctype html><html lang="km"><head><meta charset="utf-8"><link rel="stylesheet" href="${new URL("../fonts/fonts.css",location.href)}">${fonts}<style>${document.getElementById("ppcss").textContent}html,body{margin:0;background:#fff;-webkit-text-size-adjust:100%}${khCss}</style></head><body><div style="width:${width}px">${html}</div></body></html>`);d.close();
+    const el=d.body.firstElementChild.firstElementChild;el.style.margin="0";
+    await Promise.all([...el.querySelectorAll("img")].map(i=>i.decode().catch(()=>{})));if(d.fonts){await new Promise(r=>setTimeout(r,300));await Promise.all(["Siemreap","Moul"].map(n=>d.fonts.load(`12px "${n}"`,"ក").catch(()=>{})));await d.fonts.ready}
+    const cv=await drawNative(el,d.querySelector("style").textContent,2.5);
+    const {jsPDF}=window.jspdf,pdf=new jsPDF({orientation:land?"landscape":"portrait",unit:"mm",format:"a4",compress:true});
+    const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),m=8,k=Math.min((W-2*m)/cv.width,(H-2*m)/cv.height);
+    pdf.addImage(cv.toDataURL("image/jpeg",.92),"JPEG",(W-cv.width*k)/2,m,cv.width*k,cv.height*k);
+    return new File([pdf.output("blob")],name,{type:"application/pdf"});
+  }finally{host.remove()}
+}
+/* គូរតាម SVG ដើម្បីឱ្យ browser ផ្ទាល់ជាអ្នកតម្រៀបអក្សរខ្មែរ (ជើង និងស្រៈមិនខូច) */
+let khFonts=null;
+const fontData=()=>khFonts||(khFonts=Promise.all([["Siemreap","siemreap-khmer-400-normal"],["Moul","moul-khmer-400-normal"]].map(async([fam,file])=>{
+  const r=await fetch(`../fonts/${file}.woff2`);if(!r.ok)throw new Error("font "+file);
+  const url=await new Promise(async ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(await r.blob())});
+  return `@font-face{font-family:'${fam}';src:url(${url}) format('woff2')}`})).then(a=>a.join("")).catch(e=>{khFonts=null;throw e}));
+async function drawNative(el,css,scale){
+  const w=Math.ceil(el.scrollWidth),h=Math.ceil(el.scrollHeight)+4,X=new XMLSerializer();
+  const box=document.createElement("div");box.setAttribute("style",`width:${w}px;background:#fff`);box.appendChild(el.cloneNode(true));
+  const style=document.createElementNS("http://www.w3.org/1999/xhtml","style");style.textContent=(await fontData())+css;box.prepend(style);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w*scale}" height="${h*scale}" viewBox="0 0 ${w} ${h}"><foreignObject width="${w}" height="${h}">${X.serializeToString(box)}</foreignObject></svg>`;
+  const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);await img.decode();
+  await new Promise(r=>setTimeout(r,350)); /* Safari ត្រូវការពេលផ្ទុក font ក្នុង SVG */
+  const cv=document.createElement("canvas");cv.width=w*scale;cv.height=h*scale;const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0);
+  return cv;
+}
+function bindSavePdf(btn,make){
+  const label=btn.textContent;let file=null;
+  const download=f=>{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000)};
+  btn.onclick=async()=>{
+    /* ទូរស័ព្ទ៖ ការចែករំលែកត្រូវហៅភ្លាមៗពេលចុច ដូច្នេះចុចលើកទី២ ក្រោយបង្កើត PDF រួច */
+    if(file){try{await navigator.share({files:[file],title:file.name})}catch(e){if(e.name!=="AbortError")download(file)}return}
+    btn.disabled=true;btn.textContent="⏳ កំពុងបង្កើត PDF…";
+    try{const f=await make();
+      if(isPhone()&&navigator.canShare&&navigator.canShare({files:[f]})){file=f;btn.textContent="📤 ចុចម្តងទៀត ដើម្បីរក្សាទុក / ផ្ញើ PDF"}
+      else{download(f);btn.textContent=label}
+    }catch(e){console.error(e);btn.textContent=label;alert("បង្កើត PDF មិនបាន៖ "+e.message)}
+    finally{btn.disabled=false}
+  };
+}
 function showMonthly(vals,issued){
   let st=document.getElementById("ppcss");if(!st){st=document.createElement("style");st.id="ppcss";document.head.appendChild(st)}
   st.textContent=PCSS+`.pp.mr{max-width:800px;font-size:8pt}.pp.mr h1,.pp.mr h2{text-align:center;font-size:10pt;margin:3px 0}.pp.mr .pt{width:100%;table-layout:auto}.pp.mr .pt td,.pp.mr .pt th{padding:1px 2px;white-space:normal;background:#fff;font-size:7.5pt;min-width:0}@page{size:A4 portrait;margin:8mm}`;
   let o=document.getElementById("paper");if(!o){o=document.createElement("div");o.id="paper";document.body.appendChild(o)}
   const body=monthlyHTML(vals,issued);
-  o.innerHTML=`<div class="bar np"><button id="pb">← ត្រឡប់</button><button id="pw">🖨 បោះពុម្ព / Save as PDF</button><button id="pd">⬇ ទាញយកទម្រង់ (HTML)</button></div>`+body;o.hidden=false;
-  document.getElementById("pb").onclick=()=>{o.hidden=true};document.getElementById("pw").onclick=()=>window.print();
+  o.innerHTML=`<div class="bar np"><button id="pb">← ត្រឡប់</button><button id="ps">⬇ Save PDF</button>${isPhone()?"":'<button id="pw">🖨 បោះពុម្ព</button>'}<button id="pd">⬇ ទាញយកទម្រង់ (HTML)</button></div>`+body;o.hidden=false;
+  document.getElementById("pb").onclick=()=>{o.hidden=true};{const pw=document.getElementById("pw");if(pw)pw.onclick=()=>window.print();}
+  bindSavePdf(document.getElementById("ps"),()=>buildPdfFile(body,false,800,`WQA_Monthly_${msel.plant}_${msel.ym}.pdf`));
   document.getElementById("pd").onclick=async()=>{try{const dl=await claude.use("downloads");await dl.save({filename:`WQA_Monthly_${msel.plant}_${msel.ym}.html`,data:`<!doctype html><html><head><meta charset="utf-8"><title>${msel.plant} ${msel.ym}</title><style>${st.textContent}body{margin:0}</style></head><body>${body}</body></html>`})}catch(x){}}}
 function showPaper(f,vals){
  let st=document.getElementById("ppcss");if(!st){st=document.createElement("style");st.id="ppcss";document.head.appendChild(st)}
  st.textContent=PCSS+`@media print{.pp{zoom:.86}}@page{size:A4 ${fsel.plant!=="BKG"&&f.pts.length>6?"landscape":"portrait"};margin:8mm}`+BKCSS;
  let ov=document.getElementById("paper");if(!ov){ov=document.createElement("div");ov.id="paper";document.body.appendChild(ov)}
- ov.innerHTML=`<div class="bar np"><button id="pb">← ត្រឡប់</button>${window.WQ_CONFIG?'<button id="pw">🖨 បោះពុម្ព / Save as PDF</button>':""}<button id="pd">⬇ ទាញយកទម្រង់ (HTML)</button><span>បង្កើត PDF៖ ចុច Export → PDF របស់ទំព័រនេះ ឬបើកឯកសារដែលទាញយក ហើយចុច Ctrl+P</span></div>`+paperHTML(f,vals);ov.hidden=false;
+ ov.innerHTML=`<div class="bar np"><button id="pb">← ត្រឡប់</button><button id="ps">⬇ Save PDF</button>${window.WQ_CONFIG&&!isPhone()?'<button id="pw">🖨 បោះពុម្ព</button>':""}<button id="pd">⬇ ទាញយកទម្រង់ (HTML)</button></div>`+paperHTML(f,vals);ov.hidden=false;
  document.getElementById("pb").onclick=()=>{ov.hidden=true};const pw=document.getElementById("pw");if(pw)pw.onclick=()=>window.print();
+ {const land=fsel.plant!=="BKG"&&f.pts.length>6;bindSavePdf(document.getElementById("ps"),()=>buildPdfFile(paperHTML(f,vals),land,land?1100:800,`WQA_${fsel.plant}_${fsel.date}.pdf`));}
  document.getElementById("pd").onclick=async()=>{try{const dl=await claude.use("downloads");await dl.save({filename:`WQA_${fsel.plant}_${fsel.date}.html`,data:`<!doctype html><html><head><meta charset="utf-8"><title>${fsel.plant} ${fsel.date}</title><style>${st.textContent}body{margin:0}</style></head><body>${paperHTML(f,vals)}</body></html>`})}catch(x){}}}
 function rForm(v){
  const f=FORMS[fsel.plant],id=fsel.date+"_"+fsel.plant,doc=FV[id]||{v:{}},d=doc.v||{};
