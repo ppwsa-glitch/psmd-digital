@@ -119,6 +119,10 @@
           <span class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold">9</span>
         </button>
 
+        <button type="button" data-tab="capacity" class="nav-btn w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-all">
+          <span class="flex items-center gap-3"><i data-lucide="gauge" class="h-4 w-4 shrink-0"></i><span data-i18n="navCapacity">សមត្ថភាពផលិត</span></span>
+        </button>
+
         <div class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-blue-300/50">ANALYTICS</div>
         <button type="button" data-tab="hydro" class="nav-btn w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-all">
           <span class="flex items-center gap-3"><i data-lucide="waves" class="h-4 w-4 shrink-0"></i><span data-i18n="navHydro">សំពាធ និងទឹកទន្លេ</span></span>
@@ -274,13 +278,6 @@
             </div>
           </div>
 
-          <div class="glass-card rounded-2xl p-4">
-            <div class="cap-head"><h2 id="capTitle"></h2><span id="capUnit"></span></div>
-            <div class="cap-chart"><canvas id="capChart"></canvas></div>
-            <div id="capCards" class="cap-cards"></div>
-            <ul id="capNotes" class="cap-note"></ul>
-          </div>
-
           <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
             <div class="xl:col-span-2 glass-card rounded-2xl p-5">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -335,6 +332,16 @@
         </section>
 
         <!-- PLANTS TAB -->
+        <section id="tab-capacity" class="tab-panel hidden animate-fadeIn space-y-5">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="cap-head"><h2 id="capTitle"></h2><span id="capUnit"></span><button type="button" id="capEditBtn" class="no-print" hidden>✎ បន្ថែម / កែទិន្នន័យ</button></div>
+            <div id="capEditor" class="no-print" hidden></div>
+            <div class="cap-chart"><canvas id="capChart"></canvas></div>
+            <div id="capCards" class="cap-cards"></div>
+            <ul id="capNotes" class="cap-note"></ul>
+          </div>
+        </section>
+
         <section id="tab-plants" class="tab-panel hidden animate-fadeIn space-y-5">
           <div class="no-print flex flex-wrap items-center justify-between gap-3">
             <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 flex-1 w-full">
@@ -890,6 +897,7 @@
         deptSubtitle: 'ប្រព័ន្ធគ្រប់គ្រងផលិតកម្ម',
         navOverview: 'ទិដ្ឋភាពទូទៅ',
         navPlants: 'បរិមាណផលិតទឹកស្អាត',
+        navCapacity: 'សមត្ថភាពផលិត',
         navHydro: 'សំពាធ និងទឹកទន្លេ',
         navCompare: 'ប្រៀបធៀបរោងចក្រ',
         navDaily: 'កំណត់ត្រាប្រចាំថ្ងៃ',
@@ -954,7 +962,7 @@
       en: {
         deptSubtitle: 'Production Management',
         navOverview: 'Overview',
-        navPlants: 'Water Production Volume',
+        navPlants: 'Water Production Volume', navCapacity: 'Production Capacity',
         navHydro: 'Hydro & Pressure',
         navCompare: 'Compare Plants',
         navDaily: 'Daily Records',
@@ -1315,8 +1323,8 @@
     }
 
     // ===== សមត្ថភាពផលិត (ប្រភព៖ Capacity.xlsx) — ពេលមានការប្រែប្រួល កែតួលេខនៅទីនេះ =====
-    const CAP_YEARS = [2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027];
-    const CAP_PLANTS = [   // [ឈ្មោះ, ពណ៌, សមត្ថភាព m³/ថ្ងៃ តាមឆ្នាំ]
+    let CAP_YEARS = [2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027];
+    let CAP_PLANTS = [   // [ឈ្មោះ, ពណ៌, សមត្ថភាព m³/ថ្ងៃ តាមឆ្នាំ]
       ['NIR', '#1d6fd8', [260000, 260000, 260000, 260000, 260000, 260000, 260000, 260000]],
       ['BKG', '#f97316', [0, 0, 0, 390000, 390000, 390000, 390000, 585000]],
       ['PPR', '#a8adb4', [150000, 150000, 150000, 150000, 150000, 150000, 150000, 150000]],
@@ -1341,19 +1349,24 @@
       set('capTitle', km ? 'សមត្ថភាពផលិតរបស់រោងចក្រផលិតទឹកស្អាតនៅរាជធានីភ្នំពេញ និងខេត្ត' : 'Water Treatment Plant Production Capacity — Phnom Penh and Provinces');
       set('capUnit', (km ? 'ឯកតា៖ ' : 'Unit: ') + unit);
       const card = (c, name, big, small) => `<div class="cap-card" style="--c:${c}"><div>${name}</div><b>${big}</b><div>${small}</div></div>`;
-      const growth = (a, b) => `${b >= a ? '+' : ''}${Math.round((b / a - 1) * 100)}%`;
+      const growth = (a, b) => a > 0 ? `${b >= a ? '+' : ''}${Math.round((b / a - 1) * 100)}%` : '–';
+      const n = CAP_YEARS.length - 1, y0 = CAP_YEARS[0], y1 = CAP_YEARS[n];
+      const plantCard = (code, color) => {
+        const v = CAP_PLANTS.find(p => p[0] === code)?.[2], i = v ? v.findIndex(x => x > 0) : -1;
+        return i < 0 ? '' : card(color, `${code} (${CAP_YEARS[i]} → ${y1})`, growth(v[i], v[n]), `${fmt(v[i])} → ${fmt(v[n])} ${unit}`);
+      };
       set('capCards',
-        card('#7c3aed', km ? 'សមត្ថភាពសរុប (2020 → 2027)' : 'Total capacity (2020 → 2027)', growth(total[0], total[7]), `${fmt(total[0])} → ${fmt(total[7])} ${unit}`) +
-        card('#f97316', 'BKG (2023 → 2027)', growth(390000, 585000), `${fmt(390000)} → ${fmt(585000)} ${unit}`) +
-        card('#1d6fd8', 'NIR (2020 → 2027)', growth(260000, 260000), `${fmt(260000)} → ${fmt(260000)} ${unit}`) +
-        card('#64748b', km ? 'ចំនួនរោងចក្រ (2020 → 2027)' : 'Plants (2020 → 2027)', `${count(0)} → ${count(7)}`, km ? 'រោងចក្រ' : 'plants'));
-      set('capNotes', (km ? [
-        `ឆ្នាំ 2023 សមត្ថភាពសរុបកើនដល់ ${fmt(total[3])} ${unit} ដោយមានរោងចក្រ BKG`,
-        `ឆ្នាំ 2027 (គ្រោង) សមត្ថភាពសរុបនឹងដល់ ${fmt(total[7])} ${unit}`
-      ] : [
-        `In 2023 total capacity rose to ${fmt(total[3])} ${unit} with the addition of BKG`,
-        `In 2027 (planned) total capacity reaches ${fmt(total[7])} ${unit}`
-      ]).map(t => `<li>${t}</li>`).join(''));
+        card('#7c3aed', `${km ? 'សមត្ថភាពសរុប' : 'Total capacity'} (${y0} → ${y1})`, growth(total[0], total[n]), `${fmt(total[0])} → ${fmt(total[n])} ${unit}`) +
+        plantCard('BKG', '#f97316') + plantCard('NIR', '#1d6fd8') +
+        card('#64748b', `${km ? 'ចំនួនរោងចក្រ' : 'Plants'} (${y0} → ${y1})`, `${count(0)} → ${count(n)}`, km ? 'រោងចក្រ' : 'plants'));
+      const bkg = CAP_PLANTS.find(p => p[0] === 'BKG')?.[2].findIndex(x => x > 0) ?? -1;
+      const planned = y1 >= new Date().getFullYear();
+      set('capNotes', [
+        bkg > 0 ? (km ? `ឆ្នាំ ${CAP_YEARS[bkg]} សមត្ថភាពសរុបកើនដល់ ${fmt(total[bkg])} ${unit} ដោយមានរោងចក្រ BKG` : `In ${CAP_YEARS[bkg]} total capacity rose to ${fmt(total[bkg])} ${unit} with the addition of BKG`) : '',
+        km ? `ឆ្នាំ ${y1}${planned ? ' (គ្រោង) សមត្ថភាពសរុបនឹងដល់' : ' សមត្ថភាពសរុបមាន'} ${fmt(total[n])} ${unit}` : `In ${y1}${planned ? ' (planned) total capacity reaches' : ' total capacity is'} ${fmt(total[n])} ${unit}`
+      ].filter(Boolean).map(t => `<li>${t}</li>`).join(''));
+      const totMax = Math.max(1, Math.ceil(Math.max(...total) / 200000)) * 200000;
+      const barMax = Math.max(totMax / 2, Math.ceil(Math.max(0, ...CAP_PLANTS.flatMap(p => p[2])) / 100000) * 100000);
 
       destroyChart('capChart');
       state.charts.capChart = new Chart(document.getElementById('capChart').getContext('2d'), {
@@ -1369,10 +1382,10 @@
           plugins: { legend: { position: 'bottom', labels: phone ? { boxWidth: 10, boxHeight: 10, padding: 8, font: { size: 10 } } : {} }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.parsed.y)} ${unit}` } } },
           scales: phone ? {
             x: { stacked: true, grid: { display: false }, ticks: { autoSkip: false, maxRotation: 0, font: { size: 9 } } },
-            y: { min: 0, max: 1400000, ticks: { stepSize: 200000, callback: short, font: { size: 10 } } }
+            y: { min: 0, max: totMax, ticks: { stepSize: 200000, callback: short, font: { size: 10 } } }
           } : {
-            y: { min: 0, max: 700000, ticks: { stepSize: 100000, callback: v => fmt(v) }, title: { display: true, text: unit } },
-            y1: { position: 'right', min: 0, max: 1400000, ticks: { stepSize: 200000, color: '#dc2626', callback: v => fmt(v) }, grid: { drawOnChartArea: false }, title: { display: true, text: 'TOTAL ' + unit, color: '#dc2626' } }
+            y: { min: 0, max: barMax, ticks: { stepSize: 100000, callback: v => fmt(v) }, title: { display: true, text: unit } },
+            y1: { position: 'right', min: 0, max: totMax, ticks: { stepSize: 200000, color: '#dc2626', callback: v => fmt(v) }, grid: { drawOnChartArea: false }, title: { display: true, text: 'TOTAL ' + unit, color: '#dc2626' } }
           }
         }
       });
@@ -1554,7 +1567,6 @@
 
       renderComparePills();
       buildCompareChart('ovCompareChart');
-      renderCapacity();
     }
 
     // ===== ចំណុចលេចធ្លោ / ចំណុចខ្សោយ + Full View =====
@@ -2683,6 +2695,7 @@
     }
 
     function renderAll() {
+      renderCapacity();
       renderOverview();
       renderPlants();
       renderHydro();
@@ -3135,5 +3148,6 @@
    </script>
   <script src="exec-nodata.js?v=3"></script>
 <script src="exec-summary.js"></script>
+<script src="exec-capacity.js"></script>
 </body>
 </html>
