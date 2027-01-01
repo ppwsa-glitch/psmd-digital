@@ -3185,24 +3185,45 @@ const PCSS=`#paper{position:fixed;inset:0;z-index:999;background:#fff;color:#000
 .pp .mn{display:flex;gap:6px;align-items:flex-start}.pp .mn>div:first-child{flex:1}.pp .mn>div:last-child{width:38%}.pp table.pt{border-collapse:collapse;width:100%;margin-bottom:4px}.pp .pt th,.pp .pt td{border:.6pt solid #000;padding:1px 3px;text-align:center;height:13px;white-space:nowrap}
 .pp .l{text-align:left}.pp .b{font-weight:700}.pp .tm{font-weight:700;width:26px}.pp .fo{display:flex;justify-content:space-between;margin-top:6px}
 @media print{body>*:not(#paper){display:none!important}#paper{position:static;overflow:visible}.np{display:none!important}}`;
+/* ហត្ថលេខាអ្នកវិភាគ៖ មួយថ្ងៃ មួយរោងចក្រ យកតែអ្នក Save ដំបូងគេ */
+function firstSigner(list){
+ const t=x=>{const m=String(x&&x.at||"").match(/(\d+)\/(\d+)\/(\d+)\D+(\d+):(\d+)/);return m?Date.UTC(+m[3],+m[2]-1,+m[1],+m[4],+m[5]):Infinity};
+ return [...(list||[])].sort((a,b)=>t(a)<t(b)?-1:t(a)>t(b)?1:0).slice(0,1);
+}
 function bkgHTML(f,vals){
- const [Y,M,D]=fsel.date.split("-").map(Number),g=k=>vals[k]??"",e=esc,td=(v,a="")=>`<td${a}>${e(v)}</td>`,cls=' class="l"';
- let L=`<table class="pt"><colgroup><col style="width:5%"><col style="width:23%"><col style="width:12%">${f.pts.map(()=>'<col style="width:6%">').join("")}</colgroup><tr><th>Time</th><th>Parameters</th><th>Unit</th>${f.pts.map(p=>`<th>${e(p)}</th>`).join("")}</tr>`;
- f.blocks.forEach((b,bi)=>b.p.forEach((p,pi)=>{L+=`<tr>${pi?"":`<td rowspan="${b.p.length}">${b.t}</td>`}${td(p[0],cls)}${td(p[1])}${f.pts.map((_,ci)=>td(g(`g|${bi}|${pi}|${ci}`))).join("")}</tr>`}));L+="</table>";
- const J=`<div class="b">Jar-test</div><table class="pt" style="width:88%"><tr><th class="l">Beaker</th><th></th>${[1,2,3,4,5,6].map(n=>`<th>${n}</th>`).join("")}<th>Result</th></tr>${f.jar.map((r,ri)=>`<tr>${td(r[0],cls)}${td(r[1])}${[0,1,2,3,4,5].map(b=>td(g(`j|${ri}|${b}`))).join("")}${td(g(`jr|${ri}`))}</tr>`).join("")}</table>`;
- let C=`<table class="pt"><tr><th colspan="6">Chemical Preparation</th></tr><tr><td>Chemical</td><td>Tank</td><td>Bag</td><td>Kg</td><td>Density</td><td>Con.<br>(Kg/m³)</td></tr>`;
- f.chem.forEach((c,ci)=>{for(let t=0;t<c[1];t++){const v=x=>g(`c|${ci}|${t}|${x}`),all=x=>Array.from({length:c[1]},(_,i)=>g(`c|${ci}|${i}|${x}`)).filter(String).map(e).join("<br>");
-  C+=`<tr>${t?"":`<td rowspan="${c[1]}">${e(c[0])}</td>`}${td(t+1)}${td(v("bag"))}${td(v("kg"))}${c[0]==="NaCl"?(t?"":`<td rowspan="${c[1]}">NaOCl<br>${all("den")}</td><td rowspan="${c[1]}">${all("con")}</td>`):td(v("den"))+td(v("con"))}</tr>`}});C+="</table>";
+ /* ប្លង់តាមគំរូ PDF ផ្លូវការ បាក់ខែង — ទទឹង 885px */
+ const [Y,M,D]=fsel.date.split("-").map(Number),e=esc,g=k=>e(vals[k]??"");
+ const cols=w=>`<colgroup>${w.map(x=>`<col style="width:${x}px">`).join("")}</colgroup>`;
+ const td=(v,a="")=>`<td${a}>${v}</td>`;
+ let L=`<table class="t main">${cols([32,134,65,35,35,34,35,35,34,35,35,34,43])}<tr class="hr"><td>Time</td><td>Parameters</td><td>Unit</td>${f.pts.map(p=>td(e(p))).join("")}</tr>`;
+ f.blocks.forEach((b,bi)=>b.p.forEach((p,pi)=>{L+=`<tr${pi?"":' class="bs"'}>${pi?"":`<td rowspan="${b.p.length}">${e(b.t)}</td>`}${td(p[0]==="E. coli"?"<i>E. coli</i>":e(p[0]),' class="l"')}${td(e(p[1]))}${f.pts.map((_,ci)=>td(g(`g|${bi}|${pi}|${ci}`))).join("")}</tr>`}));L+="</table>";
+ const J=`<div class="b">Jar-test</div><table class="t jar">${cols([166,65,35,35,34,35,35,34,70])}<tr><td class="l">Beaker</td><td></td>${"<td></td>".repeat(6)}<td class="b">Result</td></tr>${f.jar.map((r,ri)=>`<tr>${td(e(r[0]),' class="l"')}${td(e(r[1]))}${[0,1,2,3,4,5].map(b=>td(g(`j|${ri}|${b}`))).join("")}${td(g(`jr|${ri}`))}</tr>`).join("")}</table>`;
+ let R=`<table class="t">${cols([66,36,43,40,40,60])}<tr class="hr"><td colspan="6" class="b">Chemical Preparation</td></tr><tr class="th"><td>Chemical</td><td>Tank</td><td>Bag</td><td>Kg</td><td>Density</td><td>Con.<br>(Kg/m³)</td></tr>`;
+ const names=["PAC","Lime","Ca(OCl)<sub>2</sub>","NaCl"],rows=[4,2,3,2];
+ f.chem.forEach((c,ci)=>{const n=Math.max(rows[ci],c[1]),merged=c[0]==="NaCl",all=x=>Array.from({length:c[1]},(_,i)=>g(`c|${ci}|${i}|${x}`)).filter(Boolean).join("<br>");
+  for(let t=0;t<n;t++){const v=x=>g(`c|${ci}|${t}|${x}`),used=["bag","kg","den","con"].some(x=>v(x));
+   R+=`<tr>${t?"":`<td rowspan="${n}">${names[ci]}</td>`}${td(used?t+1:"")}${td(v("bag"))}${td(v("kg"))}${merged?(t?"":`<td rowspan="${n}">${all("den")}</td><td rowspan="${n}">${all("con")}</td>`):td(v("den"))+td(v("con"))}</tr>`}});
  const cells=ri=>f.times.map((_,ti)=>td(g(`f|${ri}|${ti}`))).join("");
- let F=`<table class="pt fd"><tr><th colspan="5">Chemical Feed Rate</th></tr><tr><th class="l" colspan="2">Flow rate</th>${f.times.map(t=>`<th>${t}</th>`).join("")}</tr>`;
- f.feed.forEach((r,ri)=>{const m=r.match(/^(.*) (Pre|Post) \(L\/h\)$/);
-  if(m)F+=`<tr>${m[2]==="Pre"?`<td rowspan="2">${e(m[1])}</td>`:""}<td class="l">${m[2]} (L/h)</td>${cells(ri)}</tr>`;
-  else{const dose=r.startsWith("Dose"),empty=f.times.every((_,ti)=>!String(g(`f|${ri}|${ti}`)));
-   F+=`<tr><td class="l${dose?" b":""}" colspan="2">${e(r)}</td>${dose&&empty?'<td colspan="3"></td>':cells(ri)}</tr>`}});F+="</table>";
- const leg=(f.leg||[]).map(x=>`<div>${e(x)}</div>`).join(""),note=String(g("note")).split("\n"),lines=Array.from({length:Math.max(5,note.length)},(_,i)=>`<div class="ln">${e(note[i]||"")}</div>`).join("");
- return `<div class="pp bk"><div class="hd"><div style="width:max-content"><div style="padding-left:50px"><img src="${LOGO}"></div><div class="mu">នាយកដ្ឋានគ្រប់គ្រងប្រព័ន្ធផលិតកម្ម</div>DEPARTMENT OF WATER PRODUCTION MANAGEMENT<br>ការិយាល័យពិសោធន៍ទឹក/LABORATORY</div><div class="b" style="margin:auto 60px 0 auto">Code No.: ${e(short3((FV[fsel.date+"_"+fsel.plant]||{}).code)||"")}</div></div><h1 class="mu">${e(f.kh)}</h1><h2>${e(f.en)}</h2>
- <div class="mn"><div>${L}${J}<div class="b">Note:</div><div class="lg">${leg}</div></div><div>${C}${F}<div class="b" style="margin-top:10px">សំគាល់៖</div>${lines}<div style="text-align:center;margin-top:8px">${lunarKh(Y,M,D)}<br>រាជធានីភ្នំពេញ ថ្ងៃទី ${kn(D)} ខែ ${KMM[M-1]} ឆ្នាំ${kn(Y)}<div class="mu">អ្នកវិភាគ</div>${window.__sg||"<br><br><br>"}</div></div></div></div>`}
-const BKCSS=`.pp.bk{width:194mm;max-width:none;padding:0;font:7pt 'Times New Roman','Khmer OS Battambang',serif}.pp.bk .mu{font-family:'Khmer OS Muol Light','Moul','Khmer OS Muol',serif;font-weight:400}.pp.bk .mn{gap:3mm}.pp.bk .mn>div:first-child{flex:0 0 128mm}.pp.bk .mn>div:last-child{width:63mm}.pp.bk .pt{table-layout:auto}.pp.bk .pt th,.pp.bk .pt td{padding:0 1px;height:12px}.pp.bk .fd td{font-size:6.5pt}.pp.bk .lg{display:grid;grid-template-columns:1fr 1fr;line-height:1.7}.pp.bk .ln{border-bottom:1px dashed #000;min-height:14px}@media print{.pp.bk{zoom:1}}`;
+ const one=(label,ri)=>`<tr><td colspan="3" class="l">${label}</td>${cells(ri)}</tr>`;
+ const dose=(label,ri)=>`<tr><td colspan="3" class="l b">${label}</td>${f.times.some((_,ti)=>vals[`f|${ri}|${ti}`])?cells(ri):'<td colspan="3"></td>'}</tr>`;
+ const pair=(name,ri)=>`<tr><td rowspan="2">${name}</td><td colspan="2" class="l">Pre (L/h)</td>${cells(ri)}</tr><tr><td colspan="2" class="l">Post (L/h)</td>${cells(ri+1)}</tr>`;
+ R+=`<tr class="bs"><td colspan="6" class="b">Chemical Feed Rate</td></tr><tr class="b"><td colspan="3" class="l">Flow rate</td>${f.times.map(t=>td(e(t))).join("")}</tr>
+ ${one("Raw water (I) m³/h",0)}${one("Raw water (II) m³/h",1)}${dose("Dose of PAC (g/m³)",2)}${one("Flow rate of PAC (I) L/h",3)}${one("Flow rate of PAC (II) L/h",4)}${dose("Dose of Lime (g/m³)",5)}${one("Flow rate of Lime (I) L/h",6)}${one("Flow rate of Lime (II) L/h",7)}${dose("Dose of chlorination (g/m³)",8)}
+ ${pair("NaOCl (I)",9)}${pair("NaOCl (II)",11)}${pair("Ca(OCl)<sub>2</sub> (I)",13)}${pair("Ca(OCl)<sub>2</sub> (II)",15)}</table>`;
+ const leg=(f.leg||[]).map(x=>`<span>${e(x)}</span>`).join(""),note=String(vals.note??"").split("\n"),lines=Array.from({length:Math.max(5,note.length)},(_,i)=>`<div class="ln">${e(note[i]||"")}</div>`).join("");
+ return `<div class="pp br"><div class="top"><div class="org"><img src="${LOGO}"><div class="mu dp">នាយកដ្ឋានគ្រប់គ្រងប្រព័ន្ធផលិតកម្ម</div><div>DEPARTMENT OF WATER PRODUCTION MANAGEMENT</div><div class="lab">ការិយាល័យពិសោធន៍ទឹក/LABORATORY</div></div><div class="b code">Code No.: ${e(short3((FV[fsel.date+"_"+fsel.plant]||{}).code)||"")}</div></div>
+ <div class="mu t1">${e(f.kh)}</div><div class="t2">${e(f.en)}</div>
+ <div class="cl"><div class="lc">${L}${J}<div class="b nt">Note:</div><div class="g2">${leg}</div></div><div class="rc">${R}<div class="mu nl">សំគាល់៖</div>${lines}</div></div>
+ <div class="sg">${lunarKh(Y,M,D)}<br>រាជធានីភ្នំពេញ ថ្ងៃទី ${kn(D)} ខែ ${KMM[M-1]} ឆ្នាំ${kn(Y)}<div class="mu">អ្នកវិភាគ</div>${window.__sg||"<br><br><br>"}</div></div>`}
+const BKCSS=`.pp.br{width:885px;max-width:none;padding:0;font:11px/1.2 'Times New Roman','Siemreap',serif}.pp.br .mu{font-family:'Khmer OS Muol Light','Moul','Siemreap',serif;font-weight:400}.pp.br .b{font-weight:700}.pp.br .l{text-align:left}
+.pp.br .top{display:flex;justify-content:space-between;align-items:flex-end}.pp.br .org{padding-left:2px}.pp.br .org img{display:block;width:52px;height:52px;margin:0 0 6px 55px}.pp.br .dp{font-size:13px;line-height:1.8}.pp.br .org{font-size:12px}.pp.br .lab{line-height:1.8}.pp.br .code{font-size:11px;margin:0 130px 2px 0}
+.pp.br .t1{text-align:center;font-size:13px;line-height:1.8}.pp.br .t2{text-align:center;font-weight:700;margin:1px 0 2px}
+.pp.br .cl{display:flex;gap:14px;align-items:flex-start}.pp.br .lc{width:586px}.pp.br .rc{width:285px}
+.pp.br table.t{table-layout:fixed;width:100%;border-collapse:collapse;border:2px solid #000;margin:0;background:#fff}.pp.br .t td{border:1px solid #000;height:18px;padding:0 2px;text-align:center;vertical-align:middle;line-height:1.1;white-space:nowrap;overflow:hidden;background:#fff;color:#000;font-size:11px;min-width:0}.pp.br .t td.l{text-align:left}
+.pp.br .t tr.hr td{height:22px}.pp.br .t tr.th td{height:37px}.pp.br .t tr.bs td{border-top-width:2px}.pp.br .t.jar{width:509px}.pp.br sub{line-height:0}
+.pp.br .nt{margin-top:2px}.pp.br .g2{display:grid;grid-template-columns:231px 250px;line-height:1.6;padding-left:2px}.pp.br .nl{margin:20px 0 4px 13px;font-size:12px}.pp.br .ln{border-bottom:1px dotted #000;min-height:18px;line-height:17px}
+.pp.br .sg{width:320px;margin:10px 31px 0 auto;text-align:center;font-size:12px;line-height:1.8;white-space:nowrap}
+@media print{.pp.br{zoom:.82;margin:0 auto}}`;
 /* ===== ភូមិព្រែក (PPR)៖ ប្លង់តាមគំរូ PDF ផ្លូវការ — ទទឹង 874px ===== */
 function pprHTML(f,vals){
  const [Y,M,D]=fsel.date.split("-").map(Number),e=esc,g=k=>e(vals[k]??"");
@@ -3409,7 +3430,7 @@ function showPaper(f,vals){
  let ov=document.getElementById("paper");if(!ov){ov=document.createElement("div");ov.id="paper";document.body.appendChild(ov)}
  ov.innerHTML=`<div class="bar np"><button id="pb">← ត្រឡប់</button><button id="ps">⬇ Save PDF</button>${window.WQ_CONFIG&&!isPhone()?'<button id="pw">🖨 បោះពុម្ព</button>':""}<button id="pd">⬇ ទាញយកទម្រង់ (HTML)</button></div>`+paperHTML(f,vals);ov.hidden=false;
  document.getElementById("pb").onclick=()=>{ov.hidden=true};const pw=document.getElementById("pw");if(pw)pw.onclick=()=>window.print();
- {const land=fsel.plant!=="BKG"&&f.pts.length>6;bindSavePdf(document.getElementById("ps"),()=>buildPdfFile(paperHTML(f,vals),land,land?1100:fsel.plant==="PPR"?900:800,`WQA_${fsel.plant}_${fsel.date}.pdf`));}
+ {const land=fsel.plant!=="BKG"&&f.pts.length>6;bindSavePdf(document.getElementById("ps"),()=>buildPdfFile(paperHTML(f,vals),land,land?1100:fsel.plant==="PPR"||fsel.plant==="BKG"?900:800,`WQA_${fsel.plant}_${fsel.date}.pdf`));}
  document.getElementById("pd").onclick=async()=>{try{const dl=await claude.use("downloads");await dl.save({filename:`WQA_${fsel.plant}_${fsel.date}.html`,data:`<!doctype html><html><head><meta charset="utf-8"><title>${fsel.plant} ${fsel.date}</title><style>${st.textContent}body{margin:0}</style></head><body>${paperHTML(f,vals)}</body></html>`})}catch(x){}}}
 function rForm(v){
  const f=FORMS[fsel.plant],id=fsel.date+"_"+fsel.plant,doc=FV[id]||{v:{}},d=doc.v||{};
@@ -3429,7 +3450,7 @@ function rForm(v){
   const saved=(FV[id]||{}).v||{},same=[...new Set([...Object.keys(o),...Object.keys(saved)])].every(k=>String(num(o[k]??""))===String(saved[k]??""));
   const done=()=>showPaper(f,o);
   if(!FV[id]||!same){toast("សូមរក្សាទុកទម្រង់ជាមុន ទើបមានហត្ថលេខា");return done()}
-  (window.labSigners?window.labSigners(id):Promise.resolve([])).then(L=>{window.__sg=L.length?'<div style="display:flex;gap:14px;justify-content:center">'+L.map(x=>`<div style="text-align:center">${/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(x.png)?`<img src="${x.png}" style="width:110px;height:46px;object-fit:contain">`:""}<br><b>${esc(x.name)}</b><br><small>${esc(x.at)}</small></div>`).join("")+"</div>":"";done()}).catch(()=>{toast("ទាញហត្ថលេខាមិនបាន");done()})};
+  (window.labSigners?window.labSigners(id):Promise.resolve([])).then(all=>{const L=firstSigner(all);window.__sg=L.length?'<div style="display:flex;gap:14px;justify-content:center">'+L.map(x=>`<div style="text-align:center">${/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(x.png)?`<img src="${x.png}" style="width:110px;height:46px;object-fit:contain">`:""}<br><b>${esc(x.name)}</b><br><small>${esc(x.at)}</small></div>`).join("")+"</div>":"";done()}).catch(()=>{toast("ទាញហត្ថលេខាមិនបាន");done()})};
  $("#fs").onclick=async()=>{if(!db)return toast("ត្រូវចូលគណនីដើម្បីរក្សាទុក");
   const vals={};v.querySelectorAll("[data-k]").forEach(i=>{const s=i.value.trim();if(s!=="")vals[i.dataset.k]=num(s)});
   try{await db.collection("forms").doc(id).set({plant:fsel.plant,date:fsel.date,code:codeFor(fsel.plant,fsel.date),v:vals,by:me,at:Date.now()});
