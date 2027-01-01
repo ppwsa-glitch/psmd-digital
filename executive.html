@@ -377,7 +377,7 @@
                     <th class="px-5 py-3.5 font-semibold" data-i18n="colPlant">រោងចក្រ</th>
                     <th class="px-5 py-3.5 font-semibold text-right" data-i18n="colClean">ទឹកស្អាត (m³)</th>
                     <th class="px-5 py-3.5 font-semibold text-right" data-i18n="colRawPlan">ទឹកឆៅ / ផែនការ</th>
-                    <th class="px-5 py-3.5 font-semibold text-right" data-i18n="colRate">អត្រា / បាត់បង់</th>
+                    <th class="px-5 py-3.5 font-semibold text-right" data-i18n="colRate">អត្រាបាត់បង់</th>
                     <th class="px-5 py-3.5 font-semibold text-right" data-i18n="colPress">សំពាធ (Bar)</th>
                     <th class="no-print px-5 py-3.5 font-semibold text-right" data-i18n="colAction">សកម្មភាព</th>
                   </tr>
@@ -929,7 +929,7 @@
         colPlant: 'រោងចក្រ',
         colClean: 'ទឹកស្អាត (m³)',
         colRawPlan: 'ទឹកឆៅ / ផែនការ',
-        colRate: 'អត្រា / បាត់បង់',
+        colRate: 'អត្រាបាត់បង់',
         colPress: 'សំពាធ (Bar)',
         colAction: 'សកម្មភាព',
         hydroAvgPress: 'សំពាធចែកចាយមធ្យម',
@@ -993,7 +993,7 @@
         colPlant: 'Treatment Plant',
         colClean: 'Clean Water (m³)',
         colRawPlan: 'Raw / Plan',
-        colRate: 'Progress / Loss',
+        colRate: 'Loss Rate',
         colPress: 'Pressure (Bar)',
         colAction: 'Action',
         hydroAvgPress: 'Avg Distribution Pressure',
@@ -1695,13 +1695,15 @@
           <div class="text-[11px] text-slate-500 dark:text-slate-400">${noteLabel}</div>`;
       }
 
+      // អត្រាបាត់បង់ (%) = (ទឹកឆៅ − ទឹកស្អាត) ÷ ទឹកឆៅ × 100
+      const lossText = (raw, clean) => raw > 0 ? `${(((raw - (clean || 0)) / raw) * 100).toFixed(2)}%` : '-';
       let sumClean = 0, sumSec = 0;
       tbody.innerHTML = entries.map(([k, v]) => {
         sumClean += v.clean || 0;
         sumSec += (v.plan > 0 ? v.plan : v.raw) || 0;
         const name = PLANT_NAMES[k]?.[state.lang] || k;
         const prefix = v.isApprox ? '~' : '';
-        const rateText = v.progress ? `${v.progress}%` : (v.raw > 0 ? `${(((v.raw - v.clean) / v.raw) * 100).toFixed(2)}% loss` : '-');
+        const rateText = lossText(v.raw, v.clean);
         const secondary = v.plan > 0 ? `${prefix}${fmt(v.plan)} (Plan)` : `${prefix}${fmt(v.raw)} (Raw)`;
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
@@ -1723,22 +1725,22 @@
         const sumOf = (list, f) => list.reduce((s, [, v]) => s + (f(v) || 0), 0);
         const press = city.map(([, v]) => v.avg_press).filter(x => x).map(Number);
         const cityPress = press.length ? (press.reduce((s, x) => s + x, 0) / press.length).toFixed(2) : null;
-        const footRow = (label, clean, sec, bar) => `
+        const footRow = (label, list, clean, sec, bar) => `
           <tr>
             <td class="px-5 py-3 text-slate-800 dark:text-white">${label}</td>
             <td class="px-5 py-3 text-right tabular-nums text-blue-600 dark:text-blue-400">${fmt(clean)}</td>
             <td class="px-5 py-3 text-right tabular-nums text-slate-600 dark:text-slate-300">${fmt(sec)}</td>
-            <td class="px-5 py-3 text-right">-</td>
+            <td class="px-5 py-3 text-right tabular-nums">${lossText(sumOf(list, v => v.raw), sumOf(list.filter(([, v]) => v.raw > 0), v => v.clean))}</td>
             <td class="px-5 py-3 text-right tabular-nums text-slate-600 dark:text-slate-300">${bar ? bar + ' Bar' : '-'}</td>
             <td class="no-print px-5 py-3"></td>
           </tr>`;
         const km = state.lang === 'km';
         const cityRow = city.length ? footRow(
           km ? `សរុបរួម (${city.length} រោងចក្រ រាជធានីភ្នំពេញ)` : `Total (${city.length} plants, Phnom Penh)`,
-          sumOf(city, v => v.clean), sumOf(city, v => v.plan > 0 ? v.plan : v.raw), cityPress) : '';
+          city, sumOf(city, v => v.clean), sumOf(city, v => v.plan > 0 ? v.plan : v.raw), cityPress) : '';
         const allRow = footRow(
           km ? `សរុបរួម (${entries.length} រាជធានី + ខេត្ត)` : `Total (${entries.length}, Phnom Penh + provinces)`,
-          sumClean, sumSec, totMetrics.avg_press);
+          entries, sumClean, sumSec, totMetrics.avg_press);
         tfoot.innerHTML = entries.length ? cityRow + allRow : '';
       }
     }
