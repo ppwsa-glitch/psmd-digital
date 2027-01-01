@@ -3154,9 +3154,14 @@
 <script>
 /* បង្ហាញ KPI Card ក្នុងផ្នែក បរិមាណផលិតទឹកស្អាត (tab plants / capacity) */
 (function(){
-  const g=document.getElementById('kpiGrid'), tabs=['tab-plants','tab-capacity'].map(id=>document.getElementById(id));
-  const place=()=>{const p=tabs.find(t=>!t.classList.contains('hidden'));if(p&&g.parentNode!==p)p.prepend(g);};
-  tabs.forEach(t=>new MutationObserver(place).observe(t,{attributes:true,attributeFilter:['class']}));
+  const g=document.getElementById('kpiGrid'), plants=document.getElementById('tab-plants'), cap=document.getElementById('tab-capacity');
+  const place=()=>{
+    if(!plants.classList.contains('hidden')&&g.parentNode!==plants)plants.prepend(g);
+    /* ផ្នែកសមត្ថភាពផលិត៖ គ្មាន KPI Card និង Filter */
+    const off=!cap.classList.contains('hidden');
+    ['yearSelect','quarterSelect','monthSelect','plantSelect'].forEach(id=>{document.getElementById(id).style.display=off?'none':'';});
+  };
+  [plants,cap].forEach(t=>new MutationObserver(place).observe(t,{attributes:true,attributeFilter:['class']}));
   place();
 })();
 </script>
