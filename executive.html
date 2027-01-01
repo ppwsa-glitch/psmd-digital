@@ -242,7 +242,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+          <div id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
             <div class="glass-card rounded-2xl p-4 flex flex-col justify-between kpi-wide">
               <div class="flex items-center justify-between gap-2 mb-2">
                 <span class="text-xs font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
@@ -3149,5 +3149,14 @@
   <script src="exec-nodata.js?v=3"></script>
 <script src="exec-summary.js"></script>
 <script src="exec-capacity.js"></script>
+<script>
+/* បង្ហាញ KPI Card ក្នុងផ្នែក បរិមាណផលិតទឹកស្អាត (tab plants / capacity) */
+(function(){
+  const g=document.getElementById('kpiGrid'), tabs=['tab-plants','tab-capacity'].map(id=>document.getElementById(id));
+  const place=()=>{const p=tabs.find(t=>!t.classList.contains('hidden'));if(p&&g.parentNode!==p)p.prepend(g);};
+  tabs.forEach(t=>new MutationObserver(place).observe(t,{attributes:true,attributeFilter:['class']}));
+  place();
+})();
+</script>
 </body>
 </html>
