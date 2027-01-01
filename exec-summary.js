@@ -38,7 +38,7 @@ function draw(){
  const mats=MAT.map(([x,n])=>({n,a:t[x]||0,p:t[x+"_plan"]||0,ga:div((t[x]||0)*1000,t.clean),gp:div((t[x+"_plan"]||0)*1000,t.plan)})),gm=Math.max(.01,...mats.flatMap(m=>[m.ga||0,m.gp||0])),sel=k==="TOTAL"?"":k;
  el.innerHTML=DEFS+`<div class="live">● Live · ធ្វើបច្ចុប្បន្នភាព ${at.toLocaleTimeString("en-GB")} · រៀងរាល់ ៥ នាទី</div>`
  +kpi("Production Efficiency (%)",div(t.clean,t.plan)*100,"gG",f(t.clean)+" m³",f(t.plan)+" m³",f(div(t.clean,t.plan)*100)+"% Achieved")
- +kpi("Electricity (Wh/m³)",div(wp,wa)*100,"gB",f(wa),f(wp),`${f(div(wp,wa)*100)}% Target Index <span>${wa>wp?"+":""}${f((wa/wp-1)*100,1)}% vs Plan</span>`)
+ +kpi("Electricity (Wh/m³)",div(wa,wp)*100,"gB",f(wa),f(wp),`${f(div(wa,wp)*100)}% of Plan <span style="color:${wa>wp?"#dc2626":"#047857"}">${wa>wp?"+":""}${f((wa/wp-1)*100,1)}% vs Plan</span>`)
  +water(getActiveMonths())
  +`<div class="c s"><h3>Raw Material / m³ (g/m³)</h3>${mats.map((m,i)=>`<div style="margin:8px 0"><div class="r"><span>0${i+1}. ${m.n}</span><small>${f(m.ga,2)} / ${f(m.gp,2)}</small></div><div class="b" style="width:${(m.ga||0)/gm*100}%;background:linear-gradient(#7dd3fc,#0284c7)"></div><div class="b" style="width:${(m.gp||0)/gm*100}%;background:linear-gradient(#64809f,#1e3a5f)"></div></div>`).join("")}<small>Actual / Planning</small></div>`
  +chart("Water Supply by WTP (m³)",by("clean","plan"),true,"plants",sel)+chart("Electricity by WTP (kWh)",by("elec","elec_plan"),false,"resources",sel)+chart("Raw Material (Kg)",mats,false,"resources")}
