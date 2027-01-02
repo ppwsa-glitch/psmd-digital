@@ -120,7 +120,13 @@
     return k;
   }
 
-  N.oc = { ICON, zoomHTML, save, shrink, readURL, textOf, DATA, TEXT_KEY };
+  N.oc = { scaleCentered, ICON, zoomHTML, save, shrink, readURL, textOf, DATA, TEXT_KEY };
+  /* ពង្រីក/បង្រួមដោយរក្សាចំណុចកណ្តាលអេក្រង់ · បើ Chart តូចជាងប្រអប់ ដាក់កណ្តាល */
+  function scaleCentered(wrap, size, page, w, h, s) {
+    const mid = (wrap.scrollLeft + wrap.clientWidth / 2) / (wrap.scrollWidth || 1);
+    page.style.transform = `scale(${s})`; size.style.width = w * s + "px"; size.style.height = h * s + "px"; size.style.margin = "0 auto";
+    wrap.scrollLeft = mid * wrap.scrollWidth - wrap.clientWidth / 2;
+  }
   const toggle = () => `<div class="tb-seg" role="group">${[["chart", ICON.chart, "រចនាសម្ព័ន្ធចាត់តាំង"], ["list", ICON.list, "តាមបញ្ជីបុគ្គលិក"]].map(([m, i, l]) => `<button type="button" data-m="${m}" class="tb${mode === m ? " on" : ""}" aria-pressed="${mode === m}">${i}<span>${l}</span></button>`).join("")}</div>`;
   const bindToggle = (el) => el.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { mode = b.dataset.m; U().views.org(); }));
 
@@ -138,7 +144,7 @@
       ${can ? '<div class="k" style="margin-bottom:6px">ចុចលើប្រអប់ណាមួយ ដើម្បីបញ្ចូលរូបភាព ឬកែឈ្មោះ</div>' : ""}
       <div class="oc-wrap"><div class="oc-size"><div class="oc-page${can ? " edit" : ""}">${pageHTML(edits, photos)}</div></div></div>`;
     const wrap = $(".oc-wrap"), size = $(".oc-size"), page = $(".oc-page");
-    const fit = () => { const s = zoom || Math.min(1, wrap.clientWidth / PW) || 1; page.style.transform = `scale(${s})`; size.style.width = PW * s + "px"; size.style.height = PH * s + "px"; return s; };
+    const fit = () => { const s = zoom || Math.min(1, wrap.clientWidth / PW) || 1; scaleCentered(wrap, size, page, PW, PH, s); return s; };
     fit(); window.onresize = () => { if (document.contains(page)) fit(); };
     $("#ocm").onclick = () => { zoom = Math.max(0.2, fit() - 0.15); fit(); };
     $("#ocp").onclick = () => { zoom = Math.min(2, fit() + 0.15); fit(); };

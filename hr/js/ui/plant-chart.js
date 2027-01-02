@@ -2,7 +2,7 @@
    ទិន្នន័យ៖ system_settings → plant_chart_<id> (ក្រុម/បុគ្គលិក), plantphoto_<id>_<person> (រូប)។ គ្មានឈ្មោះបុគ្គលិកក្នុង Code ទេ។ */
 (function () {
   const N = PRDHR, $ = (s) => document.querySelector(s), U = () => N.ui, esc = (s) => U().esc(s);
-  const { ICON, zoomHTML, save, shrink, readURL, textOf, DATA, TEXT_KEY } = N.oc;
+  const { scaleCentered, ICON, zoomHTML, save, shrink, readURL, textOf, DATA, TEXT_KEY } = N.oc;
   const PLANTS = { bkg: "បាក់ខែង", nrt: "និរោធ", tbk: "ត្បូងឃ្មុំ", ppr: "ភូមិព្រែក", ccm: "ចំការមន", mc: "ម្ដេច", ccw: "ជ្រោយចង្វារ", bth: "បឹងធំ", takhmau: "តាខ្មៅ" };
   const EN = { bkg: "Bakheng Water Treatment Plant", takhmau: "Ta Khmau WTP" };
   const GROUPS = [["t1", "ក្រុមទី ១", "Team No.1", 1], ["t2", "ក្រុមទី ២", "Team No.2", 1], ["t3", "ក្រុមទី ៣", "Team No.3", 1], ["t4", "ក្រុមទី ៤", "Team No.4", 1],
@@ -146,7 +146,7 @@
       ${can ? '<div class="k" style="margin-bottom:6px">ចុចលើបុគ្គលិក ឬក្រុម ដើម្បីកែ ឬលុប</div>' : ""}
       <div class="oc-wrap"><div class="oc-size"><div class="pc-page${can ? " edit" : ""}">${pageHTML(p, c, photos, can)}</div></div></div>`;
     const wrap = $("#v .oc-wrap"), size = $("#v .oc-size"), page = $("#v .pc-page");
-    const fit = () => { const w = page.offsetWidth, s = zoom || Math.min(1, wrap.clientWidth / w) || 1; page.style.transform = `scale(${s})`; size.style.width = w * s + "px"; size.style.height = page.offsetHeight * s + "px"; return s; };
+    const fit = () => { const w = page.offsetWidth, s = zoom || Math.min(1, wrap.clientWidth / w) || 1; scaleCentered(wrap, size, page, w, page.offsetHeight, s); return s; };
     fit(); window.onresize = () => { if (document.contains(page)) fit(); };
     if (document.fonts) document.fonts.ready.then(() => { if (document.contains(page)) fit(); });
     $("#pcback").onclick = () => (location.hash = "#org");
