@@ -2,7 +2,7 @@
    ទិន្នន័យ៖ system_settings → plant_chart_<id> (ក្រុម/បុគ្គលិក), plantphoto_<id>_<person> (រូប)។ គ្មានឈ្មោះបុគ្គលិកក្នុង Code ទេ។ */
 (function () {
   const N = PRDHR, $ = (s) => document.querySelector(s), U = () => N.ui, esc = (s) => U().esc(s);
-  const { save, shrink, readURL, textOf, DATA, TEXT_KEY } = N.oc;
+  const { ICON, zoomHTML, save, shrink, readURL, textOf, DATA, TEXT_KEY } = N.oc;
   const PLANTS = { bkg: "បាក់ខែង", nrt: "និរោធ", tbk: "ត្បូងឃ្មុំ", ppr: "ភូមិព្រែក", ccm: "ចំការមន", mc: "ម្ដេច", ccw: "ជ្រោយចង្វារ", bth: "បឹងធំ", takhmau: "តាខ្មៅ" };
   const EN = { bkg: "Bakheng Water Treatment Plant", takhmau: "Ta Khmau WTP" };
   const GROUPS = [["t1", "ក្រុមទី ១", "Team No.1", 1], ["t2", "ក្រុមទី ២", "Team No.2", 1], ["t3", "ក្រុមទី ៣", "Team No.3", 1], ["t4", "ក្រុមទី ៤", "Team No.4", 1],
@@ -65,7 +65,7 @@
     const d = document.createElement("dialog"); d.className = "oc-dlg"; d.dataset.p = location.hash.split("/")[1]; d.innerHTML = html; document.body.appendChild(d); d.onclose = () => d.remove(); d.showModal(); return d;
   }
   const field = (label, name, value) => `<label>${label}<input name="${name}" maxlength="90" value="${esc(value || "").replace(/"/g, "&quot;")}"></label>`;
-  const buttons = (del) => `<div class="oc-bar" style="margin:14px 0 0"><button type="button" data-a="save">💾 រក្សាទុក</button>${del ? `<button type="button" data-a="del">🗑 ${del}</button>` : ""}<button type="button" data-a="close">បោះបង់</button></div>`;
+  const buttons = (del) => `<div class="oc-bar" style="margin:14px 0 0"><button type="button" class="tb pri" data-a="save">រក្សាទុក</button><button type="button" class="tb" data-a="close">បោះបង់</button>${del ? `<span class="tb-space"></span><button type="button" class="tb danger" data-a="del">${del}</button>` : ""}</div>`;
   async function run(d, fn) {
     const bs = d.querySelectorAll("button"); bs.forEach((b) => (b.disabled = true));
     try { await fn(); d.close(); U().toast("បានរក្សាទុក"); U().views["plant/" + d.dataset.p](); } catch (e) { bs.forEach((b) => (b.disabled = false)); U().toast("រក្សាទុកមិនបាន៖ " + e.message, true); }
@@ -77,7 +77,7 @@
     let photo = (person && photos[person.id]) || "", changed = false;
     const d = dialog(`<h3>${person ? "កែព័ត៌មានបុគ្គលិក" : "បន្ថែមបុគ្គលិក"}</h3>
       <label>រូបភាព<input type="file" accept="image/jpeg,image/png" name="file"></label>
-      <div style="margin-top:8px;display:flex;gap:10px;align-items:end"><img alt="" style="width:72px;height:96px;object-fit:cover;border:1px solid var(--bd)"><button type="button" data-a="nophoto">លុបរូប</button></div>
+      <div class="oc-bar" style="margin:8px 0 0;align-items:flex-end"><img alt="" style="width:72px;height:96px;object-fit:cover;border:1px solid var(--bd)"><button type="button" class="tb" data-a="nophoto">លុបរូប</button></div>
       ${field("ឈ្មោះ (ខ្មែរ)", "t2", t[2])}${field("ឈ្មោះ (អង់គ្លេស)", "t3", t[3])}
       <label>ជ្រើសតួនាទី<select name="role">${ROLES.map((r, i) => `<option value="${i}">${r[0] || "បុគ្គលិក"}</option>`).join("")}<option value="" ${ROLES.some((r) => r[0] === t[0]) ? "" : "selected"}>ផ្សេងៗ (វាយខាងក្រោម)</option></select></label>
       ${field("តួនាទី (ខ្មែរ)", "t0", t[0])}${field("តួនាទី (អង់គ្លេស)", "t1", t[1])}
@@ -140,9 +140,9 @@
     if (location.hash !== "#plant/" + p) return;
     const count = c.groups.reduce((s, g) => s + g.members.length, 0) + c.leaders.filter((x) => x.t[2] || x.t[3]).length;
     $("#ttl").textContent = "រោងចក្រ" + PLANTS[p]; $("#crumb").textContent = "មនុស្ស › រចនាសម្ព័ន្ធ › រោងចក្រ" + PLANTS[p];
-    $("#v").innerHTML = `<div class="oc-bar"><button type="button" id="pcback">⬅ ត្រឡប់ក្រោយ</button><select id="pcsel">${Object.entries(PLANTS).map(([k, n]) => `<option value="${k}" ${k === p ? "selected" : ""}>រោងចក្រ${n}</option>`).join("")}</select><span class="chip">បុគ្គលិក ${count} នាក់</span>
-      <button type="button" id="pcm">➖</button><button type="button" id="pcfit">↔ ពេញអេក្រង់</button><button type="button" id="pcp">➕</button><button type="button" id="pcpr">🖨 បោះពុម្ព A3 / PDF</button>
-      ${can ? '<button type="button" id="pcg">➕ បន្ថែមក្រុម</button><label style="cursor:pointer">📥 នាំចូលបុគ្គលិក <input type="file" accept=".json,application/json" id="pcim" hidden></label>' : ""}</div>
+    $("#v").innerHTML = `<div class="oc-bar"><button type="button" class="tb" id="pcback" title="ត្រឡប់ក្រោយ" aria-label="ត្រឡប់ក្រោយ">${ICON.back}</button><select id="pcsel" class="tb-select" aria-label="ជ្រើសរោងចក្រ">${Object.entries(PLANTS).map(([k, n]) => `<option value="${k}" ${k === p ? "selected" : ""}>រោងចក្រ${n}</option>`).join("")}</select><span class="tb-count">បុគ្គលិក ${count} នាក់</span>
+      <span class="tb-space"></span>${zoomHTML("pcm", "pcfit", "pcp")}<button type="button" class="tb" id="pcpr">${ICON.print}<span>បោះពុម្ព / PDF</span></button>
+      ${can ? `<label class="tb">${ICON.upload}<span>នាំចូល</span><input type="file" accept=".json,application/json" id="pcim" hidden></label><button type="button" class="tb pri" id="pcg">${ICON.plus}<span>បន្ថែមក្រុម</span></button>` : ""}</div>
       ${can ? '<div class="k" style="margin-bottom:6px">ចុចលើបុគ្គលិក ឬក្រុម ដើម្បីកែ ឬលុប</div>' : ""}
       <div class="oc-wrap"><div class="oc-size"><div class="pc-page${can ? " edit" : ""}">${pageHTML(p, c, photos, can)}</div></div></div>`;
     const wrap = $("#v .oc-wrap"), size = $("#v .oc-size"), page = $("#v .pc-page");

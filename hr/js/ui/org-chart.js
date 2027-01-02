@@ -8,8 +8,27 @@
   let mode = "chart", zoom = 0;
   const PLANTS = ["bkg", "nrt", "tbk", "ppr", "ccm", "mc", "ccw", "bth", "takhmau"];
 
+  /* Icon និងរបារប៊ូតុងរួមសម្រាប់ Chart ទាំងពីរ */
+  const svg = (d) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICON = {
+    back: svg('<path d="M19 12H5M12 19l-7-7 7-7"/>'), minus: svg('<path d="M5 12h14"/>'), plus: svg('<path d="M12 5v14M5 12h14"/>'),
+    fit: svg('<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>'), print: svg('<path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v7H7z"/>'),
+    upload: svg('<path d="M12 15V4M7 9l5-5 5 5M4 20h16"/>'), chart: svg('<path d="M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"/>'), list: svg('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'),
+  };
+  const zoomHTML = (m, f, p) => `<div class="tb-seg" role="group" aria-label="ពង្រីក បង្រួម"><button type="button" class="tb" id="${m}" title="បង្រួម" aria-label="បង្រួម">${ICON.minus}</button><button type="button" class="tb" id="${f}">${ICON.fit}<span>ពេញអេក្រង់</span></button><button type="button" class="tb" id="${p}" title="ពង្រីក" aria-label="ពង្រីក">${ICON.plus}</button></div>`;
+
   const css = document.createElement("style");
-  css.textContent = `.oc-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}.oc-bar button.on{outline:2px solid var(--ac)}
+  css.textContent = `.oc-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+  .oc-bar .tb,.oc-bar .tb-select,.oc-bar .tb-count{height:38px;box-sizing:border-box;margin:0;font:500 13px/1 'Siemreap','Khmer OS Siemreap',system-ui,sans-serif}
+  .oc-bar .tb{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:38px;padding:0 13px;border:1px solid var(--bd);border-radius:10px;background:var(--bg2);color:var(--tx);box-shadow:none;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s}
+  .oc-bar .tb:hover{border-color:var(--ac);color:var(--ac)}.oc-bar .tb:focus-visible,.oc-bar .tb:focus-within,.oc-bar .tb-select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}.oc-bar .tb:disabled{opacity:.5;cursor:wait}
+  .oc-bar .tb.pri{background:var(--ac);border-color:var(--ac);color:#fff}.oc-bar .tb.pri:hover{filter:brightness(1.08);color:#fff}
+  .oc-bar .tb.danger{color:var(--er)}.oc-bar .tb.danger:hover{border-color:var(--er)}
+  .oc-bar .tb-select{width:auto;min-width:170px;padding:0 32px 0 12px;border:1px solid var(--bd);border-radius:10px;background-color:var(--bg2);color:var(--tx)}
+  .oc-bar .tb-count{display:inline-flex;align-items:center;padding:0 12px;border-radius:19px;background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--ac);white-space:nowrap}
+  .oc-bar .tb-space{flex:1 1 0;min-width:0}
+  .tb-seg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--bg2)}.tb-seg .tb{border:0;border-radius:0;height:36px}.tb-seg .tb+.tb{border-left:1px solid var(--bd)}.tb-seg .tb.on{background:var(--ac);color:#fff}.tb-seg .tb:focus-visible{outline-offset:-3px}
+  @media(max-width:760px){.oc-bar .tb-space{display:none}.oc-bar .tb-select{flex:1;min-width:0}}
   .oc-wrap{overflow:auto;background:#fff;border:1px solid var(--bd);border-radius:12px}.oc-size{position:relative;overflow:hidden}
   .oc-page{position:absolute;left:0;top:0;width:${PW}px;height:${PH}px;transform-origin:0 0;background:#fff;color:#14195A;font-family:'Times New Roman','Khmer OS Siemreap','Siemreap',serif}
   .oc-page div,.oc-page .oc-box{position:absolute;box-sizing:border-box}.oc-title{display:flex;align-items:center;justify-content:center;color:#C00000;font-weight:700;white-space:nowrap;font-family:'Times New Roman','Khmer OS Muol Light','Moul',serif}
@@ -73,9 +92,9 @@
     d.className = "oc-dlg";
     d.innerHTML = `<h3>${esc(t[3] || t[2] || t[0])}</h3>
       <label>រូបភាព<input type="file" accept="image/jpeg,image/png" id="ocf"></label>
-      <div style="margin-top:8px;display:flex;gap:10px;align-items:end"><img id="ocv" alt="" style="width:72px;height:96px;object-fit:cover;border:1px solid var(--bd)"><button type="button" id="ocx">លុបរូប</button></div>
+      <div class="oc-bar" style="margin:8px 0 0;align-items:flex-end"><img id="ocv" alt="" style="width:72px;height:96px;object-fit:cover;border:1px solid var(--bd)"><button type="button" id="ocx" class="tb">លុបរូប</button></div>
       ${["តួនាទី (ខ្មែរ)", "តួនាទី (អង់គ្លេស)", "ឈ្មោះ (ខ្មែរ)", "ឈ្មោះ (អង់គ្លេស)"].map((l, i) => `<label>${l}<input data-i="${i}" maxlength="90" value="${esc(t[i] || "").replace(/"/g, "&quot;")}"></label>`).join("")}
-      <div class="oc-bar" style="margin:14px 0 0"><button type="button" id="ocs">💾 រក្សាទុក</button><button type="button" id="occ">បោះបង់</button></div>`;
+      <div class="oc-bar" style="margin:14px 0 0"><button type="button" class="tb pri" id="ocs">រក្សាទុក</button><button type="button" class="tb" id="occ">បោះបង់</button></div>`;
     document.body.appendChild(d);
     const q = (s) => d.querySelector(s), preview = () => { if (photo) q("#ocv").src = photo; else q("#ocv").removeAttribute("src"); };
     preview();
@@ -101,8 +120,8 @@
     return k;
   }
 
-  N.oc = { save, shrink, readURL, textOf, DATA, TEXT_KEY };
-  const toggle = () => `<button type="button" data-m="chart" class="${mode === "chart" ? "on" : ""}">🏢 រចនាសម្ព័ន្ធចាត់តាំង</button><button type="button" data-m="list" class="${mode === "list" ? "on" : ""}">👥 តាមបញ្ជីបុគ្គលិក</button>`;
+  N.oc = { ICON, zoomHTML, save, shrink, readURL, textOf, DATA, TEXT_KEY };
+  const toggle = () => `<div class="tb-seg" role="group">${[["chart", ICON.chart, "រចនាសម្ព័ន្ធចាត់តាំង"], ["list", ICON.list, "តាមបញ្ជីបុគ្គលិក"]].map(([m, i, l]) => `<button type="button" data-m="${m}" class="tb${mode === m ? " on" : ""}" aria-pressed="${mode === m}">${i}<span>${l}</span></button>`).join("")}</div>`;
   const bindToggle = (el) => el.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { mode = b.dataset.m; U().views.org(); }));
 
   U().views.org = async function () {
@@ -113,8 +132,9 @@
     $("#ttl").textContent = "រចនាសម្ព័ន្ធអង្គភាព"; $("#crumb").textContent = "មនុស្ស › រចនាសម្ព័ន្ធ";
     const { edits, photos } = await load(), can = U().can("manageSettings");
     if (location.hash !== "#org") return;
-    $("#v").innerHTML = `<div class="oc-bar">${toggle()}<button type="button" id="ocm">➖</button><button type="button" id="ocfit">↔ ពេញអេក្រង់</button><button type="button" id="ocp">➕</button><button type="button" id="ocpr">🖨 បោះពុម្ព A3 / PDF</button>
-      ${can ? '<label style="cursor:pointer">📥 នាំចូលរូបភាពទាំងអស់ <input type="file" accept=".json,application/json" id="ocim" hidden></label>' : ""}</div>
+    $("#v").innerHTML = `<div class="oc-bar">${toggle()}<span class="tb-space"></span>${zoomHTML("ocm", "ocfit", "ocp")}
+      <button type="button" class="tb" id="ocpr">${ICON.print}<span>បោះពុម្ព / PDF</span></button>
+      ${can ? `<label class="tb pri">${ICON.upload}<span>នាំចូលរូបភាព</span><input type="file" accept=".json,application/json" id="ocim" hidden></label>` : ""}</div>
       ${can ? '<div class="k" style="margin-bottom:6px">ចុចលើប្រអប់ណាមួយ ដើម្បីបញ្ចូលរូបភាព ឬកែឈ្មោះ</div>' : ""}
       <div class="oc-wrap"><div class="oc-size"><div class="oc-page${can ? " edit" : ""}">${pageHTML(edits, photos)}</div></div></div>`;
     const wrap = $(".oc-wrap"), size = $(".oc-size"), page = $(".oc-page");
