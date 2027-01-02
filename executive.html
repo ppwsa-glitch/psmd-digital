@@ -123,6 +123,10 @@
           <span class="flex items-center gap-3"><i data-lucide="gauge" class="h-4 w-4 shrink-0"></i><span data-i18n="navCapacity">សមត្ថភាពផលិត</span></span>
         </button>
 
+        <button type="button" data-tab="plan" class="nav-btn w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-all">
+          <span class="flex items-center gap-3"><i data-lucide="clipboard-list" class="h-4 w-4 shrink-0"></i><span data-i18n="navPlan">ផែនការផលិត</span></span>
+        </button>
+
         <div class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-blue-300/50">ANALYTICS</div>
         <button type="button" data-tab="hydro" class="nav-btn w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-all">
           <span class="flex items-center gap-3"><i data-lucide="waves" class="h-4 w-4 shrink-0"></i><span data-i18n="navHydro">សំពាធ និងទឹកទន្លេ</span></span>
@@ -339,6 +343,16 @@
             <div class="cap-chart"><canvas id="capChart"></canvas></div>
             <div id="capCards" class="cap-cards"></div>
             <ul id="capNotes" class="cap-note"></ul>
+          </div>
+        </section>
+
+        <section id="tab-plan" class="tab-panel hidden animate-fadeIn space-y-5">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="cap-head"><h2 id="planTitle"></h2><span id="planSub"></span></div>
+            <div class="plan-bar no-print"><select id="planPlant" aria-label="រោងចក្រ"></select><select id="planMetric" aria-label="ទិន្នន័យក្នុង Chart"></select></div>
+            <div id="planCards" class="cap-cards"></div>
+            <div class="plan-chart"><canvas id="planChart"></canvas></div>
+            <div class="plan-wrap"><table id="planTable" class="plan-table"></table></div>
           </div>
         </section>
 
@@ -897,7 +911,7 @@
         deptSubtitle: 'ប្រព័ន្ធគ្រប់គ្រងផលិតកម្ម',
         navOverview: 'ទិដ្ឋភាពទូទៅ',
         navPlants: 'បរិមាណផលិតទឹកស្អាត',
-        navCapacity: 'សមត្ថភាពផលិត',
+        navCapacity: 'សមត្ថភាពផលិត', navPlan: 'ផែនការផលិត',
         navHydro: 'សំពាធ និងទឹកទន្លេ',
         navCompare: 'ប្រៀបធៀបរោងចក្រ',
         navDaily: 'កំណត់ត្រាប្រចាំថ្ងៃ',
@@ -962,7 +976,7 @@
       en: {
         deptSubtitle: 'Production Management',
         navOverview: 'Overview',
-        navPlants: 'Water Production Volume', navCapacity: 'Production Capacity',
+        navPlants: 'Water Production Volume', navCapacity: 'Production Capacity', navPlan: 'Production Plan',
         navHydro: 'Hydro & Pressure',
         navCompare: 'Compare Plants',
         navDaily: 'Daily Records',
@@ -3151,17 +3165,18 @@
   <script src="exec-nodata.js?v=3"></script>
 <script src="exec-summary.js"></script>
 <script src="exec-capacity.js"></script>
+<script src="exec-plan.js"></script>
 <script>
 /* បង្ហាញ KPI Card ក្នុងផ្នែក បរិមាណផលិតទឹកស្អាត (tab plants / capacity) */
 (function(){
-  const g=document.getElementById('kpiGrid'), plants=document.getElementById('tab-plants'), cap=document.getElementById('tab-capacity');
+  const g=document.getElementById('kpiGrid'), plants=document.getElementById('tab-plants'), cap=document.getElementById('tab-capacity'), plan=document.getElementById('tab-plan');
   const place=()=>{
     if(!plants.classList.contains('hidden')&&g.parentNode!==plants)plants.prepend(g);
     /* ផ្នែកសមត្ថភាពផលិត៖ គ្មាន KPI Card និង Filter */
-    const off=!cap.classList.contains('hidden');
+    const off=!cap.classList.contains('hidden')||!plan.classList.contains('hidden');
     ['yearSelect','quarterSelect','monthSelect','plantSelect'].forEach(id=>{document.getElementById(id).style.display=off?'none':'';});
   };
-  [plants,cap].forEach(t=>new MutationObserver(place).observe(t,{attributes:true,attributeFilter:['class']}));
+  [plants,cap,plan].forEach(t=>new MutationObserver(place).observe(t,{attributes:true,attributeFilter:['class']}));
   place();
 })();
 </script>
