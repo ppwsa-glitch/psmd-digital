@@ -1,0 +1,21 @@
+/* PRD-HR · Clean theme (ផ្ទុកក្រោយគេ)៖ ផ្ទៃស្រាល កាតពណ៌ស Sidebar ខៀវចាស់ */
+:root{--ac:#5b45c9;--ac2:#8b78e0;--tx:#1e2142;--mu:#6b6f8c;--line:#e6e7f1}
+html,body{background:#f4f5fa}
+body{color:var(--tx)}body:before,body:after{display:none}
+html body .glass{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(30,33,66,.05);backdrop-filter:none;-webkit-backdrop-filter:none}
+html body input,html body select,html body textarea{background:#fff;border:1px solid #dcdeeb;border-radius:8px;color:var(--tx)}
+html body .btn.alt,html body .hrd-top .btn,html body .hrd-more .btn{background:var(--ac);box-shadow:none;border-radius:8px}
+.nav svg{width:17px;height:17px;flex:none;pointer-events:none}
+@media(min-width:761px){
+ html body .app{max-width:none;margin:0;padding:0;gap:0;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
+ html body .side{top:0;height:100vh;height:100dvh;min-height:0;overflow-y:auto;border:0;border-radius:0;padding:16px 10px;background:#1f2149;box-shadow:none;scrollbar-width:thin}
+ html body main{padding:0 20px 24px}
+ html body .top{margin:0 -20px 14px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:nowrap}
+ html body .brand{margin-bottom:6px;padding:0 6px 12px}
+ html body .nav-group{margin:12px 10px 4px;color:#8f92bd;letter-spacing:.4px}
+ html body .nav button{padding:7px 10px;border-radius:8px;font-size:.8rem;border:0;gap:10px;color:#d9dbf2;transform:none}
+ html body .nav button:hover{background:rgba(255,255,255,.08);transform:none}
+ html body .nav button.on{background:#3b3d72;box-shadow:none;color:#fff}
+ html body .user{box-shadow:none;border:1px solid var(--line);border-radius:10px;padding:4px 10px}
+}
+@media(max-width:760px){html body .side{background:#1f2149}}
