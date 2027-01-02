@@ -4,7 +4,7 @@
   const N = PRDHR, $ = (s) => document.querySelector(s), U = () => N.ui, esc = (s) => U().esc(s);
   const { scaleCentered, ICON, zoomHTML, save, shrink, readURL, textOf, DATA, TEXT_KEY } = N.oc;
   const PLANTS = { bkg: "បាក់ខែង", nrt: "និរោធ", tbk: "ត្បូងឃ្មុំ", ppr: "ភូមិព្រែក", ccm: "ចំការមន", mc: "ម្ដេច", ccw: "ជ្រោយចង្វារ", bth: "បឹងធំ", takhmau: "តាខ្មៅ" };
-  const EN = { bkg: "Bakheng Water Treatment Plant", takhmau: "Ta Khmau WTP" };
+  const EN = { bkg: "Bakheng Water Treatment Plant", nrt: "Nirodh Water Treatment Plant", ccm: "Chamcar Mon Water Treatment Plant", takhmau: "Ta Khmau WTP" };
   const GROUPS = [["t1", "ក្រុមទី ១", "Team No.1", 1], ["t2", "ក្រុមទី ២", "Team No.2", 1], ["t3", "ក្រុមទី ៣", "Team No.3", 1], ["t4", "ក្រុមទី ៤", "Team No.4", 1],
     ["clean", "ក្រុមសម្អាតទូទៅ", "CLEANING TEAM", 2], ["chem1", "ក្រុមលាយវត្ថុធាតុដើម ជំហាន១", "CHEMICAL TEAM PHASE I", 2], ["clar", "ក្រុមដុសសម្អាតអាងរង-អាងច្រោះ", "CLARIFIER-FILTER CLEANING TEAM", 2],
     ["chem2", "ក្រុមលាយវត្ថុធាតុដើម ជំហាន២", "CHEMICAL TEAM PHASE II", 2], ["mach", "ក្រុមសម្អាតគ្រឿងចក្រ", "MACHINE CLEANING TEAM", 2]];
